@@ -2139,7 +2139,7 @@ function ttlOpen(){ttlCSS();mode='title';hd=-1;let el=$('ttl');if(!el){el=docume
 const ids=Object.keys(ACC.a).sort((a,b)=>(ACC.a[b].last||0)-(ACC.a[a].last||0));if(TTL.sel==null||!ACC.a[TTL.sel])TTL.sel=ACC.rem&&ACC.a[ACC.rem]?ACC.rem:ids[0]||null;
 TTL.look=TTL.sel&&ACC.a[TTL.sel]?ACC.a[TTL.sel].look||null:undefined;
 el.innerHTML=`<canvas class="bg" id="ttlbg"></canvas><div class="tl-left"><div class="tlogo"><img src="${typeof KLOGO=='string'?KLOGO:''}" alt="Kaimon GT"></div><div class="tsub">Uma nova jornada por Pindorama</div></div>
- <div class="tcard"><div class="ttabs"><button class="${TTL.tab==0?'on':''}" onclick="TTL.tab=0;TTL.v=0;ttlOpen()">Entrar</button><button class="${TTL.tab==1?'on':''}" onclick="TTL.tab=1;TTL.v=0;ttlOpen()">Criar conta</button></div><div id="tbody">${TTL.tab==0?ttlLogin(ids):ttlNew()}</div></div><div class="tver">v365 · ${fbOn()?'contas com e-mail':'contas salvas neste aparelho'}</div>`;
+ <div class="tcard"><div class="ttabs"><button class="${TTL.tab==0?'on':''}" onclick="TTL.tab=0;TTL.v=0;ttlOpen()">Entrar</button><button class="${TTL.tab==1?'on':''}" onclick="TTL.tab=1;TTL.v=0;ttlOpen()">Criar conta</button></div><div id="tbody">${TTL.tab==0?ttlLogin(ids):ttlNew()}</div></div><div class="tver">v366 · ${fbOn()?'contas com e-mail':'contas salvas neste aparelho'}</div>`;
 if(TTL.stop)TTL.stop();TTL.stop=ttlBg($('ttlbg'));const p=$('tpw');if(p)setTimeout(()=>{try{p.focus()}catch(e){}},50)}
 function ttlLogin(ids){if(fbOn())return fbLoginView(ids);if(!ids.length)return`<p style="margin:4px 2px 10px;color:#c8d2ee;font-size:14px">Nenhuma conta neste aparelho ainda.</p><button class="tgo" onclick="TTL.tab=1;ttlOpen()">Criar minha conta ▶</button>`;
 const a=TTL.sel&&ACC.a[TTL.sel];
@@ -9221,7 +9221,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=365;
+var KGT_VER=366;
 function shHSL(h){const[r,g,b]=hexRGB(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let H=0,S=0;if(mx!==mn){const d=mx-mn;S=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4);H*=60}return[H,S,l]}
 function shHex(H,S,L){H=((H%360)+360)%360;S=Math.max(0,Math.min(1,S));L=Math.max(0,Math.min(1,L));const c=(1-Math.abs(2*L-1))*S,x=c*(1-Math.abs((H/60)%2-1)),m=L-c/2;let r,g,b;
 if(H<60)[r,g,b]=[c,x,0];else if(H<120)[r,g,b]=[x,c,0];else if(H<180)[r,g,b]=[0,c,x];else if(H<240)[r,g,b]=[0,x,c];else if(H<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];
@@ -9866,7 +9866,14 @@ return NTSC[k]=c}
 function ntPath(c){const[x0,y0,x1,y1]=c.ring,P=[];for(let x=x0;x<x1;x++)P.push([x,y0]);for(let y=y0;y<y1;y++)P.push([x1,y]);for(let x=x1;x>x0;x--)P.push([x,y1]);for(let y=y1;y>y0;y--)P.push([x0,y]);return P}
 function ntSledPos(c,i,p){const Pth=ntPath(c),a=Pth[i%Pth.length],b=Pth[(i+1)%Pth.length];return{x:a[0]+(b[0]-a[0])*p,y:a[1]+(b[1]-a[1])*p,d:b[0]>a[0]?1:b[0]<a[0]?3:b[1]>a[1]?2:0}}
 function ntSledTick(t){const c=ntCanto();if(!c)return null;if(!NTS||NTS.m!==cur){NTS={m:cur,i:0,p:0,lt:t}}const dt=Math.min(.1,Math.max(0,(t-(NTS.lt||t))/1000));NTS.lt=t;const sp=1.6;
-NTS.p+=dt*sp;while(NTS.p>=1){NTS.p-=1;NTS.i=(NTS.i+1)%ntPath(c).length}const q=ntSledPos(c,NTS.i,NTS.p);NTS.x=q.x;NTS.y=q.y;NTS.d=q.d;return NTS}
+{let p2=NTS.p+dt*sp,i2=NTS.i;while(p2>=1){p2-=1;i2=(i2+1)%ntPath(c).length}const q2=ntSledPos(c,i2,p2);
+ // v366: o trenó espera quem estiver na frente (antes passava por cima do jogador)
+ if(ntRiding()||!ntSledOcupa(q2,P.x,P.y)){NTS.p=p2;NTS.i=i2}}
+const q=ntSledPos(c,NTS.i,NTS.p);NTS.x=q.x;NTS.y=q.y;NTS.d=q.d;return NTS}
+// v366: tiles ocupados pelo trenó e pelas duas renas da frente (o desenho ocupa ~3 tiles na direção em que anda)
+function ntSledOcupa(q,x,y){if(!q)return false;for(let k=0;k<=2;k++){const ax=q.x+DX[q.d]*k*(q.d===0||q.d===2?.8:1),ay=q.y+DY[q.d]*k*(q.d===0||q.d===2?.8:1);
+ if(x>=Math.floor(ax)&&x<=Math.ceil(ax)&&y>=Math.floor(ay)&&y<=Math.ceil(ay))return true}return false}
+{const _ntOcc=occAt;occAt=function(x,y){try{if(NTS&&NTS.m===cur&&!ntRiding()&&festa()==='natal'&&ntCanto()&&ntSledOcupa(NTS,x,y))return true}catch(e){}return _ntOcc.apply(this,arguments)}}
 function ntRiding(){return!!(P.sit&&P.sit.sled)}
 function ntSledTile(){return NTS?[Math.round(NTS.x),Math.round(NTS.y)]:null}
 const _ntAct=act;act=function(){try{if(mode==='walk'&&!P.sit&&NTS&&NTS.m===cur&&ntCanto()){const x=P.x+DX[P.d],y=P.y+DY[P.d],[sx,sy]=ntSledTile();const Pth=ntPath(ntCanto()),nx=Math.round(NTS.x+DX[NTS.d]*1.6),ny=Math.round(NTS.y+DY[NTS.d]*1.6);
