@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tem atualização esperando?
         id: tem
-        run: if [ -f proximo/versao.json ] || [ -f proximo/jogo-apk.json ]; then echo "sim=1" >> "$GITHUB_OUTPUT"; else echo "Nada em proximo/ — nada a liberar."; fi
+        run: if [ -f proximo/versao.json ] || [ -f proximo/jogo-apk.json ] || [ -f proximo/jogo-apk2.json ]; then echo "sim=1" >> "$GITHUB_OUTPUT"; else echo "Nada em proximo/ — nada a liberar."; fi
       - name: Esperar dar 05:00 (Brasília)
         if: steps.tem.outputs.sim == '1' && !(github.event_name == 'workflow_dispatch' && inputs.agora)
         run: |
