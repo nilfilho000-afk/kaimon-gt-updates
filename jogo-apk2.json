@@ -1,7 +1,7 @@
 {
- "v": 369,
+ "v": 370,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "Tela preta em celulares simples e saída do Centro de Cura de Ybyporã.",
- "sha": "903b26ae7a4564687be118fa04052b89cf185205fd8bd5afd6933f7ecf5e0229",
- "sig": "qjHYDCZsiNePLfT+4krqdm4Jehsb4QOSL0gpKBljpL0uuJA3J0NNAU4U1xwT/BePz2wkpkYaiHclDuextckf8g=="
+ "notas": "Proteção do save: Kaimons de Ybyporã e Amanara não somem mais ao atualizar.",
+ "sha": "fd8cbff49684b42b6a5832ef396824fb2b2e4c8343f1a5e1e7c8de2ddb47d12a",
+ "sig": "VO/gGW0yToD3unZF2MiEVZLVp66tMwih6MOxiPXs3Q1vimIQu7W2s248nVBbrz8gwa5VWbFu4nUIhC1tdUOnLA=="
 }

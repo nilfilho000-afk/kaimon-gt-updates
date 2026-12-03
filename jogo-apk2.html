@@ -2147,7 +2147,7 @@ function ttlOpen(){ttlCSS();mode='title';hd=-1;let el=$('ttl');if(!el){el=docume
 const ids=Object.keys(ACC.a).sort((a,b)=>(ACC.a[b].last||0)-(ACC.a[a].last||0));if(TTL.sel==null||!ACC.a[TTL.sel])TTL.sel=ACC.rem&&ACC.a[ACC.rem]?ACC.rem:ids[0]||null;
 TTL.look=TTL.sel&&ACC.a[TTL.sel]?ACC.a[TTL.sel].look||null:undefined;
 el.innerHTML=`<canvas class="bg" id="ttlbg"></canvas><div class="tl-left"><div class="tlogo"><img src="${typeof KLOGO=='string'?KLOGO:''}" alt="Kaimon GT"></div><div class="tsub">Uma nova jornada por Pindorama</div></div>
- <div class="tcard"><div class="ttabs"><button class="${TTL.tab==0?'on':''}" onclick="TTL.tab=0;TTL.v=0;ttlOpen()">Entrar</button><button class="${TTL.tab==1?'on':''}" onclick="TTL.tab=1;TTL.v=0;ttlOpen()">Criar conta</button></div><div id="tbody">${TTL.tab==0?ttlLogin(ids):ttlNew()}</div></div><div class="tver">v369 · ${fbOn()?'contas com e-mail':'contas salvas neste aparelho'}</div>`;
+ <div class="tcard"><div class="ttabs"><button class="${TTL.tab==0?'on':''}" onclick="TTL.tab=0;TTL.v=0;ttlOpen()">Entrar</button><button class="${TTL.tab==1?'on':''}" onclick="TTL.tab=1;TTL.v=0;ttlOpen()">Criar conta</button></div><div id="tbody">${TTL.tab==0?ttlLogin(ids):ttlNew()}</div></div><div class="tver">v370 · ${fbOn()?'contas com e-mail':'contas salvas neste aparelho'}</div>`;
 if(TTL.stop)TTL.stop();TTL.stop=ttlBg($('ttlbg'));const p=$('tpw');if(p)setTimeout(()=>{try{p.focus()}catch(e){}},50)}
 function ttlLogin(ids){if(fbOn())return fbLoginView(ids);if(!ids.length)return`<p style="margin:4px 2px 10px;color:#c8d2ee;font-size:14px">Nenhuma conta neste aparelho ainda.</p><button class="tgo" onclick="TTL.tab=1;ttlOpen()">Criar minha conta ▶</button>`;
 const a=TTL.sel&&ACC.a[TTL.sel];
@@ -7855,7 +7855,7 @@ if(!hid.pin)mzPins(i).forEach((p,j)=>{if(p[0]<Wg&&p[1]<Hg)L.push({k:'pin',x:p[0]
 return L}
 function mzWP(){const inG=i=>GW.some(a=>a[0]===i);let mi=cur,qx=P.px!=null?P.px:P.x,qy=P.py!=null?P.py:P.y;
 if(!inG(cur)){let hit=null;if(cur===2&&typeof RT==='object'&&RT&&inG(RT.m))hit=[RT.m,RT.x,RT.y-1];
-if(!hit){const seen=new Set([cur]);let fr=[cur];for(let dpt=0;dpt<4&&!hit&&fr.length;dpt++){const nx=[];for(const i of fr){for(const k in(M[i].p||{})){const d=M[i].p[k];if(!d||seen.has(d[0]))continue;if(inG(d[0])){hit=[d[0],d[1],d[2]];break}seen.add(d[0]);nx.push(d[0])}if(hit)break}fr=nx}}
+if(!hit){const seen=new Set([cur]);let fr=[cur];for(let dpt=0;dpt<4&&!hit&&fr.length;dpt++){const nx=[];for(const i of fr){if(!M[i])continue;for(const k in(M[i].p||{})){const d=M[i].p[k];if(!d||seen.has(d[0]))continue;if(inG(d[0])){hit=[d[0],d[1],d[2]];break}seen.add(d[0]);nx.push(d[0])}if(hit)break}fr=nx}}
 if(!hit)return null;[mi,qx,qy]=hit}
 const o=GW.find(a=>a[0]===mi);if(!o)return null;const mm=M[mi];if(mm&&mm.Wg){qx=Math.min(qx,mm.Wg-1);qy=Math.min(qy,mm.Hg-1)}return[o[1]+qx,o[2]+qy]}
 function mzPP(){if(MZ.v===0)return[(P.px!=null?P.px:P.x)+.5,(P.py!=null?P.py:P.y)+.5];const w=mzWP();return w?[w[0]-MZ.gb[0]+.5,w[1]-MZ.gb[1]+.5]:null}
@@ -9229,7 +9229,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=369;
+var KGT_VER=370;
 function shHSL(h){const[r,g,b]=hexRGB(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let H=0,S=0;if(mx!==mn){const d=mx-mn;S=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4);H*=60}return[H,S,l]}
 function shHex(H,S,L){H=((H%360)+360)%360;S=Math.max(0,Math.min(1,S));L=Math.max(0,Math.min(1,L));const c=(1-Math.abs(2*L-1))*S,x=c*(1-Math.abs((H/60)%2-1)),m=L-c/2;let r,g,b;
 if(H<60)[r,g,b]=[c,x,0];else if(H<120)[r,g,b]=[x,c,0];else if(H<180)[r,g,b]=[0,c,x];else if(H<240)[r,g,b]=[0,x,c];else if(H<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];
@@ -16023,6 +16023,18 @@ function fxParede(){try{if(fxFora()||(typeof mnFly==='function'&&mnFly()))return
 setInterval(()=>{try{if(typeof mode!=='undefined'&&(mode==='walk'||mode==='ui'))fxResgata()}catch(e){}},2000);
 // v365: ainda rodava antes de Ybyporã e Amanara registrarem as espécies: quem abria o jogo com Kaimon desses continentes no
 // time perdia o Kaimon (e o save gravava sem ele). Agora só roda depois que a página inteira carregou.
+// v370: espécies que as versões antigas (até a v364) conheciam neste ponto; as outras (Ybyporã, Amanara) eram apagadas do time por elas
+var FX_SP0=new Set(Object.keys(SP)),FXR={ok:0,n:0};
+// v370: quem abriu o jogo com versão antiga perdeu do time (só neste aparelho) os Kaimons dos continentes novos; a nuvem ainda tem
+// (o servidor não aceita mais save de versão antiga). Uma vez por conta/aparelho, antes do primeiro envio, traz de volta o que sumiu.
+async function fxRecupera(){try{const a=webAcc();if(!a||!webOn()||!webOnline())return false;const K='kgt_rec370:'+a.fb.uid;if(localStorage.getItem(K))return true;
+ const tok=await webTok(a),j=await fsGet('saves',a.fb.uid,tok);if(!j||!j.fields){localStorage.setItem(K,'1');return true}
+ const o=JSON.parse(await bkDecode(fsV(j.fields,'d'))),cg=o&&o.G;if(!cg){localStorage.setItem(K,'1');return true}
+ const tem=JSON.stringify(G),L=[];
+ for(const m of(cg.party||[]))if(m&&m.n&&m.id&&SP[m.n]&&!FX_SP0.has(m.n)&&tem.indexOf('"id":'+m.id)<0&&!L.some(q=>q.id===m.id))L.push(m);
+ let n=0;for(const m of L){if(G.party.length<6){G.party.push(m);n++}else{let ok=false;for(const d of DB()){for(let i=0;i<d.length;i++)if(!d[i]){d[i]={t:'p',m};ok=true;break}if(ok)break}if(ok)n++}}
+ localStorage.setItem(K,'1');if(n){save();try{hud()}catch(e){}try{toast('🔄 '+n+' Kaimon'+(n>1?'s':'')+' que tinha'+(n>1?'m':'')+' sumido do time voltou'+(n>1?'ram':'')+'.')}catch(e){}}return true}catch(e){return false}}
+{const _fxCP=cloudPush;cloudPush=async function(){try{if(!FXR.ok&&FXR.n<6&&typeof mode!=='undefined'&&mode!=='title'){FXR.n++;FXR.ok=(await fxRecupera())?1:0}}catch(e){}return _fxCP.apply(this,arguments)}}
 function fxTimeValido(){try{const n0=(G.party||[]).length;G.party=(G.party||[]).filter(p=>p&&SP[p.n]);if(!G.party.length){try{for(const d of DB())for(let j=0;j<d.length;j++){const s=d[j];if(s&&s.t==='p'&&s.m&&SP[s.m.n]){G.party.push(s.m);d[j]=null;throw 0}}}catch(e){}}if(G.party.length!==n0)save()}catch(e){}}
 if(document.readyState==='complete')setTimeout(fxTimeValido,0);else addEventListener('load',()=>setTimeout(fxTimeValido,0));
 var MESA={on:0,tipo:'',modo:'',id:'',eu:'a',seq:0,vez:'a',an:'',bn:'',t:0,vistos:{},poll:0,busy:0,nivel:1};
@@ -18173,7 +18185,7 @@ return out.join('')}}
 {const _m=adMenu;adMenu=function(i){const r=_m.apply(this,arguments);try{const p=G.party[i];if(!p)return r;const keys=Object.keys(ADDON[p.n]||{});
 [...document.querySelectorAll('#ui div[style*="width:120px"]')].forEach(c=>{const b=c.querySelector('b');const k=keys.find(k=>ADDON[p.n][k].n===(b&&b.textContent));if(!k)return;c.style.position='relative';
 c.insertAdjacentHTML('afterbegin',`<img src="${adIcon(p.n,k)}" width="34" height="34" style="position:absolute;right:4px;top:4px;image-rendering:pixelated;background:#1d2a44;border-radius:7px;border:1px solid #e8c05088">`)})}catch(e){}return r}}
-(function(){try{const _f=window.fetch;window.fetch=function(u,o){try{if(typeof u==='string'&&/\/salvar$/.test(u)&&o&&o.body){const b=JSON.parse(o.body),a=webAcc();
+(function(){try{const _f=window.fetch;window.fetch=function(u,o){try{if(typeof u==='string'&&/\/salvar$/.test(u)&&o&&o.body){const b=JSON.parse(o.body),a=webAcc();b.ver=KGT_VER;o=Object.assign({},o,{body:JSON.stringify(b)});
 if(a){b.desde=nbBaseGet(a.fb.uid)||0;if(CLOUD.forceCT)b.forca=1;o=Object.assign({},o,{body:JSON.stringify(b)})}}}catch(e){}return _f.apply(this,[u,o])}}catch(e){}})();
 (function(){try{const st=document.createElement('style');st.textContent=`
 .lj2 .ljc.adk img.ai{width:96px;height:96px;image-rendering:pixelated;filter:drop-shadow(0 2px 3px #0008)}
