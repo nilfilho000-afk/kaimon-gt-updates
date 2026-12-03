@@ -1,7 +1,7 @@
 {
- "v": 370,
+ "v": 371,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "Proteção do save: Kaimons de Ybyporã e Amanara não somem mais ao atualizar.",
- "sha": "fd8cbff49684b42b6a5832ef396824fb2b2e4c8343f1a5e1e7c8de2ddb47d12a",
- "sig": "VO/gGW0yToD3unZF2MiEVZLVp66tMwih6MOxiPXs3Q1vimIQu7W2s248nVBbrz8gwa5VWbFu4nUIhC1tdUOnLA=="
+ "notas": "Lugares sem acesso em Ybyporã corrigidos (Vó Iaci, curral do Sertão do Sol).",
+ "sha": "1a4bad435a720bb3f3754c40921fa13d98a24ee3bfac4208da77349a1c554e61",
+ "sig": "4a46ieOZBKsTnIxBs4odlAAqdnkn/+6SD0o2CGbzF3iZcQJ7C/TYuVvfjV0nq+kDj6HH3CddUViiRxAsZlER4A=="
 }
