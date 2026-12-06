@@ -1,7 +1,7 @@
 {
- "v": 374,
+ "v": 375,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "Barra de golpes do tempo real não cobre mais o menu no celular.",
- "sha": "bfc3e1fe24c7e75e0f259448d11a51c1a50d181f81a84a132de9549fda87dc9c",
- "sig": "NkZw68JlKhWx9zu8mSljJUzFD1vPq4XYFesZ1f04b4HmaKRHqOXPf82KXedVnL/8QnsCZKmD0aGJCMxOi3M2Mg=="
+ "notas": "Barra de vida nos Kaimons em luta e botão de poção no tempo real.",
+ "sha": "eccf6a457040a7eb66c13c8510c75db0783b17f03ad30f486f48ce36e184c50f",
+ "sig": "qct4YVYIwQp8qFrQXPXQH1SXL5lTXIM5ii9ZrqrwYWDTN8xCR8eFgaOsOmUHG7BFZaSA5iFDH6NlkiA5oe+xpQ=="
 }
