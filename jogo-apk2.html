@@ -9240,7 +9240,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=373; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=374; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -35973,5 +35973,19 @@ setInterval(()=>{try{
  else if(p===3&&rtNow()-RTTUT.t0>1500&&(!BRT.corpos.length||rtNow()-RTTUT.t0>32000))rttutFim(0);
  else if(p<3&&rtNow()-RTTUT.t0>90000&&!rttutPerto()&&!BRT.alvo)rttutFim(1); // saiu de perto e desistiu: não fica preso na tela
  rttutAnel()}catch(e){}},300);
+
+
+// ===== v374 (06/12): no celular, a barra de golpes não fica mais em cima do menu =====
+// No celular a barra de golpes fica no canto de baixo, à direita. Com o menu de baixo aberto, ela cobria os botões
+// (Configurações, Kaimondex, Som, Bolsa) e o golpe aparecia cortado ("nvestida"). Agora, se algum botão do menu estiver
+// embaixo dela, a barra sobe e fica logo acima do menu; com o menu fechado ela volta para o lugar de sempre.
+function rtBarSobe(){try{const d=document.getElementById('rtbar');if(!d)return;
+ if(d.style.display==='none'||!d.classList.contains('cel')){if(d.style.bottom)d.style.bottom='';return}
+ d.style.bottom='';const r=d.getBoundingClientRect();if(!r.height)return;let topo=Infinity;
+ for(const e of document.querySelectorAll('button.ab')){const g=e.getBoundingClientRect();if(!g.width||!g.height)continue;const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||+s.opacity===0)continue;
+  if(g.right>r.left&&g.left<r.right&&g.bottom>r.top&&g.top<r.bottom)topo=Math.min(topo,g.top)}
+ if(topo<Infinity)d.style.bottom=Math.max(0,innerHeight-topo+6)+'px'}catch(e){}}
+{const _b=rtBarra;rtBarra=function(){const r=_b.apply(this,arguments);rtBarSobe();return r}}
+setInterval(rtBarSobe,400);addEventListener('resize',()=>setTimeout(rtBarSobe,50));
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>

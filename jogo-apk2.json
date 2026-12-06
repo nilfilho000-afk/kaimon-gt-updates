@@ -1,7 +1,7 @@
 {
- "v": 373,
+ "v": 374,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "Batalha em tempo real no mundo Esmeralda.",
- "sha": "283888f04def89dd17a9bf98519a50ec0ad6d8814f4a858a7edb15e906095f83",
- "sig": "ms+Qqt+LGlYILdRWFcP0FpAstBHvzme1Et5rTNJkNTJkaGwdvk+tjJl71Z/NYwpFpHEW6NPZygoJ+sKaNkPxNg=="
+ "notas": "Barra de golpes do tempo real não cobre mais o menu no celular.",
+ "sha": "bfc3e1fe24c7e75e0f259448d11a51c1a50d181f81a84a132de9549fda87dc9c",
+ "sig": "NkZw68JlKhWx9zu8mSljJUzFD1vPq4XYFesZ1f04b4HmaKRHqOXPf82KXedVnL/8QnsCZKmD0aGJCMxOi3M2Mg=="
 }
