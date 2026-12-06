@@ -9240,7 +9240,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=375; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=376; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -35994,7 +35994,7 @@ setInterval(rtBarSobe,400);addEventListener('resize',()=>setTimeout(rtBarSobe,50
 //  • Vida: embaixo de cada selvagem que está lutando com você (o alvo e os que puxaram briga) e do seu Kaimon aparece uma
 //    barra grande com a vida em números. A barrinha fina de sempre, embaixo do nome, continua.
 //  • Poção: botão 🧪 ao lado da barra de golpes (tecla H no PC). Um toque cura o Kaimon que está lutando:
-//    Tônico (+20) quando falta pouco, Tônico Máximo quando falta mais da metade (ou quando só tiver ele).
+//    Tônico (30% da vida, no mínimo 20) quando falta pouco, Tônico Máximo quando falta mais da metade (ou quando só tiver ele).
 //    Se o Kaimon que te segue desmaiou, o mesmo botão usa um Reanimador. Sem abrir a mochila e sem parar de lutar.
 function rtvCor(p){return p>.5?'#4cd964':p>.25?'#ffcc33':'#ff4a3a'}
 function rtvBarra(X,Y,hp,max,cor){const p=Math.max(0,Math.min(1,hp/max)),w=24,h=3.4;
@@ -36015,7 +36015,7 @@ function rtPocao(){try{if(!BRT.on||mode!=='walk')return;const ag=Date.now();if(a
  const me=rtMe();if(!me)return toast('Nenhum Kaimon para curar agora.');const falta=me.max-me.hp;
  if(falta<=0)return toast(me.n+' já está com a vida cheia.');
  if(!rtPotQtd())return toast('Você não tem Tônico. Compre no Centro de Cura ou na loja.');
- let n;if(G.healmax>0&&(!(G.heal>0)||falta>me.max*.5)){G.healmax--;me.hp=me.max;n='Tônico Máximo'}else{G.heal--;me.hp=Math.min(me.max,me.hp+20);n='Tônico'}
+ let n;if(G.healmax>0&&(!(G.heal>0)||falta>me.max*.5)){G.healmax--;me.hp=me.max;n='Tônico Máximo'}else{G.heal--;me.hp=Math.min(me.max,me.hp+rtTonico(me));n='Tônico'}
  RTPOT.t=ag+1500;try{play('heal')}catch(e){}try{rtNum(FWo.px,FWo.py-1,'+'+(me.hp-(me.max-falta)),'#4cd964')}catch(e){}toast('🧪 '+n+': '+me.n+' '+me.hp+'/'+me.max);hud();save()}catch(e){}}
 function rtPotBotao(){try{let b=document.getElementById('rtpot');const bar=document.getElementById('rtbar');
  if(!bar||bar.style.display==='none'||!BRT.on||mode!=='walk'){if(b)b.style.display='none';return}
@@ -36028,5 +36028,11 @@ function rtPotBotao(){try{let b=document.getElementById('rtpot');const bar=docum
  const r=bar.getBoundingClientRect();b.style.display='block';b.style.left=Math.max(4,r.left-56)+'px';b.style.top=Math.max(4,r.bottom-48)+'px'}catch(e){}}
 setInterval(rtPotBotao,250);
 addEventListener('keydown',ev=>{try{if(!BRT.on||mode!=='walk'||(ev.target&&ev.target.tagName==='INPUT'))return;if(ev.key==='h'||ev.key==='H'){rtPocao();ev.stopPropagation();ev.preventDefault()}}catch(e){}},true);
+// v376 (06/12): no Esmeralda o Tônico cura 30% da vida do Kaimon (no mínimo 20), pelo botão 🧪 e pela mochila.
+// Pedido do Nilson ("faz"): com +20 fixo, em Kaimon de nível alto a poção quase não fazia diferença.
+function rtTonico(p){return Math.max(20,Math.round(p.max*.3))}
+{const _u=useI;useI=function(i,k){if(k!=='heal'||!BRT.on)return _u.apply(this,arguments);const p=G.party[i];
+ if(p&&G.heal>0&&p.hp>0&&p.hp<p.max){G.heal--;p.hp=Math.min(p.max,p.hp+rtTonico(p));try{play('heal')}catch(e){}}bag();hud()}}
+setInterval(()=>{try{if(!BRT.on)return;const u=document.getElementById('ui');if(!u)return;for(const el of u.querySelectorAll('*')){if(el.children.length)continue;if(el.textContent==='Cura 20 HP')el.textContent='Cura 30% da vida'}}catch(e){}},500);
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
