@@ -1,0 +1,11 @@
+{
+ "jogo": 379,
+ "jogo_arquivo": "jogo-379.kpk",
+ "jogo_sha": "fdc309140e661c09ce759342f879d45ca281ffb69be65e49856f3be1af99ca9a",
+ "jogo_assin": "ohgwvGhJnaEq6q++pAqNYguvcST1ZXyQSlko+wLBSipgxI2m5R+SdONbK8XAOxoahX3Hq//n9xZc6IE/c+AlBA==",
+ "launcher": 4,
+ "launcher_arquivo": "KaimonGT-4.exe",
+ "launcher_sha": "03d784b17af9f19e71e1c93c31e69ff6213bbb8fbb15deedcb50dc3781a61375",
+ "launcher_assin": "onJM8kfvEd+9XkmHL46YXFoaasUOghHaG5NGUnXRvMfG3qULA5oIAzKYfBNicXrUISazCeNVzT6Bs2i3FB1AAg==",
+ "notas": "Corrige o scroll dos menus que travava/não funcionava em alguns celulares (a proteção anti-autoclicker não interfere mais no scroll)."
+}
