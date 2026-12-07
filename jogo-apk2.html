@@ -9240,7 +9240,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=376; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=377; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -16099,6 +16099,13 @@ async function fxRecupera(){try{const a=webAcc();if(!a||!webOn()||!webOnline())r
  let n=0;for(const m of L){if(G.party.length<6){G.party.push(m);n++}else{let ok=false;for(const d of DB()){for(let i=0;i<d.length;i++)if(!d[i]){d[i]={t:'p',m};ok=true;break}if(ok)break}if(ok)n++}}
  localStorage.setItem(K,'1');if(n){save();try{hud()}catch(e){}try{toast('🔄 '+n+' Kaimon'+(n>1?'s':'')+' que tinha'+(n>1?'m':'')+' sumido do time voltou'+(n>1?'ram':'')+'.')}catch(e){}}return true}catch(e){return false}}
 {const _fxCP=cloudPush;cloudPush=async function(){try{if(!FXR.ok&&FXR.n<6&&typeof mode!=='undefined'&&mode!=='title'){FXR.n++;FXR.ok=(await fxRecupera())?1:0}}catch(e){}return _fxCP.apply(this,arguments)}}
+// v377: o Kaimon inicial passou a nascer no Nv 6, já com 2 golpes. Quem começou antes e ainda está com o inicial no Nv 5
+// e só 1 golpe ganha o Nv 6 e o segundo golpe ao abrir o jogo (uma vez; não mexe em quem já passou do Nv 5).
+function fxInicial2(){try{if(!G.st0)return;const L=[...(G.party||[])];try{for(const d of DB())for(const c of d)if(c&&c.t==='p'&&c.m)L.push(c.m)}catch(e){}
+ for(const m of L){if(!m||m.n!==G.st0||m.lvl!==5||!m.mv||m.mv.length!==1)continue;const t=mon(m.n,6),hp0=m.hp,mx0=m.max;m.lvl=6;
+  for(const v of t.mv)if(!m.mv.some(q=>q.n===v.n))m.mv.push(v);try{stats(m)}catch(e){}m.hp=hp0>0?Math.min(m.max,hp0+(m.max-mx0)):hp0;
+  try{toast('✨ '+m.n+' subiu para o Nv 6 e aprendeu '+m.mv[m.mv.length-1].n+'!')}catch(e){}save();try{hud()}catch(e){}}}catch(e){}}
+if(document.readyState==='complete')setTimeout(fxInicial2,1500);else addEventListener('load',()=>setTimeout(fxInicial2,1500));
 function fxTimeValido(){try{const n0=(G.party||[]).length;G.party=(G.party||[]).filter(p=>p&&SP[p.n]);if(!G.party.length){try{for(const d of DB())for(let j=0;j<d.length;j++){const s=d[j];if(s&&s.t==='p'&&s.m&&SP[s.m.n]){G.party.push(s.m);d[j]=null;throw 0}}}catch(e){}}if(G.party.length!==n0)save()}catch(e){}}
 if(document.readyState==='complete')setTimeout(fxTimeValido,0);else addEventListener('load',()=>setTimeout(fxTimeValido,0));
 var MESA={on:0,tipo:'',modo:'',id:'',eu:'a',seq:0,vez:'a',an:'',bn:'',t:0,vistos:{},poll:0,busy:0,nivel:1};
@@ -25990,7 +25997,7 @@ const open=h=>{mode='ui';$('ui').style.display='block';$('ui').innerHTML=h;hud()
 const ok=t=>open(`<p>${t}</p>`+btn('OK','closeUI()'));
 function oak0(){if(G.party.length)return ok('<b>Prof. Arandu:</b> Cuide bem do seu monstro! Na grama alta ao norte vivem Musguiça, Brasatu, Botinho, Saúvinha e Cortaúva.');
 open('<p><b>Prof. Arandu:</b> Escolha seu primeiro monstro:</p>'+['Musguiça','Brasatu','Botinho'].map(n=>`<button onclick="pick('${n}')"><img src="${url(n)}" width="56" style="image-rendering:pixelated"><br>${n}</button>`).join(''))}
-function pick(n){G.st0=n;const pm=mon(n,5);G.party.push(pm);G.fol=pm.id;FWo.x=FWo.px=P.x;FWo.y=FWo.py=P.y;FWo.mt=null;dxm(n,2);G.ball+=5;G.heal+=2;tutStart(n)}
+function pick(n){G.st0=n;const pm=mon(n,6); /* v377: Nv 6 para já vir com 2 golpes (o golpe do tipo: Brasas, Absorver, Jato d'Água) */G.party.push(pm);G.fol=pm.id;FWo.x=FWo.px=P.x;FWo.y=FWo.py=P.y;FWo.mt=null;dxm(n,2);G.ball+=5;G.heal+=2;tutStart(n)}
 function shop0(n){SN=n||SN;open(`<p><b>${SN}:</b> Bem-vindo ao Mercado! 💰${G.money}</p>`+btn('Cristal Normal $200',"buy('ball',200)")+btn('Tônico (20 HP) $300',"buy('heal',300)")+btn('Reanimador $1500',"buy('rev',1500)")+btn('Decoração',"deco()")+'<p>'+btn(`Vender loot (${lootN()} itens · 💰${lootV()})`,'sellAsk()',!lootN())+btn('Sair','closeUI()')+'</p>')}
 function buy0(k,c){if(G.money<c)return ok('Dinheiro insuficiente!');G.money-=c;G[k]++;shop()}
 function mom(){if(!G.party.length)return ok('<b>Mamãe:</b> Fale com o Prof. Arandu, filho!');heal('<b>Mamãe:</b> Você parece cansado. Descanse! (monstros totalmente curados)')}
