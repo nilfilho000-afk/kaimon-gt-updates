@@ -6381,20 +6381,22 @@ t:[{sp:[['Brasatu',5],['Guarito',4]],l:[20,30],cap:8},{sp:[['Magmatu',5],['Guara
 t:[{sp:[['Botinho',5],['Pirarinho',3],['Arraiinha',3]],l:[20,30],cap:8},{sp:[['Botorrente',5],['Pirarucão',3],['Arraiá',3]],l:[42,52],cap:7},{sp:[['Botencanto',5],['Piracouraça',2],['Arraiaçu',2]],l:[72,82],cap:6}]},
 {key:'morro_sauvas',nm:'Morro das Saúvas',from:0,old:[16,17,22],pal:'b',g0:0,fr:7,bt:'bug',A:[[19,22,12,10],[44,20,12,10],[31,24,8,5]],B:[19,17,6.5,4],s1:31,s2:19,
 t:[{sp:[['Saúvinha',5],['Lumilarva',3],['Cupinzinho',3]],l:[20,30],cap:8},{sp:[['Cortaúva',4],['Vagalumi',3],['Cupimonte',3]],l:[42,52],cap:7},{sp:[['Tanajura',5],['Faroluz',2],['Cupinzeirão',2]],l:[72,82],cap:6}]}];
+
 function rfSerraGen(m,S){const W2=W,H2=H,T2=T,N=W2*H2,I={el:new Uint8Array(N),k:new Uint8Array(N),pal:RFPAL[S.pal]},el=I.el,kd=I.k,sd=(m.seed||7);m.el=el;RFEL.set(T2,I);
+const k=S.k||1,K=v=>Math.round(v*k);
 const g0=S.g0,walk=v=>!SOLID.has(v);
 for(let y=0;y<H2;y++)for(let x=0;x<W2;x++)T2[y][x]=g0;
 kframe(3,S.fr,.6);
-const ex=31;for(let y=44;y<H2;y++)for(let x=ex-1;x<=ex+2;x++)T2[y][x]=3;
-const A=rfSmooth([].concat(...S.A.map(([cx,cy,rx,ry],k)=>rfBlob(cx,cy,rx,ry,sd+11+k,.3,W2,H2))).filter(i=>{const x=i%W2,y=i/W2|0;return x>=7&&x<W2-7&&y>=7&&y<=34}),W2,H2,4);
+const ex=K(31);for(let y=K(44);y<H2;y++)for(let x=ex-1;x<=ex+2;x++)T2[y][x]=3;
+const A=rfSmooth([].concat(...S.A.map(([cx,cy,rx,ry],j)=>rfBlob(cx*k,cy*k,rx*k,ry*k,sd+11+j,.3,W2,H2))).filter(i=>{const x=i%W2,y=i/W2|0;return x>=7&&x<W2-7&&y>=7&&y<=K(34)}),W2,H2,4);
 const inA=new Uint8Array(N);for(const i of A)inA[i]=1;
 const dist=new Int16Array(N).fill(-1),q=[];for(const i of A){const x=i%W2,y=i/W2|0;if(FXD4.some(([dx,dy])=>!inA[(y+dy)*W2+x+dx])){dist[i]=0;q.push(i)}}
 for(let h=0;h<q.length;h++){const i=q[h],x=i%W2,y=i/W2|0;for(const[dx,dy]of FXD4){const j=(y+dy)*W2+x+dx;if(inA[j]&&dist[j]<0){dist[j]=dist[i]+1;q.push(j)}}}
-const B=rfSmooth(rfBlob(S.B[0],S.B[1],S.B[2],S.B[3],sd+23,.3,W2,H2).filter(i=>inA[i]&&dist[i]>=5),W2,H2,3);
+const B=rfSmooth(rfBlob(S.B[0]*k,S.B[1]*k,S.B[2]*k,S.B[3]*k,sd+23,.3,W2,H2).filter(i=>inA[i]&&dist[i]>=5),W2,H2,3);
 rfMesa(T2,W2,H2,I,A,1);if(B.length>30)rfMesa(T2,W2,H2,I,B,2);
 const free0=(x,y,L)=>{const j=y*W2+x;return el[j]===L&&!kd[j]&&T2[y][x]===g0};
-const deco=(L,n,ids,seed)=>{for(let k=0;k<n;k++){const x=4+(hsh(k,seed,1)*(W2-8)|0),y=4+(hsh(k,seed,2)*(H2-8)|0);if(!free0(x,y,L))continue;let ok=1;for(let dy=-1;dy<=2&&ok;dy++)for(let dx=-1;dx<=1;dx++){const j=(y+dy)*W2+x+dx;if(kd[j]||el[j]!==L||T2[y+dy][x+dx]===3||SOLID.has(T2[y+dy][x+dx])&&(dx||dy)){ok=0;break}}if(ok)T2[y][x]=ids[k%ids.length]}};
-const blob=(L,cx,cy,rx,ry,sd2,v)=>{for(const i of rfBlob(cx,cy,rx,ry,sd2,.5,W2,H2)){const x=i%W2,y=i/W2|0;if(free0(x,y,L))T2[y][x]=v}};
+const deco=(L,n0,ids,seed)=>{const n=Math.round(n0*k*k);for(let k=0;k<n;k++){const x=4+(hsh(k,seed,1)*(W2-8)|0),y=4+(hsh(k,seed,2)*(H2-8)|0);if(!free0(x,y,L))continue;let ok=1;for(let dy=-1;dy<=2&&ok;dy++)for(let dx=-1;dx<=1;dx++){const j=(y+dy)*W2+x+dx;if(kd[j]||el[j]!==L||T2[y+dy][x+dx]===3||SOLID.has(T2[y+dy][x+dx])&&(dx||dy)){ok=0;break}}if(ok)T2[y][x]=ids[k%ids.length]}};
+const blob=(L,cx,cy,rx,ry,sd2,v)=>{for(const i of rfBlob(cx*k,cy*k,rx*k,ry*k,sd2,.5,W2,H2)){const x=i%W2,y=i/W2|0;if(free0(x,y,L))T2[y][x]=v}};
 if(S.bt==='water'){blob(0,13,46,8,4.6,81,2);blob(1,13,22,5,3.4,82,2);blob(2,21,13,3.4,2,83,2)}
 if(S.bt==='fire'){blob(0,48,45,4.6,2.6,74,50);blob(0,12,40,3,2,77,50);blob(1,44,26,3,2,75,50);blob(2,32,15,3.6,2.2,76,50)}
 if(S.bt!=='fire'){blob(0,14,48,8,3.4,51,1);blob(0,50,47,8,4,52,1);blob(1,S.bt==='bug'?44:16,25,6,3.4,53,1);blob(1,47,24,5,3.4,54,1);blob(2,S.B[0]-3,S.B[1]-1,4,2.2,55,1)}
@@ -6402,19 +6404,20 @@ if(S.bt==='grass'){deco(0,160,[7,20,9,7,9],61);deco(1,110,[7,20,9,9],62);deco(2,
 if(S.bt==='fire'){deco(0,120,[83,87,83,83],71);deco(1,80,[83,87],72);deco(2,40,[83,87],73)}
 if(S.bt==='water'){deco(0,130,[58,20,9,58],84);deco(1,90,[58,9,20],85);deco(2,46,[58,9],86)}
 if(S.bt==='bug'){deco(0,150,[83,20,7,9],91);deco(1,110,[83,20,9,83],92);deco(2,60,[83,9,83],93)}
-const s1=rfStairs(T2,W2,H2,I,1,S.s1,walk),s2=rfStairs(T2,W2,H2,I,2,S.s2,walk);
-if(S.bt==='water'){m.rfWF=[];for(const[L,tx]of[[2,S.B[0]-4],[1,14]]){const f=rfFall(T2,W2,H2,I,L,tx,[s1,s2]);if(f)m.rfWF.push(...f)}}
+const s1=rfStairs(T2,W2,H2,I,1,K(S.s1),walk),s2=rfStairs(T2,W2,H2,I,2,K(S.s2),walk);
+if(S.bt==='water'){m.rfWF=[];for(const[L,tx]of[[2,K(S.B[0]-4)],[1,K(14)]]){const f=rfFall(T2,W2,H2,I,L,tx,[s1,s2]);if(f)m.rfWF.push(...f)}}
 const path=(a,b,L)=>{if(!a||!b)return;let[x,y]=a;const[tx,ty]=b;let g=0;const put=(xx,yy)=>{const j=yy*W2+xx;if(T2[yy]&&el[j]===L&&!kd[j]&&T2[yy][xx]!==2&&T2[yy][xx]!==50)T2[yy][xx]=3};
 while(g++<500){put(x,y);put(x+1,y);if(x===tx&&y===ty)break;if(y!==ty&&(Math.abs(y-ty)>2||x===tx))y+=y<ty?1:-1;else x+=x<tx?1:-1}};
-if(s1)path([ex,44],[s1[0],s1[1]+3],0);
+if(s1)path([ex,K(44)],[s1[0],s1[1]+3],0);
 if(s1&&s2)path([s1[0],s1[1]-1],[s2[0],s2[1]+3],1);
 for(const s2_ of[s1,s2])if(s2_)for(let dy=-2;dy<=4;dy++)for(let dx=-1;dx<=2;dx++){const x=s2_[0]+dx,y=s2_[1]+dy,j=y*W2+x;if(T2[y]&&!kd[j]&&SOLID.has(T2[y][x]))T2[y][x]=g0}
 m.tiers=S.t.map((t,L)=>Object.assign({},t,{L,cells:[]}));
 for(let i=0;i<N;i++){const v=T2[i/W2|0][i%W2],L=el[i];if(!kd[i]&&L<3&&OK.has(v))m.tiers[L].cells.push(i)}}
-(function(){for(const S of RFS){const sp=[],lv={};S.t.forEach(t=>t.sp.forEach(([n,w])=>{sp.push([n,w]);lv[n]=t.l}));
-const i=kdef(S.key,{nm:S.nm,W:64,H:56,base:S.g0,bt:S.bt,serra:1,
-z:{sp,cap:S.t.reduce((a,t)=>a+t.cap,0),b:[0,0,63,55],l:lv},
-p:{},N:[{n:'hiker',x:34,y:50,d:2,nm:'Guia',say:['Lá em cima os monstros são bem mais fortes. Suba com o time preparado!','Cada escada de pedra leva a um andar novo da serra.']}],
+const RFK=1.5;
+(function(){for(const S of RFS){S.k=RFK;const K=v=>Math.round(v*RFK);S.ex=K(31);S.W=K(64);S.H=K(56);S.t.forEach(t=>t.cap=Math.round(t.cap*1.8));const sp=[],lv={};S.t.forEach(t=>t.sp.forEach(([n,w])=>{sp.push([n,w]);lv[n]=t.l}));
+const i=kdef(S.key,{nm:S.nm,W:S.W,H:S.H,base:S.g0,bt:S.bt,serra:1,
+z:{sp,cap:S.t.reduce((a,t)=>a+t.cap,0),b:[0,0,S.W-1,S.H-1],l:lv},
+p:{},N:[{n:'hiker',x:K(34),y:K(50),d:2,nm:'Guia',say:['Lá em cima os monstros são bem mais fortes. Suba com o time preparado!','Cada escada de pedra leva a um andar novo da serra.']}],
 gen(m){rfSerraGen(m,S)},deco(){rfDeco()}});S.i=i;
 const mk0=M[i].mk;M[i].mk=()=>{try{if(BIG.D[S.from]&&!BIG.D[S.from].built)bBuild(S.from)}catch(e){console.error(e)}return mk0()}}})();
 function spawn(){const m=M[cur];if(!m||!m.tiers){const n0=wild.length;spawn0();const e=wild[wild.length-1];if(wild.length>n0&&e&&rfE(e.x,e.y)>0)wild.pop();return}
@@ -6442,8 +6445,8 @@ for(const c of cells){const x=c%W2,y=c/W2|0,h=hsh(x,y,41);
 T2[y][x]=fire?(Math.abs(x-dx-.5)<2.6&&y===dy-4?50:gnd):S.pal==='w'?(h<.45?58:9):(h<.45?7:h<.7?20:9)}
 for(const a of[dx,dx+1]){T2[dy-2][a]=108;kd[(dy-2)*W2+a]=7;T2[dy-1][a]=108;kd[(dy-1)*W2+a]=4;T2[dy][a]=108;kd[dy*W2+a]=5;T2[dy-3][a]=gnd;if(T2[dy+1]&&SOLID.has(T2[dy+1][a]))T2[dy+1][a]=3}
 for(const k of Object.keys(m.p)){const d=m.p[k];if(d&&S.old.includes(d[0]))delete m.p[k]}
-m.p[dx+','+dy]=[S.i,31,52];m.p[(dx+1)+','+dy]=[S.i,32,52];
-const sm=M[S.i];sm.p=sm.p||{};for(let x=30;x<=33;x++)sm.p[x+',55']=[i,x<32?dx:dx+1,dy+1];
+const ex=S.ex||31,eY=(S.H||56)-4;m.p[dx+','+dy]=[S.i,ex,eY];m.p[(dx+1)+','+dy]=[S.i,ex+1,eY];
+const sm=M[S.i];sm.p=sm.p||{};for(let x=ex-1;x<=ex+2;x++)sm.p[x+','+((S.H||56)-1)]=[i,x<ex+1?dx:dx+1,dy+1];
 m.lbls=m.lbls||[];for(let li=m.lbls.length-1;li>=0;li--)if(/Torre/.test(m.lbls[li][0])||m.lbls[li][0].indexOf(S.nm)===0)m.lbls.splice(li,1);m.lbls.push([S.nm+' ↑',dx+1,dy-6.7]);
 RFEL.set(T2,I);if(!m.rfD){m.rfD=1;const d0=m.deco;m.deco=function(){if(d0)d0.call(this);rfDeco()}}}
 BPOST.splice(Math.max(0,BPOST.indexOf(fxReach)),0,rfTower);
@@ -6487,6 +6490,8 @@ m.lbls=m.lbls||[];m.lbls.push(['Morro ↑',st[0]+1,st[1]-1.4])}
 BPOST.splice(Math.max(0,BPOST.indexOf(fxReach)),0,rfRoute);
 RH0.push(function(cx,cy,t){const m=M[cur];if(!m||!m.rfWF||!m.rfWF.length)return;const cw=VW*16,ch=VH*16;g.fillStyle='rgba(240,250,255,.75)';
 for(const[x,y]of m.rfWF){const X=x*16-cx,Y=y*16-cy;if(X<-16||Y<-16||X>cw||Y>ch)continue;for(let i=0;i<3;i++){const yy=((t/28+i*5.3+x*3.7)%16);g.fillRect(X+3+i*4.2,Y+yy,1,3.5)}}});
+function rfTierOk(w,x,y){try{const m=M[cur];if(!m||!m.tiers||!w||w.tier==null)return true;return rfE(x,y)===w.tier}catch(e){return true}}
+
 const C5={BED:114,CROP:115,SCARE:116,WELL:117,POST:118,PICNIC:119,BATH:120,STONES:121,CRATE:122,BLOCK:125};
 [114,115,116,117,118,119,120,122,125].forEach(v=>SOLID.add(v));
 Object.assign(MCOL,{114:'#d86a8a',115:'#6a4a26',116:'#c8a050',117:'#8a8a96',118:'#8a6a4a',119:'#a87848',120:'#b8c4cc',121:'#b0a894',122:'#b8864a',125:'#d8d0c0'});
@@ -9240,7 +9245,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=380; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=381; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -24839,10 +24844,10 @@ function ovcRegMochila(){try{for(const[n]of bagL())ovcReg(ovcInfo(n))}catch(e){}
 // O topo do morro passa a ter as evoluções do meio (Nv 56–66).
 // Na entrada: plaquinha de pedra que mostra quem mora lá embaixo (e "Descer agora"), olhos piscando no escuro, névoa saindo e brilho quando você chega perto.
 const MORRO_B1=[
- {k:'serra_verde',olho:'#7dff6a',nm:'Serra Verde',e:[27,36],sp:[['Mapinguaçu',5],['Ninguempode',2],['Araucaneve',2],['Jabuteira',2]],agua:0},
- {k:'serra_fogo',olho:'#ffa040',nm:'Serra do Fogo',e:[28,38],sp:[['Vulcatu',5],['Guaraqueima',3]],agua:0},
- {k:'serra_agua',olho:'#6ae8ff',nm:'Serra das Águas',e:[28,35],sp:[['Botencanto',5],['Piracouraça',2],['Arraiaçu',2]],agua:1},
- {k:'morro_sauvas',olho:'#ffe04a',nm:'Morro das Saúvas',e:[27,33],sp:[['Tanajura',5],['Faroluz',2],['Cupinzeirão',2]],agua:0}];
+ {k:'serra_verde',olho:'#7dff6a',nm:'Serra Verde',e:[41,48],sp:[['Mapinguaçu',5],['Ninguempode',2],['Araucaneve',2],['Jabuteira',2]],agua:0},
+ {k:'serra_fogo',olho:'#ffa040',nm:'Serra do Fogo',e:[42,52],sp:[['Vulcatu',5],['Guaraqueima',3]],agua:0},
+ {k:'serra_agua',olho:'#6ae8ff',nm:'Serra das Águas',e:[42,50],sp:[['Botencanto',5],['Piracouraça',2],['Arraiaçu',2]],agua:1},
+ {k:'morro_sauvas',olho:'#ffe04a',nm:'Morro das Saúvas',e:[39,46],sp:[['Tanajura',5],['Faroluz',2],['Cupinzeirão',2]],agua:0}];
 // Ybyporã (só aparece quando o continente estiver no jogo): Serra da Lua e Cumes do Sertão; e = lugar da boca no mapa ampliado
 MORRO_B1.push(
  {k:'yb_serra',yb:1,olho:'#9ad0ff',nm:'Serra da Lua',e:[30,52],sp:[['Lobisomem',4],['Matinteira',4],['Tucanarco',3],['Harpiarei',3]],l1:[80,90],l2:[86,96],agua:0},
@@ -26091,7 +26096,7 @@ if(mode=='walk'){if(P.sit){if(hd<0)P.sit.rel=1;else if(P.sit.rel&&t>=P.end)sitUp
 npcWalk(t);if(M[cur].z&&wild.length<M[cur].z.cap&&t>spT){spawn();spT=t+(M[cur].big?550:900)}
 let adj=0;wild.forEach(e=>{if(e.n!='Cortaúva'&&!mnSafe()&&Math.abs(e.x-P.x)+Math.abs(e.y-P.y)==1){adj=1;if(!e.ag)e.ag=t+(AGR[e.n]?400:1000);else if(t>e.ag){e.ag=t+(AGR[e.n]?1100:1800);const d=3+e.lvl*2;G.t.hp=Math.max(0,G.t.hp-d);hurtT=t+250;FT.push({x:P.px*16+8,y:P.py*16-4,t:'-'+d,l:1});play('hit');hud();if(G.t.hp<=0)tFaint()}}else e.ag=0});
 if(t>rg){rg=t+3500;if(!adj&&G.t.hp<tmax()){G.t.hp++;hud()}}
-wild.forEach(e=>{if(t>e.t){e.t=t+700+Math.random()*1500;if(e.n=='Cortaúva')return;const ch=!mnSafe()&&e.lvl>=40&&Math.abs(e.x-P.x)+Math.abs(e.y-P.y)<=(AGR[e.n]?11:7);if(ch)e.t=t+(AGR[e.n]?300:450);const d=ch?(Math.abs(P.x-e.x)>Math.abs(P.y-e.y)?(P.x>e.x?1:3):(P.y>e.y?2:0)):Math.random()*4|0,nx=e.x+DX[d],ny=e.y+DY[d];e.d=d;if(nx>=0&&ny>=0&&nx<W&&ny<H&&OK.has(T[ny][nx])&&(ch||Math.abs(nx-e.hx)<=e.r&&Math.abs(ny-e.hy)<=e.r)&&free(nx,ny)){e.d=d;e.fx=e.px;e.fy=e.py;e.mt=t;e.mdur=ch?(AGR[e.n]?280:380):560;e.x=nx;e.y=ny}}})}
+wild.forEach(e=>{if(t>e.t){e.t=t+700+Math.random()*1500;if(e.n=='Cortaúva')return;const ch=!mnSafe()&&e.lvl>=40&&Math.abs(e.x-P.x)+Math.abs(e.y-P.y)<=(AGR[e.n]?11:7);if(ch)e.t=t+(AGR[e.n]?300:450);const d=ch?(Math.abs(P.x-e.x)>Math.abs(P.y-e.y)?(P.x>e.x?1:3):(P.y>e.y?2:0)):Math.random()*4|0,nx=e.x+DX[d],ny=e.y+DY[d];e.d=d;if(nx>=0&&ny>=0&&nx<W&&ny<H&&OK.has(T[ny][nx])&&(ch||Math.abs(nx-e.hx)<=e.r&&Math.abs(ny-e.hy)<=e.r)&&free(nx,ny)&&(typeof rfTierOk!=='function'||rfTierOk(e,nx,ny))){e.d=d;e.fx=e.px;e.fy=e.py;e.mt=t;e.mdur=ch?(AGR[e.n]?280:380):560;e.x=nx;e.y=ny}}})}
 const pr=t<P.end?Math.max(0,1-(P.end-t)/(P.sdE===P.end&&P.sd?P.sd:tdur())):1;P.px=P.fx+(P.x-P.fx)*pr;P.py=P.fy+(P.y-P.fy)*pr;[FWo,...ents()].forEach(e=>{if(e.mt!=null){const p0=Math.min(1,(t-e.mt)/(e.mdur||560)),p2=e!==FWo&&(e.mdur||560)>=500?p0*p0*(3-2*p0):p0;e.px=e.fx+(e.x-e.fx)*p2;e.py=e.fy+(e.y-e.fy)*p2}else{e.px+=(e.x-e.px)*k;e.py+=(e.y-e.py)*k}});
 const cw=VW*16,ch=VH*16;g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;let cx=Math.round((P.px*16+8-cw/2)*2)/2,cy=Math.round((P.py*16+8-ch/2-(typeof mnCamOff==='function'?mnCamOff():0))*2)/2;if(typeof telaCam==='function')[cx,cy]=telaCam(cx,cy,cw,ch);else{cx=Math.max(0,Math.min(W*16-cw,cx));cy=Math.max(0,Math.min(H*16-ch,cy))}
 kBlit(cx,cy,cw,ch,0);
@@ -27310,7 +27315,7 @@ for(const k in ENT262_IMG){const im=new Image();im.onload=()=>{try{for(const m o
 TWX[ENT262_SOL]=function(X,Y){try{const r=ENT262.R[cur];if(r&&r.gnd===49){if(typeof tile==='function')tile(49,X,Y);else hdGround(49,X,Y);return}hdGround(gbase(X,Y),X,Y)}catch(e){}};
 if(typeof MCOL==='object')MCOL[ENT262_SOL]='#4a7a3a';
 function ent262Post(i,m,T2){try{if(typeof RFS==='undefined')return;const S=RFS.find(s=>s.from===i);if(!S||!ENT262_IMG[S.key]||m.in)return;
-let dx=null,dy=null;for(const k in m.p||{}){const d=m.p[k];if(d&&d[0]===S.i&&d[1]===31){[dx,dy]=k.split(',').map(Number);break}}if(dx==null)return;
+let dx=null,dy=null;for(const k in m.p||{}){const d=m.p[k];if(d&&d[0]===S.i&&d[1]===(S.ex||31)){[dx,dy]=k.split(',').map(Number);break}}if(dx==null)return;
 const W2=T2[0].length,H2=T2.length,I=RFEL.get(T2),gnd=S.pal==='f'?49:0;
 const set=(x,y,v)=>{if(x<0||y<0||x>=W2||y>=H2)return;if(m.p&&m.p[x+','+y])return;T2[y][x]=v;if(I){const j=y*W2+x;if(I.el)I.el[j]=0;if(I.k)I.k[j]=0}};
 for(let y=dy-6;y<=dy;y++)for(let x=dx-4;x<=dx+5;x++){const st=(x===dx||x===dx+1);
@@ -34573,7 +34578,7 @@ function rtTick(t){if(cur!==BRT.map){BRT.map=cur;BRT.alvo=null;BRT.eng.clear();B
  // selvagens em briga: chegam perto e atacam o seu Kaimon (ou você, se não houver Kaimon)
  for(const w of BRT.eng){if(w._rtm)continue;w.t=t+999999;const alvoP=me?pm:[P.px,P.py],d=rtDist([w.x,w.y],[Math.round(alvoP[0]),Math.round(alvoP[1])]);
   if(d>1&&(!w._rtp||t>w._rtp)){w._rtp=t+520;const dx=Math.sign(Math.round(alvoP[0])-w.x),dy=Math.sign(Math.round(alvoP[1])-w.y);const op=Math.abs(Math.round(alvoP[0])-w.x)>=Math.abs(Math.round(alvoP[1])-w.y)?[[dx,0],[0,dy]]:[[0,dy],[dx,0]];
-   for(const[a,b]of op){if(!a&&!b)continue;const nx=w.x+a,ny=w.y+b;if(free(nx,ny)&&!(Math.round(FWo.x)===nx&&Math.round(FWo.y)===ny)){w.fx=w.px;w.fy=w.py;w.mt=t;w.mdur=480;w.x=nx;w.y=ny;w.d=a>0?1:a<0?3:b>0?2:0;break}}}
+   for(const[a,b]of op){if(!a&&!b)continue;const nx=w.x+a,ny=w.y+b;if(free(nx,ny)&&(typeof rfTierOk!=='function'||rfTierOk(w,nx,ny))&&!(Math.round(FWo.x)===nx&&Math.round(FWo.y)===ny)){w.fx=w.px;w.fy=w.py;w.mt=t;w.mdur=480;w.x=nx;w.y=ny;w.d=a>0?1:a<0?3:b>0?2:0;break}}}
   if(d<=4&&(!w._rta||t>w._rta)){w._rta=t+RTBAL.selvCd*(.9+Math.random()*.2);const v=w.mv.filter(q=>q&&MV[q.n]&&MV[q.n][1]!=='st');const mv=v.length?v[Math.random()*v.length|0].n:'Investida';
    if(me){rtTiro([w.px,w.py],pm,(MV[mv]||[])[0],MV[mv]&&MV[mv][1]=='p');const r=rtDano(w,me,mv,RTBAL.selvF);
     setTimeout(()=>{try{if(!r)return;if(r.erro)rtNum(pm[0],pm[1],'errou','#ccc');else if(!r.imune)rtNum(pm[0],pm[1],'-'+r.dm,'#ff5a5a');
@@ -34871,6 +34876,8 @@ rtGolpe=function(i){const me=rtMe();if(!me||mode!=='walk')return;const mv=me.mv[
  if((BRT.cd[k]||0)>t||(BRT.gcd||0)>t)return;
  if(MV[mv.n]&&MV[mv.n][1]==='st'){BRT.cd[k]=t+rtCd(mv.n);BRT.gcd=t+RTBAL.gcd;try{rtgUsaApoio(me,mv.n)}catch(e){}rtBarra();return}
  const ar=rtArea(me,mv.n),w=BRT.alvo,pm=rtPos();
+ // v381: monstro de outro andar do morro não pode ser atacado de longe (nem ele desce, nem você bate nele lá de baixo)
+ if(w&&ar!=='self'&&typeof rfTierOk==='function'&&!rfTierOk(w,P.x,P.y)){toast('⛰️ Esse monstro está em outro andar do morro.');return}
  if(ar==='self'){const L=rtNaArea(pm[0],pm[1],2.5);if(!L.length){toast('Nenhum monstro em volta do seu Kaimon.');return}
   BRT.cd[k]=t+rtCd(mv.n);BRT.gcd=t+RTBAL.gcd;rtAnel(pm[0],pm[1],2.5,rtCat(mv.n));rtExplode(pm[0],pm[1],rtCat(mv.n),40,2.5);for(const e of L)rtAcerta(me,e,mv.n,.75,1);rtBarra();return}
  if(!w||w.hp<=0||!wild.includes(w)){toast('Escolha um alvo: toque num monstro selvagem.');return}
@@ -34885,7 +34892,7 @@ rtAcerta=function(me,w,mv,fat,semTiro){const pm=rtPos(),fis=MV[mv]&&MV[mv][1]=='
   if(w.hp<=0)rtMorre(w,me)}catch(e){}},fis?180:320)};
 // ---------- lurar: selvagem perto vem atrás; em grupo cada um bate menos ----------
 setInterval(()=>{try{if(!BRT.on||mode!=='walk'||!rtMe())return;for(const e of wild){if(e.hp<=0||e._rtm||e.n==='Cortaúva'||BRT.eng.has(e))continue;
-  if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=4){BRT.eng.add(e);e.t=rtNow()+999999;if(!BRT.alvo)BRT.alvo=e}}
+  if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=4&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))){BRT.eng.add(e);e.t=rtNow()+999999;if(!BRT.alvo)BRT.alvo=e}}
  for(const e of[...BRT.eng])if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))>12){BRT.eng.delete(e);e.t=0;if(BRT.alvo===e)BRT.alvo=null}}catch(e){}},300);
 {const _dn=rtDano;rtDano=function(a,d,mv,fat){try{if(wild.includes(a)&&BRT.eng.size>2)fat*=Math.min(1,2.5/BRT.eng.size)}catch(e){}return _dn.call(this,a,d,mv,fat)}}
 // ---------- barra com ícones ----------
@@ -34998,14 +35005,14 @@ function rtEmpilha(){try{const bar=document.getElementById('rtbar'),al=document.
 setInterval(()=>{rtEmpilha();rtCapAtual();try{document.body.classList.toggle('rtcel',rtCel())}catch(e){}},250);
 // ---------- puxar mais fácil (troca o raio de 4 por 7 e o de soltar de 12 por 14) ----------
 setInterval(()=>{try{if(!BRT.on||mode!=='walk'||!rtMe())return;for(const e of wild){if(e.hp<=0||e._rtm||e.n==='Cortaúva'||BRT.eng.has(e))continue;
-  if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=RTBAL.agro){BRT.eng.add(e);e.t=rtNow()+999999;if(!BRT.alvo)BRT.alvo=e}}
- for(const e of[...BRT.eng])if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))>RTBAL.solta){BRT.eng.delete(e);e.t=0;if(BRT.alvo===e)BRT.alvo=null}}catch(e){}},250);
+  if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=RTBAL.agro&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))){BRT.eng.add(e);e.t=rtNow()+999999;if(!BRT.alvo)BRT.alvo=e}}
+ for(const e of[...BRT.eng])if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))>RTBAL.solta||(typeof rfTierOk==='function'&&!rfTierOk(e,P.x,P.y))){BRT.eng.delete(e);e.t=0;if(BRT.alvo===e)BRT.alvo=null}}catch(e){}},250);
 // ---------- cercar o Kaimon: cada monstro pega uma vaga em volta dele e anda mais rápido ----------
 const RTVAGA=(()=>{const a=[];for(let r=1;r<=3;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===r)a.push([dx,dy,r]);return a})();
 function rtCerca(){try{if(!BRT.on||mode!=='walk')return;const t=rtNow(),me=rtMe(),c=me?rtPos():[P.px,P.py],cx0=Math.round(c[0]),cy0=Math.round(c[1]);
  const L=[...BRT.eng].filter(w=>w.hp>0&&!w._rtm&&wild.includes(w)).sort((a,b)=>rtDist([a.x,a.y],[cx0,cy0])-rtDist([b.x,b.y],[cx0,cy0]));if(!L.length)return;
  const usada=new Set(),fw0=[Math.round(FWo.x),Math.round(FWo.y)];
- const livre=(x,y,w)=>x>=0&&y>=0&&x<W&&y<H&&!SOLID.has(T[y][x])&&!(P.x===x&&P.y===y)&&!(fw0[0]===x&&fw0[1]===y)&&!wild.some(o=>o!==w&&o.hp>0&&o.x===x&&o.y===y)&&!NPC.some(o=>o.x===x&&o.y===y);
+ const livre=(x,y,w)=>x>=0&&y>=0&&x<W&&y<H&&!SOLID.has(T[y][x])&&(typeof rfTierOk!=='function'||rfTierOk(w,x,y))&&!(P.x===x&&P.y===y)&&!(fw0[0]===x&&fw0[1]===y)&&!wild.some(o=>o!==w&&o.hp>0&&o.x===x&&o.y===y)&&!NPC.some(o=>o.x===x&&o.y===y);
  for(const w of L){w._rtp=t+1e9;// o andar antigo (fila atrás) fica desligado
   let vg=null,bd=1e9;for(const[dx,dy,r]of RTVAGA){const x=cx0+dx,y=cy0+dy,k=x+','+y;if(usada.has(k))continue;if(!livre(x,y,w)&&!(w.x===x&&w.y===y))continue;const s=r*10+Math.hypot(w.x-x,w.y-y);if(s<bd){bd=s;vg=[x,y]}}
   if(!vg)continue;usada.add(vg[0]+','+vg[1]);if(w.x===vg[0]&&w.y===vg[1]){w.d=Math.abs(cx0-w.x)>=Math.abs(cy0-w.y)?(cx0>w.x?1:3):(cy0>w.y?2:0);continue}
