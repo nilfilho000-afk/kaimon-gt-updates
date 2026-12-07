@@ -9240,7 +9240,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=377; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=378; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34534,9 +34534,16 @@ function rtCorpoEm(x,y){return BRT.corpos.find(c=>Math.abs(c.x-x)<=0&&Math.abs(c
 function rtCapMenu(c){if(!c||mode!=='walk')return;if(rtDist([P.x,P.y],[c.x,c.y])>3){toast('Chegue mais perto do corpo para jogar o cristal.');return}
  const L=RTBOLAS.filter(([k])=>(G[k]|0)>0);if(!L.length){toast('Você não tem cristais.');return}BRT.capC=c;
  open(`<p><b>🔮 Capturar ${esc(c.w.n)}${c.w.sh?' ✨':''} (Nv ${c.w.lvl})</b><br><small>Tentativa ${c.ten+1} de 3 · o corpo some em ${Math.max(0,Math.ceil((30000-(rtNow()-c.t))/1000))} s</small></p>`+L.map(([k,n])=>btn(n+' ('+G[k]+')',`closeUI();rtJoga('${k}')`)).join('')+btn('Cancelar','closeUI()'))}
+var RTCAP={mu:{5:.5,4:.45,3:.4,2:.3,1:.2},teto:{5:.6,4:.6,3:.8,2:.8,1:.8},shyDiv:4,ptyMul:4};
+function rtShyCh(w,bt){return shyCh(w,bt)/RTCAP.shyDiv}
+function rtPty(n){return ptyOf(n)*RTCAP.ptyMul}
 function rtJoga(bt){const c=BRT.capC;if(!c||!BRT.corpos.includes(c)||(G[bt]|0)<=0)return;G[bt]--;try{hud()}catch(e){}try{play('throw')}catch(e){}
- const w=c.w,rt=(SP[w.n].c||45)*ctOf(w.n)*(BM[bt]||(bt==='supremo'?255:1)),x=Math.max(1,Math.floor((3*w.max-2)*rt/(3*w.max)));let sh=0;
- if(bt=='supremo'||(typeof supMUsa==='function'&&supMUsa(bt)))sh=4;else if(w.sh)sh=((w.br||0)>=ptyOf(w.n)||Math.random()<shyCh(w,bt))?4:(Math.random()*3|0);else if(x>=255)sh=4;else{const b=Math.floor(1048560/Math.sqrt(Math.sqrt(16711680/x)));while(sh<4&&Math.random()*65536<b)sh++}
+ // v378 (06/12, Nilson): captura mais difícil por tier e nunca 100%. A taxa do monstro é multiplicada pelo RTCAP.mu do tier
+ // (T5 0,5 · T4 0,45 · T3 0,4 · T2 0,3 · T1 0,2) e a chance por arremesso tem teto (T5/T4 60%, T3/T2/T1 80%).
+ // Cristal Supremo e Cristal Super Mestre continuam garantidos. Shiny: ver rtShyCh/rtPty (brokens de Ultra 4x, sorte 1/4).
+ const w=c.w,tr=SP[w.n].tier||3,rt=(SP[w.n].c||45)*ctOf(w.n)*(BM[bt]||1)*(RTCAP.mu[tr]||.4),x=Math.max(1,Math.floor((3*w.max-2)*rt/(3*w.max)));let sh=0;
+ if(bt=='supremo'||(typeof supMUsa==='function'&&supMUsa(bt)))sh=4;else if(w.sh)sh=((w.br||0)>=rtPty(w.n)||Math.random()<rtShyCh(w,bt))?4:(Math.random()*3|0);
+ else{const b=x>=255?65536:Math.floor(1048560/Math.sqrt(Math.sqrt(16711680/x))),p=Math.min(RTCAP.teto[tr]||.8,Math.pow(b/65536,4));sh=Math.random()<p?4:(Math.random()*4|0)}
  const bola={x0:P.px,y0:P.py,x1:c.x,y1:c.y,t0:rtNow(),sh,c,bt};BRT.bolas.push(bola);c.ocup=1;
  const tf=700+Math.min(sh,3)*650;setTimeout(()=>rtFimBola(bola),tf+200)}
 function rtFimBola(b){const c=b.c,w=c.w;BRT.bolas=BRT.bolas.filter(q=>q!==b);c.ocup=0;
