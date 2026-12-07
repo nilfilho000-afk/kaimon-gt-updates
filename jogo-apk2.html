@@ -9240,7 +9240,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=379; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=380; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34574,7 +34574,7 @@ function rtTick(t){if(cur!==BRT.map){BRT.map=cur;BRT.alvo=null;BRT.eng.clear();B
  for(const w of BRT.eng){if(w._rtm)continue;w.t=t+999999;const alvoP=me?pm:[P.px,P.py],d=rtDist([w.x,w.y],[Math.round(alvoP[0]),Math.round(alvoP[1])]);
   if(d>1&&(!w._rtp||t>w._rtp)){w._rtp=t+520;const dx=Math.sign(Math.round(alvoP[0])-w.x),dy=Math.sign(Math.round(alvoP[1])-w.y);const op=Math.abs(Math.round(alvoP[0])-w.x)>=Math.abs(Math.round(alvoP[1])-w.y)?[[dx,0],[0,dy]]:[[0,dy],[dx,0]];
    for(const[a,b]of op){if(!a&&!b)continue;const nx=w.x+a,ny=w.y+b;if(free(nx,ny)&&!(Math.round(FWo.x)===nx&&Math.round(FWo.y)===ny)){w.fx=w.px;w.fy=w.py;w.mt=t;w.mdur=480;w.x=nx;w.y=ny;w.d=a>0?1:a<0?3:b>0?2:0;break}}}
-  if(d<=4&&(!w._rta||t>w._rta)){w._rta=t+RTBAL.selvCd*(.9+Math.random()*.2);const v=w.mv.filter(q=>q&&MV[q.n]);const mv=v.length?v[Math.random()*v.length|0].n:'Investida';
+  if(d<=4&&(!w._rta||t>w._rta)){w._rta=t+RTBAL.selvCd*(.9+Math.random()*.2);const v=w.mv.filter(q=>q&&MV[q.n]&&MV[q.n][1]!=='st');const mv=v.length?v[Math.random()*v.length|0].n:'Investida';
    if(me){rtTiro([w.px,w.py],pm,(MV[mv]||[])[0],MV[mv]&&MV[mv][1]=='p');const r=rtDano(w,me,mv,RTBAL.selvF);
     setTimeout(()=>{try{if(!r)return;if(r.erro)rtNum(pm[0],pm[1],'errou','#ccc');else if(!r.imune)rtNum(pm[0],pm[1],'-'+r.dm,'#ff5a5a');
      if(me.hp<=0){toast('😵 '+me.n+' desmaiou!');G.fol=null;const n2=rtMe();if(n2)toast('Vai, '+n2.n+'!');else{toast('Nenhum Kaimon pode lutar! Fuja ou cure o time.');BRT.alvo=null;BRT.eng.clear()}}try{hud()}catch(e){}}catch(e){}},300)}}}
@@ -34755,10 +34755,14 @@ var RTBATE={ // som do impacto
 // golpe em área: estrondo grande (grave que cai + rajada + rolamento)
 function rtSomArea(){try{rsO({ty:'sine',f:70,f2:28,d:1,v:.42});rsN({d:1.1,ty:'lowpass',f:1200,f2:60,v:.4,at:.01});rsN({t:.05,d:.9,ty:'lowpass',f:200,v:.25,tf:11,td:.5});rsPops(10,.6,.05,700,.2,2)}catch(e){}}
 // liga nos pontos certos (depois que os módulos dos golpes carregaram): saída (rtTiro) e impacto (rtImpacto)
+// v380: as 10 famílias desenhadas depois (feixe, onda, chuva...) não tinham som: tocavam o de soco. Agora usam o som gravado do
+// tipo do golpe (Raio Gélido soa gelo, Onda de Choque soa elétrico) ou o da família parecida (terremoto = pedra, giro = garra).
+function rtSomFam(cat,tipo){const M={feixe:0,onda:0,chuva:0,erupcao:0,terremoto:'rock',cavar:'rock',martelo:'punch',giro:'claw',coracao:'mind',canto:'mind'};
+ if(cat in M)return M[cat]||RTTCAT[tipo]||'punch';return cat}
 function rtSomLiga(){if(RTSOM.lig)return;RTSOM.lig=1;
-if(typeof rtTiro==='function'){const _ti=rtTiro;rtTiro=function(de,para,tipo,fis,nm){const r=_ti.apply(this,arguments);try{const cat=nm?rtCat(nm):(RTTCAT[tipo]||'punch');
+if(typeof rtTiro==='function'){const _ti=rtTiro;rtTiro=function(de,para,tipo,fis,nm){const r=_ti.apply(this,arguments);try{const cat=rtSomFam(nm?rtCat(nm):(RTTCAT[tipo]||'punch'),tipo);
  if(rtSomOk('s'+cat))(RTSAI[cat]||RTSAI.punch)()}catch(e){}return r}}
-if(typeof rtImpacto==='function'){const _im=rtImpacto;rtImpacto=function(cat,x,y,area){const r=_im.apply(this,arguments);try{
+if(typeof rtImpacto==='function'){const _im=rtImpacto;rtImpacto=function(cat,x,y,area,tipo){const r=_im.apply(this,arguments);try{cat=rtSomFam(cat,tipo||(typeof RTG!=='undefined'?RTG.tipo:''));
  if(area&&rtSomOk('area',150))rtSomArea();if(rtSomOk('b'+cat))(RTBATE[cat]||RTBATE.punch)()}catch(e){}return r}}
 }
 setTimeout(rtSomLiga,0);
@@ -34782,11 +34786,11 @@ var RG=g; // contexto onde os efeitos desenham (o módulo de pixel troca por uma
 // ---------- área ----------
 const RTA_SELF=/pororoca|terremot|tremor|sismo|zumbid|explos|nevasc|tsunami|onda|lufad|ventania|tempest|erup/i;
 const RTA_ALVO=/tornad|furac|jorro|chuva|enxame|incênd|labared|avalanch|meteor|tormenta|nuvem|esporo|pólen|pétal/i;
-function rtArea(me,n){const m=MV[n];if(!m)return null;if(RTA_SELF.test(n))return'self';if(RTA_ALVO.test(n))return'alvo';
+function rtArea(me,n){const m=MV[n];if(!m||m[1]==='st')return null;if(RTA_SELF.test(n))return'self';if(RTA_ALVO.test(n))return'alvo';
  if(m[2]>=85&&m[1]!=='p')return'alvo';
  // garante 1 golpe em área por Kaimon: o especial mais forte (ou o mais forte de todos)
  try{if(!me.mv.some(v=>{const q=MV[v.n];return q&&(RTA_SELF.test(v.n)||RTA_ALVO.test(v.n)||(q[2]>=85&&q[1]!=='p'))})){
-  const L=me.mv.filter(v=>MV[v.n]).sort((a,b)=>(MV[b.n][1]!=='p')-(MV[a.n][1]!=='p')||MV[b.n][2]-MV[a.n][2]);if(L[0]&&L[0].n===n)return'alvo'}}catch(e){}return null}
+  const L=me.mv.filter(v=>MV[v.n]&&MV[v.n][1]!=='st').sort((a,b)=>(MV[b.n][1]!=='p')-(MV[a.n][1]!=='p')||MV[b.n][2]-MV[a.n][2]);if(L[0]&&L[0].n===n)return'alvo'}}catch(e){}return null}
 // ---------- ícones ----------
 const RTICAT=[['fang',/mordid|mandíbul|presa|dente/i],['claw',/garr|arranh|talh|corte|rasg|lâmin|foice|cortante/i],
  ['flame',/brasa|chama|fogo|labared|incênd|queim|lava|vulc|calor|ígne|sol\b|solar/i],['water',/água|jato|bolha|pulso d|onda|pororoca|maré|chuva|hidro|aqua|tsunami/i],
@@ -34864,7 +34868,9 @@ RH2.push(function(cx,cy,t){try{if(!BRT.on)return;
 // ---------- usar golpe (com área) ----------
 function rtNaArea(cx0,cy0,r){return wild.filter(e=>e.hp>0&&!e._rtm&&Math.hypot(e.px-cx0,(e.py-cy0)*1.15)<=r+.3)}
 rtGolpe=function(i){const me=rtMe();if(!me||mode!=='walk')return;const mv=me.mv[i];if(!mv)return;const k=me.id+':'+mv.n,t=rtNow();
- if((BRT.cd[k]||0)>t||(BRT.gcd||0)>t)return;const ar=rtArea(me,mv.n),w=BRT.alvo,pm=rtPos();
+ if((BRT.cd[k]||0)>t||(BRT.gcd||0)>t)return;
+ if(MV[mv.n]&&MV[mv.n][1]==='st'){BRT.cd[k]=t+rtCd(mv.n);BRT.gcd=t+RTBAL.gcd;try{rtgUsaApoio(me,mv.n)}catch(e){}rtBarra();return}
+ const ar=rtArea(me,mv.n),w=BRT.alvo,pm=rtPos();
  if(ar==='self'){const L=rtNaArea(pm[0],pm[1],2.5);if(!L.length){toast('Nenhum monstro em volta do seu Kaimon.');return}
   BRT.cd[k]=t+rtCd(mv.n);BRT.gcd=t+RTBAL.gcd;rtAnel(pm[0],pm[1],2.5,rtCat(mv.n));rtExplode(pm[0],pm[1],rtCat(mv.n),40,2.5);for(const e of L)rtAcerta(me,e,mv.n,.75,1);rtBarra();return}
  if(!w||w.hp<=0||!wild.includes(w)){toast('Escolha um alvo: toque num monstro selvagem.');return}
@@ -34892,7 +34898,7 @@ rtBarra=function(){try{let d=document.getElementById('rtbar');const me=BRT.on&&m
  if(!d){d=document.createElement('div');d.id='rtbar';document.body.appendChild(d);const a=document.createElement('div');a.id='rtalvo';document.body.appendChild(a)}d.style.display='flex';
  const t=rtNow(),w=BRT.alvo,dd=w?rtDist(rtPos(),[w.px,w.py]):0,longe=w&&dd>RTALC+.5;
  const html=me.mv.map((v,i)=>{const m=MV[v.n]||['normal','p',40],k=me.id+':'+v.n,f0=BRT.cd[k]||0,gq=BRT.gcd||0,fim=Math.max(f0,gq),tot=f0>=gq?rtCd(v.n):RTBAL.gcd,p=fim>t?Math.round((fim-t)/tot*100):0,ar=rtArea(me,v.n);
-  const fora=ar==='self'?false:(!w||dd>rtAlc(v.n)+.5);
+  const sup=m[1]==='st',fora=(ar==='self'||sup)?false:(!w||dd>rtAlc(v.n)+.5);
   return`<button class="rtb${fora?' off':''}" style="--c:${RTCOR[m[0]]||'#fff'};--p:${p}%" onpointerdown="event.stopPropagation();rtGolpe(${i})"><b>${i+1}</b>${ar?`<u>◎ ${ar==='self'?'ao redor':'área'}</u>`:''}<img src="${rtIcone(v.n)}" alt=""><span class="nm">${esc(v.n)}</span><s>${m[2]} · ${(tot/1000).toFixed(1)}s</s>${p?'<i></i>':''}</button>`}).join('')+
   `<button class="rtx" title="Mirar no mais perto (T)" onpointerdown="event.stopPropagation();rtProximo()">🎯</button>`;
  if(html!==RTBK){RTBK=html;d.innerHTML=html}
@@ -34926,7 +34932,10 @@ var RTFX2=1;
 //  • Celular (tela de toque): a barra vira uma grade 5×2 de ícones grandes no canto direito, perto do polegar, com o
 //    tempo de recarga escrito em cima do ícone. Segurar o dedo num golpe mostra o nome e a força.
 RTBAL.gcd=900;
-function rtCd(mv){const m=MV[mv]||['normal','p',40];let c=2000+Math.max(0,(m[2]||40)-30)*110;try{const me=rtMe();if(me&&rtArea(me,mv))c*=1.35}catch(e){}return Math.round(c)}
+// v380: recarga revista. Antes (2 s + 110 ms por ponto de força acima de 30) o golpe forte rendia MENOS dano por segundo que o
+// fraco (Investida 12,9/s, Martelo 9,3/s). Agora a recarga cresce mais devagar e o forte rende uns 20-30% mais que o fraco:
+// 40 → 3,1 s · 60 → 5 s · 90 → 6,9 s · 120 → 8,1 s (área: ×1,35). Golpe de apoio: recarga própria (RTGAPOIO).
+function rtCd(mv){const m=MV[mv]||['normal','p',40];if(m[1]==='st'&&typeof RTGAPOIO!=='undefined'&&RTGAPOIO[mv])return RTGAPOIO[mv].cd;const pw=m[2]||40;let c=Math.max(2500,pw*1000/(10+pw*.04));try{const me=rtMe();if(me&&rtArea(me,mv))c*=1.35}catch(e){}return Math.round(c)}
 function rtMvs(me){const L=[];try{for(const l of(SP[me.n]&&SP[me.n].l)||[]){if(l[0]<=me.lvl&&MV[l[1]]&&!L.some(v=>v.n===l[1]))L.push({n:l[1]})}}catch(e){}return(L.length?L:me.mv).slice(-10)}
 function rtProx(me){const L=[];try{for(const l of(SP[me.n]&&SP[me.n].l)||[])if(l[0]>me.lvl&&MV[l[1]])L.push(l)}catch(e){}return L}
 function rtCel(){try{return matchMedia('(pointer:coarse)').matches||innerWidth<760}catch(e){return false}}
@@ -34949,8 +34958,8 @@ rtBarra=function(){try{let d=document.getElementById('rtbar');const me=BRT.on&&m
  const cel=rtCel();d.classList.toggle('cel',cel);
  const t=rtNow(),w=BRT.alvo,dd=w?rtDist(rtPos(),[w.px,w.py]):0,longe=w&&dd>RTALC+.5,L=rtMvs(me),prox=rtProx(me);
  let html=L.map((v,i)=>{const m=MV[v.n]||['normal','p',40],k=me.id+':'+v.n,f0=BRT.cd[k]||0,gq=BRT.gcd||0,fim=Math.max(f0,gq),tot=f0>=gq?rtCd(v.n):RTBAL.gcd,p=fim>t?Math.round((fim-t)/tot*100):0,ar=rtArea(me,v.n);
-  const fora=ar==='self'?false:(!w||dd>rtAlc(v.n)+.5),seg=f0>t?Math.ceil((f0-t)/100)/10:0,dica=esc(v.n)+' · força '+m[2]+' · recarga '+(rtCd(v.n)/1000).toFixed(1)+'s'+(ar?' · área':'');
-  return`<button class="rtb${fora?' off':''}" style="--c:${RTCOR[m[0]]||'#fff'};--p:${p}%" onpointerdown="event.stopPropagation();rtGolpe(${i});rtDica(event,'${dica.replace(/'/g,'’')}')" onpointerup="rtDicaSai()" onpointerleave="rtDicaSai()" title="${dica}"><b>${i<9?i+1:i===9?0:''}</b>${ar?`<u>◎ ${ar==='self'?'ao redor':'área'}</u>`:''}<img src="${rtIcone(v.n)}" alt=""><span class="nm">${esc(v.n)}</span><s>${m[2]} · ${(rtCd(v.n)/1000).toFixed(1)}s</s>${p?'<i></i>':''}${seg?`<em>${seg>=10?Math.ceil(seg):seg.toFixed(1)}</em>`:''}</button>`}).join('');
+  const sup=m[1]==='st',fora=(ar==='self'||sup)?false:(!w||dd>rtAlc(v.n)+.5),seg=f0>t?Math.ceil((f0-t)/100)/10:0,dica=esc(v.n)+(sup?' · apoio':' · força '+m[2])+' · recarga '+(rtCd(v.n)/1000).toFixed(1)+'s'+(ar?' · área':'');
+  return`<button class="rtb${fora?' off':''}" style="--c:${RTCOR[m[0]]||'#fff'};--p:${p}%" onpointerdown="event.stopPropagation();rtGolpe(${i});rtDica(event,'${dica.replace(/'/g,'’')}')" onpointerup="rtDicaSai()" onpointerleave="rtDicaSai()" title="${dica}"><b>${i<9?i+1:i===9?0:''}</b>${ar?`<u>◎ ${ar==='self'?'ao redor':'área'}</u>`:''}<img src="${rtIcone(v.n)}" alt=""><span class="nm">${esc(v.n)}</span><s>${sup?'apoio':m[2]} · ${(rtCd(v.n)/1000).toFixed(1)}s</s>${p?'<i></i>':''}${seg?`<em>${seg>=10?Math.ceil(seg):seg.toFixed(1)}</em>`:''}</button>`}).join('');
  for(let j=L.length;j<10;j++){const q=prox[j-L.length];html+=`<button class="rtb lk" style="--c:#667"><span class="nm">🔒 ${q?'Nv '+q[0]:'—'}</span></button>`}
  html+=`<button class="rtx" title="Mirar no mais perto (T)" onpointerdown="event.stopPropagation();rtProximo()">🎯</button>`;
  if(html!==RTBK){RTBK=html;d.innerHTML=html}
@@ -35020,10 +35029,11 @@ BRT.an=[];BRT.marcas=[];BRT.tremor=0;
 const RTN=()=>performance.now();
 // ---------- quem dispara ----------
 rtTiro=function(de,para,tipo,fis,nm){const cat=nm?rtCat(nm):(RTTCAT[tipo]||'punch'),melee=['fang','claw','punch'].includes(cat)||fis;
- BRT.an.push({k:'voo',cat,x0:de[0],y0:de[1],x1:para[0],y1:para[1],t0:RTN(),d:melee?180:320,melee})};
+ BRT.an.push({k:'voo',cat,tipo,x0:de[0],y0:de[1],x1:para[0],y1:para[1],t0:RTN(),d:melee?180:320,melee})};
 // impacto de um golpe (chamado quando o voo termina)
-function rtImpacto(cat,x,y,area){const t=RTN();BRT.an.push({k:'imp',cat,x,y,t0:t,d:area?900:620,area:area||0,s:Math.random()*1000});
- const mk={flame:'queimado',bolt:'queimado',dragon:'queimado',water:'poca',leaf:'folhas',rock:'racha',ice:'geada',poison:'veneno',ghost:'sombra',mind:'brilho'}[cat];
+// v380: o impacto guarda o tipo do golpe, para garra, mordida e jato saírem na cor do tipo (Garra de Dragão roxa, Presa de Gelo azul...)
+function rtImpacto(cat,x,y,area,tipo){const t=RTN();BRT.an.push({k:'imp',cat,tipo,x,y,t0:t,d:area?900:620,area:area||0,s:Math.random()*1000});
+ const mk={flame:'queimado',bolt:'queimado',dragon:'queimado',water:tipo==='ground'?'racha':'poca',leaf:'folhas',rock:'racha',ice:'geada',poison:'veneno',ghost:'sombra',mind:'brilho'}[cat];
  if(mk)BRT.marcas.push({k:mk,x,y,r:area?area:.7,t0:t,d:area?6000:3500,s:Math.random()*1000});
  if(BRT.marcas.length>40)BRT.marcas.splice(0,BRT.marcas.length-40);
  if(area){BRT.tremor=t+260;BRT.an.push({k:'clarao',cat,t0:t,d:240})}}
@@ -35062,7 +35072,7 @@ RH2.push(function(cx,cy,t){try{if(!BRT.on)return;
   if(q.k==='clarao'){RG.globalAlpha=(1-k)*.35;RG.fillStyle=rtPal(q.cat)[0];RG.fillRect(0,0,VW*16,VH*16);continue}
   if(q.k==='voo'){if(q.melee){if(k>=1)continue;continue}const X0=q.x0*16-cx+8,Y0=q.y0*16-cy+4,X1=q.x1*16-cx+8,Y1=q.y1*16-cy+6,X=X0+(X1-X0)*k,Y=Y0+(Y1-Y0)*k-Math.sin(k*Math.PI)*(q.cat==='rock'?14:4),ang=Math.atan2(Y1-Y0,X1-X0),P=rtPal(q.cat);RG.globalAlpha=1;
    if(q.cat==='flame'||q.cat==='dragon'){for(let i=4;i>=0;i--){const kk=Math.max(0,k-i*.05);RG.globalAlpha=1-i*.18;RG.fillStyle=q.cat==='dragon'?['#6a5aff','#a898ff','#ff7a5a','#fff'][i%4]:['#ff5a1a','#ff8a2a','#ffb02e','#fff27a','#fff'][i];RG.beginPath();RG.arc(X0+(X1-X0)*kk,Y0+(Y1-Y0)*kk-Math.sin(kk*Math.PI)*4,4.5-i*.6+Math.sin(t/40+i),0,6.283);RG.fill()}}
-   else if(q.cat==='water'){RG.strokeStyle='#3a9aff';RG.lineWidth=3.4;RG.beginPath();for(let j=0;j<=12;j++){const kk=k*j/12,px=X0+(X1-X0)*kk,py=Y0+(Y1-Y0)*kk+Math.sin(t/50+j)*1.6;j?RG.lineTo(px,py):RG.moveTo(px,py)}RG.stroke();RG.strokeStyle='#cfefff';RG.lineWidth=1.2;RG.stroke();RG.fillStyle='#fff';RG.beginPath();RG.arc(X,Y,2.4,0,6.283);RG.fill()}
+   else if(q.cat==='water'){RG.strokeStyle=q.tipo==='ground'?'#8a6a3a':'#3a9aff';RG.lineWidth=3.4;RG.beginPath();for(let j=0;j<=12;j++){const kk=k*j/12,px=X0+(X1-X0)*kk,py=Y0+(Y1-Y0)*kk+Math.sin(t/50+j)*1.6;j?RG.lineTo(px,py):RG.moveTo(px,py)}RG.stroke();RG.strokeStyle=q.tipo==='ground'?'#c8a878':'#cfefff';RG.lineWidth=1.2;RG.stroke();RG.fillStyle=q.tipo==='ground'?'#d8c090':'#fff';RG.beginPath();RG.arc(X,Y,2.4,0,6.283);RG.fill()}
    else if(q.cat==='leaf'){for(let i=0;i<3;i++){const kk=Math.max(0,k-i*.08),px=X0+(X1-X0)*kk,py=Y0+(Y1-Y0)*kk+Math.sin(i*2+t/80)*3;RG.save();RG.translate(px,py);RG.rotate(t/45+i*2);RG.fillStyle=i%2?'#7ae06a':'#3aa04a';RG.beginPath();RG.ellipse(0,0,4,1.6,0,0,6.283);RG.fill();RG.strokeStyle='#1a5a1a';RG.lineWidth=.5;RG.beginPath();RG.moveTo(-4,0);RG.lineTo(4,0);RG.stroke();RG.restore()}}
    else if(q.cat==='bolt'){RG.strokeStyle='#fff27a';RG.lineWidth=2.2;rtRaio(X0,Y0,X,Y,t/30);RG.stroke();RG.strokeStyle='#fff';RG.lineWidth=.8;RG.stroke();RG.fillStyle='rgba(255,240,120,.4)';RG.beginPath();RG.arc(X,Y,5,0,6.283);RG.fill()}
    else if(q.cat==='rock'){RG.save();RG.translate(X,Y);RG.rotate(t/60);RG.fillStyle='#a8885a';RG.strokeStyle='#4a3420';RG.lineWidth=.8;RG.beginPath();RG.moveTo(-4,-2);RG.lineTo(-1,-4.5);RG.lineTo(4,-2.5);RG.lineTo(3.5,3);RG.lineTo(-2,4);RG.closePath();RG.fill();RG.stroke();RG.fillStyle='#d8c8a0';RG.fillRect(-1.5,-2.5,2,1.2);RG.restore()}
@@ -35081,7 +35091,7 @@ RH2.push(function(cx,cy,t){try{if(!BRT.on)return;
   const N=A?Math.round(A*6):1;
   for(let i=0;i<N;i++){const a2=q.s+i*2.39,rr=A?R*Math.sqrt(((i*53)%97)/97):0,px=X+Math.cos(a2)*rr,py=Y+Math.sin(a2)*rr*.55,kk=Math.max(0,Math.min(1,k*1.3-(A?((i*7)%10)/40:0)));if(kk<=0)continue;const ee=1-kk;RG.globalAlpha=Math.min(1,ee*1.8);
    if(q.cat==='flame'||q.cat==='dragon'){const h=(A?18:22)*Math.sin(kk*Math.PI);rtChama(px,py+6,h,A?4:6,t+i*40,q.cat==='dragon'?'#7a5aff':'#ff5a1a',q.cat==='dragon'?'#ffb0a0':'#ffe27a')}
-   else if(q.cat==='water'){for(let j=0;j<6;j++){const aa=j*1.047+a2,d=kk*(A?9:12);RG.fillStyle=j%2?'#9ad8ff':'#ffffff';RG.beginPath();RG.arc(px+Math.cos(aa)*d,py+4-Math.sin(kk*Math.PI)*8+Math.sin(aa)*d*.4,1.6*ee+.6,0,6.283);RG.fill()}RG.strokeStyle='rgba(160,220,255,'+ee+')';RG.lineWidth=1.2;RG.beginPath();RG.ellipse(px,py+6,kk*9,kk*4,0,0,6.283);RG.stroke()}
+   else if(q.cat==='water'){for(let j=0;j<6;j++){const aa=j*1.047+a2,d=kk*(A?9:12);RG.fillStyle=q.tipo==='ground'?(j%2?'#8a6a3a':'#c8a878'):(j%2?'#9ad8ff':'#ffffff');RG.beginPath();RG.arc(px+Math.cos(aa)*d,py+4-Math.sin(kk*Math.PI)*8+Math.sin(aa)*d*.4,1.6*ee+.6,0,6.283);RG.fill()}RG.strokeStyle='rgba(160,220,255,'+ee+')';RG.lineWidth=1.2;RG.beginPath();RG.ellipse(px,py+6,kk*9,kk*4,0,0,6.283);RG.stroke()}
    else if(q.cat==='leaf'){for(let j=0;j<5;j++){const aa=t/90+j*1.256+a2,d=4+kk*8;RG.save();RG.translate(px+Math.cos(aa)*d,py+Math.sin(aa)*d*.5-kk*10);RG.rotate(aa*2);RG.fillStyle=j%2?'#7ae06a':'#3aa04a';RG.beginPath();RG.ellipse(0,0,3,1.2,0,0,6.283);RG.fill();RG.restore()}}
    else if(q.cat==='bolt'){if(kk<.45){RG.strokeStyle='#fffbd0';RG.lineWidth=2.6;rtRaio(px+Math.sin(q.s+i)*6,py-70,px,py+4,q.s+i*3+(t/70|0));RG.stroke();RG.strokeStyle='#fff27a';RG.lineWidth=1;RG.stroke();RG.fillStyle='rgba(255,250,180,.5)';RG.beginPath();RG.ellipse(px,py+4,8,3.5,0,0,6.283);RG.fill()}}
    else if(q.cat==='rock'){for(let j=0;j<4;j++){const aa=a2+j*1.57,d=kk*10;RG.fillStyle=j%2?'#a8885a':'#7a5a3a';RG.fillRect(px+Math.cos(aa)*d,py+2-Math.sin(kk*Math.PI)*10+Math.sin(aa)*d*.4,2.6,2.2)}RG.fillStyle='rgba(200,180,140,'+(ee*.5)+')';RG.beginPath();RG.ellipse(px,py+5,6+kk*8,3+kk*3,0,0,6.283);RG.fill()}
@@ -35092,11 +35102,11 @@ RH2.push(function(cx,cy,t){try{if(!BRT.on)return;
    else if(q.cat==='ghost'){for(let j=0;j<3;j++){const hx=px-6+j*6,hh=Math.sin(kk*Math.PI)*12;RG.fillStyle='rgba(40,15,70,.85)';RG.beginPath();RG.moveTo(hx-2,py+7);RG.lineTo(hx-2,py+7-hh);RG.lineTo(hx-3.5,py+5-hh);RG.lineTo(hx-1,py+6-hh-2);RG.lineTo(hx+1,py+5-hh-3);RG.lineTo(hx+3,py+6-hh-2);RG.lineTo(hx+2,py+7-hh);RG.lineTo(hx+2,py+7);RG.closePath();RG.fill()}}
    else if(q.cat==='mind'){for(let j=0;j<3;j++){const rr2=(kk*14+j*4)%16;RG.strokeStyle='rgba(255,120,200,'+(ee*(1-rr2/16))+')';RG.lineWidth=1.4;RG.beginPath();RG.ellipse(px,py,rr2,rr2*.6,0,0,6.283);RG.stroke()}}
    else if(q.cat==='drain'){for(let j=0;j<5;j++){RG.fillStyle='#7ae07a';RG.beginPath();RG.arc(px+Math.cos(a2+j)*8*(1-kk),py-kk*10+Math.sin(a2+j)*4,1.4,0,6.283);RG.fill()}}
-   else if(q.cat==='claw'){for(let j=-1;j<=1;j++){const p1=Math.min(1,kk*2.5);RG.strokeStyle='#ffffff';RG.lineWidth=1.8*ee+.4;RG.beginPath();RG.moveTo(px-8+j*4,py-8);RG.lineTo(px-8+j*4+16*p1,py-8+14*p1);RG.stroke();RG.strokeStyle='rgba(255,90,90,'+ee+')';RG.lineWidth=.7;RG.stroke()}}
-   else if(q.cat==='fang'){const cl=Math.min(1,kk*2.4),o=8*(1-cl);RG.fillStyle='#fff';RG.strokeStyle='#2a1a1a';RG.lineWidth=.6;for(const s2 of[-1,1]){RG.beginPath();RG.moveTo(px-8,py+s2*(2+o));for(let j=0;j<4;j++){RG.lineTo(px-8+j*4+2,py+s2*(2+o)-s2*5);RG.lineTo(px-8+j*4+4,py+s2*(2+o))}RG.closePath();RG.fill();RG.stroke()}}
+   else if(q.cat==='claw'){for(let j=-1;j<=1;j++){const p1=Math.min(1,kk*2.5);const tc=q.tipo&&q.tipo!=='normal'&&RTCOR[q.tipo];RG.beginPath();RG.moveTo(px-8+j*4,py-8);RG.lineTo(px-8+j*4+16*p1,py-8+14*p1);if(tc){RG.strokeStyle=tc;RG.lineWidth=3.6*ee+.6;RG.stroke()}RG.strokeStyle='#ffffff';RG.lineWidth=1.8*ee+.4;RG.stroke();RG.strokeStyle=tc?'rgba(255,255,255,'+ee+')':'rgba(255,90,90,'+ee+')';RG.lineWidth=.7;RG.stroke()}}
+   else if(q.cat==='fang'){const cl=Math.min(1,kk*2.4),o=8*(1-cl),tc=q.tipo&&q.tipo!=='normal'&&RTCOR[q.tipo];if(tc&&cl>=1){RG.save();RG.globalAlpha=ee*.7;RG.fillStyle=tc;RG.beginPath();RG.ellipse(px,py,9+kk*6,5+kk*3,0,0,6.283);RG.fill();RG.restore()}RG.fillStyle='#fff';RG.strokeStyle=tc||'#2a1a1a';RG.lineWidth=.6;for(const s2 of[-1,1]){RG.beginPath();RG.moveTo(px-8,py+s2*(2+o));for(let j=0;j<4;j++){RG.lineTo(px-8+j*4+2,py+s2*(2+o)-s2*5);RG.lineTo(px-8+j*4+4,py+s2*(2+o))}RG.closePath();RG.fill();RG.stroke()}}
    else{RG.fillStyle=P[1]||'#ffd23a';rtStar(px,py,10*Math.min(1,kk*3),4,6,q.s);RG.fill();RG.fillStyle='#fff';rtStar(px,py,5*Math.min(1,kk*3),2,6,q.s);RG.fill();RG.strokeStyle='rgba(255,255,255,'+ee+')';RG.lineWidth=1;RG.beginPath();RG.ellipse(px,py+4,kk*12,kk*5,0,0,6.283);RG.stroke()}}}
  // golpes que chegaram: impacto
- for(const q of BRT.an)if(q.k==='voo'&&!q.ok&&t-q.t0>=q.d){q.ok=1;rtImpacto(q.cat,q.x1,q.y1,0)}
+ for(const q of BRT.an)if(q.k==='voo'&&!q.ok&&t-q.t0>=q.d){q.ok=1;rtImpacto(q.cat,q.x1,q.y1,0,q.tipo)}
  BRT.an=BRT.an.filter(q=>t-q.t0<q.d+(q.k==='voo'?50:0));
  RG.restore()}catch(e){}});
 var RTANIM=1;
@@ -35447,6 +35457,40 @@ function rtbEv(w,me,fim){if(!w||typeof say!=='function')return;const sv=B,rb0=rb
 //     golpes mentais confundem, vento/água empurram, sombra assusta, drenar devolve vida. Chefes resistem (metade do tempo).
 //  3) ERROU, RECARGA PELA METADE: golpe que erra devolve metade do tempo de recarga.
 var RTG={an:[],tipo:'normal'};
+// ===== v380 (06/12, Nilson: "faz tudo") — revisão dos golpes do Esmeralda =====
+//  • Golpes fracos que quase não faziam nada ficaram mais fortes; os de 70% de precisão passaram para 80%.
+//  • Golpes de apoio novos (só no Esmeralda): Sesta na Rede (cura 30%), Casco de Jabuti (6 s levando metade do dano)
+//    e Foco Total (8 s batendo 30% mais forte). Na batalha por turno: cura 30%, diminui o dano físico do adversário e
+//    deixa os 2 próximos golpes 30% mais fortes.
+//  • Os 3 golpes que nenhum Kaimon aprendia (Trovão de Tupã, Serpente de Fogo, Queda da Serra) entram no aprendizado.
+//  Tudo isso mexe no MV e no SP.l só aqui (este código só roda no mundo Esmeralda); o Cristal fica como está.
+const RTGAJ={'Ferroada Venenosa':[2,35],'Absorver':[2,40],'Lambida Sombria':[2,40],'Bicada':[2,40],'Tempestade':[3,80],'Furacão':[3,80],'Nevasca':[3,80],"Tromba d'Água":[3,85]};
+for(const n in RTGAJ)if(MV[n])MV[n][RTGAJ[n][0]]=RTGAJ[n][1];
+const RTGAPOIO={'Sesta na Rede':{t:'normal',k:'cura',cd:20000,tip:['normal','fairy'],lv:26},'Casco de Jabuti':{t:'rock',k:'escudo',cd:22000,tip:['rock','steel','ground'],lv:28},'Foco Total':{t:'fighting',k:'foco',cd:24000,tip:['fighting','dragon','psychic'],lv:30}};
+for(const n in RTGAPOIO)MV[n]=[RTGAPOIO[n].t,'st',0,100,10];
+function rtgApoio(n){const m=MV[n];return!!(m&&m[1]==='st')}
+// aprendizado: apoio pelo tipo, e os 3 golpes sem dono para Kaimons do tipo deles (entram na ordem do nível)
+{const poe=(sp,lv,n)=>{const L=SP[sp].l;if(!L||L.some(x=>x[1]===n))return;let i=L.findIndex(x=>x[0]>lv);if(i<0)i=L.length;L.splice(i,0,[lv,n])};
+ const SEM={'Trovão de Tupã':['electric',40],'Serpente de Fogo':['fire',40],'Queda da Serra':['rock',40]};
+ for(const sp in SP){const s=SP[sp];if(!s||!s.l||!s.t||s.exclusivo)continue;
+  for(const n in RTGAPOIO){const a=RTGAPOIO[n];if(a.tip.includes(s.t[0]))poe(sp,a.lv,n)}
+  for(const n in SEM){if(!MV[n])continue;const[t,lv]=SEM[n];if(s.t[0]===t&&s.l.some(x=>x[0]>=lv-6&&MV[x[1]]&&MV[x[1]][0]===t))poe(sp,lv,n)}}}
+// usar golpe de apoio no tempo real (chamado pelo rtGolpe)
+function rtgUsaApoio(me,n){const a=RTGAPOIO[n],t=performance.now(),pm=rtPos();if(!a)return;
+ if(a.k==='cura'){const c=Math.max(1,Math.round(me.max*.3));me.hp=Math.min(me.max,me.hp+c);rtNum(pm[0],pm[1],'+'+c,'#7aff9a')}
+ else if(a.k==='escudo'){BRT.escudo=t+6000;rtNum(pm[0],pm[1],'🛡️ escudo','#e8d8a8')}
+ else if(a.k==='foco'){BRT.foco=t+8000;rtNum(pm[0],pm[1],'🔥 foco','#ffb05a')}
+ RTG.ap.push({k:a.k,t0:t});try{if(typeof rtS3Toca==='function')rtS3Toca({cura:'drain_b',escudo:'rock_b',foco:'dragon_s'}[a.k],.8)}catch(e){}try{hud()}catch(e){}}
+RTG.ap=[];
+// desenho do apoio em volta do seu Kaimon: cura (cruzes verdes subindo), escudo (casco dourado enquanto dura), foco (aura laranja)
+RH2.push(function(cx,cy,t){try{if(!BRT.on)return;const me=FWo;if(!me)return;const n=performance.now(),X=me.px*16-cx+8,Y=me.py*16-cy+6;RG.save();
+ RTG.ap=RTG.ap.filter(a=>n-a.t0<900);for(const a of RTG.ap){const k=(n-a.t0)/900;
+  if(a.k==='cura'){for(let i=0;i<6;i++){const ox=Math.sin(i*2.1)*8,oy=-k*18-(i%3)*4;RG.globalAlpha=1-k;RG.fillStyle=i%2?'#ffffff':'#5ae07a';RG.fillRect(X+ox-1,Y+oy-3,2,6);RG.fillRect(X+ox-3,Y+oy-1,6,2)}}
+  else{RG.globalAlpha=1-k;RG.strokeStyle=a.k==='escudo'?'#ffe08a':'#ff8a3a';RG.lineWidth=2;RG.beginPath();RG.ellipse(X,Y,6+k*14,(6+k*14)*.6,0,0,6.283);RG.stroke()}}
+ if(BRT.escudo>n){const f=Math.min(1,(BRT.escudo-n)/600);RG.globalAlpha=.55*f;RG.strokeStyle='#ffe08a';RG.lineWidth=1.3;RG.beginPath();for(let i=0;i<=6;i++){const an=i*1.047+t/900;RG.lineTo(X+Math.cos(an)*11,Y-2+Math.sin(an)*8)}RG.stroke();RG.globalAlpha=.12*f;RG.fillStyle='#ffe08a';RG.fill()}
+ if(BRT.foco>n){const f=Math.min(1,(BRT.foco-n)/600);for(let i=0;i<5;i++){const q=((t/500+i/5)%1);RG.globalAlpha=(1-q)*.8*f;RG.fillStyle=i%2?'#ffd23a':'#ff6a1a';RG.fillRect(X-7+i*3.5,Y+4-q*16,1.6,2.4)}}
+ RG.restore()}catch(e){}});
+
 // ---------- 1) família de cada golpe ----------
 const RTGCAT={
  'Raio Gélido':'feixe','Raio Psíquico':'feixe','Raio de Aço':'feixe','Raio de Ametista':'feixe','Raio de Sol':'feixe','Farol Ofuscante':'feixe','Brilho de Cristal':'feixe','Visão da Arara':'feixe','Brilho Encantado':'feixe','Raio':'bolt',
@@ -35459,7 +35503,11 @@ const RTGCAT={
  'Beijo de Luar':'coracao','Abraço Gentil':'coracao','Beijo Relâmpago':'coracao','Abraço do Tamanduá':'coracao',
  'Canto do Encantado':'canto','Canto da Sereia':'canto','Canto da Iara':'canto','Canto da Mãe-da-Lua':'canto','Calmaria da Capivara':'canto',
  'Martelo':'martelo','Esmagar':'martelo','Esmaga-Castanha':'martelo','Tronco Pesado':'martelo','Atropelo':'martelo','Investida Couraçada':'martelo','Cabeçada de Ferro':'martelo',
- 'Golpe Mental':'mind','Golpe Encantado':'mind','Corte de Vento':'wind','Sopro de Dragão':'dragon','Tempestade':'bolt','Bote do Rei':'fang','Ferrão da Arraia':'bug','Chuva de Jabuticabas':'chuva'};
+ 'Golpe Mental':'mind','Golpe Encantado':'mind','Corte de Vento':'wind','Sopro de Dragão':'dragon','Tempestade':'bolt','Bote do Rei':'fang','Ferrão da Arraia':'bug','Chuva de Jabuticabas':'chuva',
+ // v380: animação que estava errada (a palavra do nome puxava outra família)
+ 'Folha Cortante':'leaf','Lâmina de Pedra':'rock','Bote do Jacaré':'fang',"Cauda d'Água":'giro','Jato de Lama':'water',
+ // v380: golpes de apoio (não batem: curam, protegem ou fortalecem o seu Kaimon)
+ 'Sesta na Rede':'cura','Casco de Jabuti':'escudo','Foco Total':'foco'};
 const RTGNOVA=new Set(['feixe','onda','chuva','terremoto','erupcao','cavar','giro','coracao','canto','martelo']);
 {const _c=rtCat;rtCat=function(n){return RTGCAT[n]||_c(n)}}
 // família nova → família antiga (para a marca no chão e as partículas)
@@ -35473,8 +35521,8 @@ function rtgBase(cat,tipo){return{terremoto:'rock',cavar:'rock',giro:'claw',cora
 function rtgImp(cat,tipo,x,y,area){const t=performance.now();RTG.an.push({k:'imp',cat,tipo,x,y,t0:t,d:area?1000:750,area:area||0,s:Math.random()*1000});
  const mk={terremoto:'racha',cavar:'racha',martelo:'racha',erupcao:tipo==='fire'?'queimado':'racha',chuva:tipo==='ice'?'geada':tipo==='grass'?'folhas':null,feixe:tipo==='ice'?'geada':tipo==='fire'?'queimado':'brilho',canto:'brilho',coracao:'brilho'}[cat];
  if(mk&&BRT.marcas)BRT.marcas.push({k:mk,x,y,r:area||.8,t0:t,d:area?6000:3500,s:Math.random()*1000});
- if(['terremoto','martelo','erupcao'].includes(cat)||area)BRT.tremor=t+(cat==='terremoto'?520:260);try{rtgSom(cat)}catch(e){}}
-function rtgSom(cat){if(typeof AC==='undefined'||!AC||typeof sfxVol!=='undefined'&&!sfxVol)return}
+ if(['terremoto','martelo','erupcao'].includes(cat)||area)BRT.tremor=t+(cat==='terremoto'?520:260);try{rtgSom(cat,tipo)}catch(e){}}
+function rtgSom(cat,tipo){try{const c=typeof rtSomFam==='function'?rtSomFam(cat,tipo):'punch';if(['terremoto','martelo','erupcao'].includes(cat)&&rtSomOk('area',150))rtSomArea();if(rtSomOk('b'+c))(RTBATE[c]||RTBATE.punch)()}catch(e){}}
 // ---------- desenho das famílias novas ----------
 function rtgCor(tipo){return RTCOR[tipo]||'#ffffff'}
 function rtgCoracao(X,Y,r){RG.beginPath();RG.moveTo(X,Y+r*.9);RG.bezierCurveTo(X-r*1.4,Y-r*.2,X-r*.6,Y-r*1.2,X,Y-r*.4);RG.bezierCurveTo(X+r*.6,Y-r*1.2,X+r*1.4,Y-r*.2,X,Y+r*.9);RG.fill()}
@@ -35525,8 +35573,11 @@ try{Object.assign(RTIG,{
  giro:{p:['#5a6a7a','#b8c8d8','#ffffff'],d:x=>{x.save();x.translate(16,16);for(let i=0;i<4;i++){x.rotate(1.5708);x.fillStyle=i%2?'#b8c8d8':'#5a6a7a';x.beginPath();x.moveTo(0,-2);x.lineTo(13,-5);x.lineTo(8,3);x.closePath();x.fill()}x.fillStyle='#ffffff';x.beginPath();x.arc(0,0,3,0,6.283);x.fill();x.restore()}},
  coracao:{p:['#a82a6a','#ff7ab8','#ffffff'],d:x=>{x.fillStyle='#ff7ab8';x.beginPath();x.moveTo(16,28);x.bezierCurveTo(-2,16,6,2,16,10);x.bezierCurveTo(26,2,34,16,16,28);x.fill();x.fillStyle='#ffffff';x.fillRect(9,10,3,3)}},
  canto:{p:['#3a2a6a','#8a7ae8','#ffffff'],d:x=>{x.fillStyle='#8a7ae8';x.beginPath();x.ellipse(9,24,5,4,-.4,0,6.283);x.fill();x.beginPath();x.ellipse(23,21,5,4,-.4,0,6.283);x.fill();x.fillStyle='#3a2a6a';x.fillRect(12,6,3,18);x.fillRect(26,4,3,17);x.fillRect(12,4,17,4);x.fillStyle='#ffffff';x.fillRect(7,22,2,2)}},
+ cura:{p:['#1a6a3a','#5ae07a','#ffffff'],d:x=>{x.strokeStyle='#1a6a3a';x.lineWidth=2;x.beginPath();x.moveTo(3,8);x.quadraticCurveTo(16,26,29,8);x.stroke();x.fillStyle='#5ae07a';x.fillRect(12,4,8,22);x.fillRect(5,11,22,8);x.fillStyle='#ffffff';x.fillRect(14,6,4,18);x.fillRect(7,13,18,4)}},
+ escudo:{p:['#6a4a12','#e0b84a','#fff2c0'],d:x=>{x.fillStyle='#6a4a12';x.beginPath();x.ellipse(16,18,14,11,0,0,6.283);x.fill();x.fillStyle='#e0b84a';x.beginPath();x.ellipse(16,17,12,9,0,0,6.283);x.fill();x.strokeStyle='#6a4a12';x.lineWidth=1.6;x.beginPath();for(let i=0;i<=6;i++){const a=i*1.047;x.lineTo(16+Math.cos(a)*5,17+Math.sin(a)*4)}x.stroke();x.fillStyle='#fff2c0';x.fillRect(9,11,4,2)}},
+ foco:{p:['#8a2a0a','#ff6a1a','#ffd23a'],d:x=>{x.fillStyle='#ff6a1a';x.beginPath();x.moveTo(16,2);x.quadraticCurveTo(28,14,22,26);x.lineTo(10,26);x.quadraticCurveTo(4,14,16,2);x.fill();x.fillStyle='#ffd23a';x.beginPath();x.moveTo(16,10);x.quadraticCurveTo(22,18,19,25);x.lineTo(13,25);x.quadraticCurveTo(10,18,16,10);x.fill();x.fillStyle='#8a2a0a';x.fillRect(8,27,16,3)}},
  martelo:{p:['#4a3018','#8a8a9a','#e8e8f0'],d:x=>{x.fillStyle='#4a3018';x.save();x.translate(16,16);x.rotate(-.6);x.fillRect(-2,-2,4,16);x.fillStyle='#8a8a9a';x.fillRect(-9,-10,18,9);x.fillStyle='#e8e8f0';x.fillRect(-9,-10,18,3);x.restore()}}});
- for(const k in RTIC)delete RTIC[k];for(const k in RTIX)if(/^(feixe|onda|chuva|terremoto|erupcao|cavar|giro|coracao|canto|martelo):/.test(k))delete RTIX[k]}catch(e){console.error(e)}
+ for(const k in RTIC)delete RTIC[k];for(const k in RTIX)if(/^(feixe|onda|chuva|terremoto|erupcao|cavar|giro|coracao|canto|martelo|cura|escudo|foco):/.test(k))delete RTIX[k]}catch(e){console.error(e)}
 // ---------- 2) efeitos extras ----------
 function rtgEf(n){const m=MV[n];if(!m)return null;const t=m[0],pw=m[2]||0;
  if(/Absorver|Seiva Proibida|Abraço Gentil/.test(n))return{k:'drena',p:1};
@@ -35547,6 +35598,7 @@ function rtgAplica(me,w,n,r){const e=rtgEf(n);if(!e||!w||w.hp<=0)return;if(Math.
  if(['congela','para','sono','medo'].includes(e.k)){w._rtp=Math.max(w._rtp||0,t+d);w._rta=Math.max(w._rta||0,t+d);if(w._mec)w._mec=Math.max(w._mec,t+d)}}
 // golpe do seu Kaimon que acerta: aplica o efeito · que erra: recarga pela metade · monstro confuso erra metade
 {const _d=rtDano;rtDano=function(a,d,mv,fat){const me=(()=>{try{return rtMe()}catch(e){return null}})(),meu=me&&a===me;
+ {const n=performance.now();if(meu&&BRT.foco>n)arguments[3]=fat=(fat||1)*1.3;if(me&&d===me&&BRT.escudo>n)arguments[3]=fat=(fat||1)*.5}
  if(!meu&&a&&a._ef&&a._ef.conf>performance.now()&&Math.random()<.5)return{erro:1};
  const r=_d.apply(this,arguments);try{if(meu&&r){if(r.erro){const k=me.id+':'+mv,t=performance.now();if(BRT.cd[k]>t)BRT.cd[k]=t+(BRT.cd[k]-t)/2;if(BRT.gcd>t)BRT.gcd=t+(BRT.gcd-t)/2}
    else if(!r.imune)setTimeout(()=>{try{rtgAplica(me,d,mv,r)}catch(e){}},rtCat(mv)==='feixe'?380:320)}
@@ -35561,6 +35613,18 @@ RH2.push(function(cx,cy,t){try{const n=performance.now();g.save();g.font='8px sy
   if(w._ef.congela>n){g.globalAlpha=.35;g.fillStyle='#bfefff';g.fillRect(w.px*16-cx+1,w.py*16-cy-6,14,18);g.globalAlpha=1}}g.restore()}catch(e){}});
 // partículas das famílias novas usam as cores da família antiga equivalente
 {const _e=rtExplode;rtExplode=function(x,y,cat,n,raio){if(RTGNOVA.has(cat))cat=rtgBase(cat,RTG.tipo);return _e.call(this,x,y,cat,n,raio)}}
+
+// v380: golpe de apoio na batalha por turno (só no Esmeralda) e o bônus do Foco Total
+function rtgTurnoApoio(a,mv){const m=MV[mv],side=a===B.w?'e':'m',ou=side==='e'?'m':'e',q=a.mv.find(v=>v.n==mv);if(q&&q.pp>0)q.pp--;const k=RTGAPOIO[mv]&&RTGAPOIO[mv].k;
+ return(async()=>{await say(`${nm(a)} usou ${mv}!`);
+  if(k==='cura'){const c=Math.max(1,Math.min(a.max-a.hp,Math.round(a.max*.3)));a.hp+=c;try{bpart(side,'heal')}catch(e){}rb();await say(c>0?`${nm(a)} recuperou ${c} de vida!`:'Já estava com a vida cheia.')}
+  else if(k==='escudo'){B.intim=B.intim||{};B.intim[ou]=1;await say(`${nm(a)} se fechou no casco: golpes físicos batem menos nele!`)}
+  else if(k==='foco'){a._foco=2;await say(`${nm(a)} está concentrado: os 2 próximos golpes batem 30% mais forte!`)}})()}
+for(const fn of['atk','duelAtk']){try{const _o=window[fn]||eval(fn);if(typeof _o!=='function')continue;const w=async function(a,d,mv){
+  if(rtgApoio(mv))return rtgTurnoApoio(a,mv);
+  if(a&&a._foco>0&&MV[mv]){a._foco--;const A0=a.A,S0=a.SA;a.A=Math.round(a.A*1.3);a.SA=Math.round(a.SA*1.3);try{return await _o.apply(this,arguments)}finally{a.A=A0;a.SA=S0}}
+  return _o.apply(this,arguments)};if(fn==='atk')atk=w;else duelAtk=w}catch(e){console.error(e)}}
+try{const _eb=typeof endB==='function'?endB:null;if(_eb)endB=function(){try{for(const m of G.party||[])delete m._foco}catch(e){}return _eb.apply(this,arguments)}}catch(e){}
 
 
 // ===== Kaimon GT · TESTE — FASE 9: hunts novas para não lotar (30/11/2026) =====
