@@ -6420,7 +6420,7 @@ z:{sp,cap:S.t.reduce((a,t)=>a+t.cap,0),b:[0,0,S.W-1,S.H-1],l:lv},
 p:{},N:[{n:'hiker',x:K(34),y:K(50),d:2,nm:'Guia',say:['Lá em cima os monstros são bem mais fortes. Suba com o time preparado!','Cada escada de pedra leva a um andar novo da serra.']}],
 gen(m){rfSerraGen(m,S)},deco(){rfDeco()}});S.i=i;
 const mk0=M[i].mk;M[i].mk=()=>{try{if(BIG.D[S.from]&&!BIG.D[S.from].built)bBuild(S.from)}catch(e){console.error(e)}return mk0()}}})();
-function spawn(){const m=M[cur];if(!m||!m.tiers){const n0=wild.length;spawn0();const e=wild[wild.length-1];if(wild.length>n0&&e&&rfE(e.x,e.y)>0)wild.pop();return}
+function spawn(){const m=M[cur];if(m&&!m.fxb&&RFFX[m.key]&&T)try{rfFaixas(cur,m,T)}catch(e){}if(!m||!m.tiers){const n0=wild.length;spawn0();const e=wild[wild.length-1];if(wild.length>n0&&e&&rfE(e.x,e.y)>0)wild.pop();return}
 const cnt=m.tiers.map(()=>0);for(const e of wild)if(e.tier!=null)cnt[e.tier]++;
 const opts=m.tiers.filter((t,k)=>t.cells.length&&cnt[k]<t.cap);if(!opts.length)return;
 const pw=t=>t.cells.length*(t.bonus?3:1);let rr=Math.random()*opts.reduce((a,t)=>a+pw(t),0),t=opts[opts.length-1];for(const o of opts){if((rr-=pw(o))<0){t=o;break}}
@@ -6490,7 +6490,23 @@ m.lbls=m.lbls||[];m.lbls.push(['Morro ↑',st[0]+1,st[1]-1.4])}
 BPOST.splice(Math.max(0,BPOST.indexOf(fxReach)),0,rfRoute);
 RH0.push(function(cx,cy,t){const m=M[cur];if(!m||!m.rfWF||!m.rfWF.length)return;const cw=VW*16,ch=VH*16;g.fillStyle='rgba(240,250,255,.75)';
 for(const[x,y]of m.rfWF){const X=x*16-cx,Y=y*16-cy;if(X<-16||Y<-16||X>cw||Y>ch)continue;for(let i=0;i<3;i++){const yy=((t/28+i*5.3+x*3.7)%16);g.fillRect(X+3+i*4.2,Y+yy,1,3.5)}}});
-function rfTierOk(w,x,y){try{const m=M[cur];if(!m||!m.tiers||!w||w.tier==null)return true;return rfE(x,y)===w.tier}catch(e){return true}}
+function rfTierOk(w,x,y){try{const m=M[cur];if(!m||!m.tiers||!w||w.tier==null)return true;if(m.fxb)return x>=0&&y>=0&&x<W&&y<H&&m.fxb[y*W+x]===w.tier;return rfE(x,y)===w.tier}catch(e){return true}}
+const RFFX={
+yb_serra:{de:[[12,65]],cut:[.42,.75],fx:[['Rasguinha','Lobatinho'],['Rasgamortalha','Lobuivo','Tucambico','Harpião','Curupira'],['Lobisomem','Matinteira']]},
+rth_lua2:{de:[[0,39]],cut:[.34,.67],fx:[['Rasguinha','Lobatinho'],['Rasgamortalha','Lobuivo','Tucambico','Harpião','Curupira'],['Lobisomem','Matinteira']]},
+yb_cumes:{de:[[111,30]],cut:[.5],fx:[['Mandacarão','Dracandeia'],['Sertacaru','Dracaatinga','Tarantaçu','Tucanarco','Harpiarei']]}};
+function rfFaixas(i,m,T2){const F=RFFX[m.key];if(!F||!m.z||m.fxb)return;const W2=T2[0].length,H2=T2.length,N=W2*H2,d=new Int32Array(N).fill(-1),q=[];
+for(const[x,y]of F.de){for(let r=0;r<6;r++){let ok=0;for(let dy=-r;dy<=r&&!ok;dy++)for(let dx=-r;dx<=r&&!ok;dx++){const a=x+dx,b=y+dy;if(a<0||b<0||a>=W2||b>=H2||SOLID.has(T2[b][a])||d[b*W2+a]>=0)continue;d[b*W2+a]=0;q.push(b*W2+a);ok=1}if(ok)break}}
+for(let h=0;h<q.length;h++){const k=q[h],x=k%W2,y=k/W2|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=x+a,v=y+b;if(u<0||v<0||u>=W2||v>=H2)continue;const kk=v*W2+u;if(d[kk]>=0||SOLID.has(T2[v][u]))continue;d[kk]=d[k]+1;q.push(kk)}}
+let mx=1;for(let k=0;k<N;k++)if(d[k]>mx)mx=d[k];const fxb=new Uint8Array(N).fill(255),nb=F.fx.length;
+for(let k=0;k<N;k++){if(d[k]<0)continue;const r=d[k]/mx;let b=0;while(b<F.cut.length&&r>=F.cut[b])b++;fxb[k]=b}
+const zsp=m.z.sp||[],cap=m.z.cap||30;
+m.tiers=F.fx.map((L,b)=>({L:b,sp:zsp.filter(s=>L.includes(s[0])),cells:[],cap:0}));
+for(let k=0;k<N;k++){const b=fxb[k];if(b===255)continue;const x=k%W2,y=k/W2|0;if(OK.has(T2[y][x])&&m.tiers[b])m.tiers[b].cells.push(k)}
+const tot=m.tiers.reduce((a,t)=>a+t.cells.length,0)||1;for(const t of m.tiers){if(!t.sp.length){t.cells=[];continue}t.cap=Math.max(3,Math.round(cap*t.cells.length/tot))}
+m.fxb=fxb;
+if(i===cur&&typeof wild!=='undefined')for(let j=wild.length;j--;){const w=wild[j],b=m.tiers.findIndex(t=>t.sp.some(s=>s[0]===w.n));if(b<0||fxb[w.y*W2+w.x]!==b)wild.splice(j,1);else w.tier=b}}
+BPOST.push(rfFaixas);
 
 const C5={BED:114,CROP:115,SCARE:116,WELL:117,POST:118,PICNIC:119,BATH:120,STONES:121,CRATE:122,BLOCK:125};
 [114,115,116,117,118,119,120,122,125].forEach(v=>SOLID.add(v));
@@ -9245,7 +9261,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=381; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=382; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -33959,21 +33975,26 @@ const AMROTAS=[
  {id:'r4',rocha:1,nm:'Subida da Serra',a:['am_vulc_0','N'],b:['am_gar_1','S'],base:0,tr:101,clima:'fog',l:[88,92],sp:['Granizinho','Saraiva','Urubinho','Urubu','Pepitinha','Pepitão','Sininho','Badalo','Geadaço','Ouromaço']},
  {id:'r5',rocha:1,nm:'Escadaria do Vento',a:['am_gar_t','N'],b:['am_mirante','S'],base:0,tr:101,clima:'clear',l:[90,94],sp:['Nimbinho','Nimbodrago','Carcarinho','Carcará','Jataizinha','Mamangava','Urubu','Carcaraio','Cumulodraco']},
  {id:'r6',nm:'Caminho Sem Volta',a:['am_vulc_0','O'],b:['am_breu','L'],base:0,tr:81,clima:'fog',l:[90,95],sp:['Gatuno','Gatumbra','Morceguinho','Morcegrito','Palhinha','Espantalho','Cochilo','Pesadelo','Pavinho','Lamparino','Sininho','Gatabreu','Vampirau','Pisadeira']}];
-for(const R of AMROTAS){amCav(R.id,{key:'am_'+R.id,nm:R.nm,gn:R.nm,city:R.nm,W:24,H:40,base:R.base,cru:1,
- z:(()=>{const L=R.sp.filter(n=>typeof SP==='object'&&SP[n]),st=n=>(typeof MSTAGE==='object'&&MSTAGE[n])|0,l={};for(const n of L)l[n]=st(n)===0?[36,39]:st(n)===1?[64,69]:R.l;return{sp:L.map(n=>[n,st(n)===0?5:st(n)===1?3:1]),cap:10,b:[3,5,18,30],l}})(),
- lbls:[[R.nm.toUpperCase(),12,1.4]],sg:{'10,34':R.nm+' — monstros soltos no mato alto.'},N:[],
- gen(m){kframe(2);if(R.rocha)for(let y=0;y<40;y++)for(let x=0;x<24;x++)if(kg(x,y)===7)ks(x,y,82);kpath([[12,3],[12,36]],R.tr,2);let s=R.id.charCodeAt(1)*7;const rn=()=>(s=(s*9301+49297)%233280)/233280;
-  for(let k=0;k<9;k++){const x=4+rn()*16,y=6+rn()*28;if(Math.abs(x-12.5)<2.5)continue;kblob(x,y,2.5+rn()*2,2+rn()*2,1,null,.25)}
-  for(let k=0;k<5;k++){const y=6+k*7;if(kg(10,y)!==R.tr)ks(10,y,22)}ks(10,34,60);kr(12,3,13,3,R.tr);kr(12,36,13,36,R.tr)},
- obj(P,tenta){const C=[R.base];for(let k=0;k<10;k++){const x=4+((k*7+R.id.charCodeAt(1))%16),y=6+k*3;if(Math.abs(x-12.5)<2)continue;tenta(['pedra','tronco','am_flores','cogumelos','pedra'][k%5],x,y,1,1,C,k%5===2?{livre:1}:{})}}});
+// v382 (Nilson 07/12: "aumenta mapas e hunts em Amanara"): as rotas eram 24×40, menores que qualquer rota dos outros
+// continentes. Agora são 2× maiores em cada direção (48×80), com mais mato, mais pedra e 2,5× mais monstros.
+const AMRW=48,AMRH=80,AMRX=AMRW>>1;
+for(const R of AMROTAS){amCav(R.id,{key:'am_'+R.id,nm:R.nm,gn:R.nm,city:R.nm,W:AMRW,H:AMRH,base:R.base,cru:1,
+ z:(()=>{const L=R.sp.filter(n=>typeof SP==='object'&&SP[n]),st=n=>(typeof MSTAGE==='object'&&MSTAGE[n])|0,l={};for(const n of L)l[n]=st(n)===0?[36,39]:st(n)===1?[64,69]:R.l;return{sp:L.map(n=>[n,st(n)===0?5:st(n)===1?3:1]),cap:25,b:[3,5,AMRW-6,AMRH-10],l}})(),
+ lbls:[[R.nm.toUpperCase(),AMRX,1.4]],sg:{[(AMRX-2)+','+(AMRH-6)]:R.nm+' — monstros soltos no mato alto.'},N:[],
+ gen(m){kframe(2);if(R.rocha)for(let y=0;y<AMRH;y++)for(let x=0;x<AMRW;x++)if(kg(x,y)===7)ks(x,y,82);let s=R.id.charCodeAt(1)*7;const rn=()=>(s=(s*9301+49297)%233280)/233280;
+  // a trilha serpenteia (ida pela esquerda, volta pela direita) em vez de uma reta só
+  const cx=AMRX,w1=AMRW*.28;kpath([[cx,3],[cx,12],[cx-w1,22],[cx-w1,38],[cx+w1,50],[cx+w1,64],[cx,70],[cx,AMRH-4]],R.tr,2);
+  for(let k=0;k<34;k++){const x=4+rn()*(AMRW-8),y=6+rn()*(AMRH-12);if(kg(x|0,y|0)===R.tr||kg((x|0)+1,y|0)===R.tr||kg((x|0)-1,y|0)===R.tr)continue;kblob(x,y,2.5+rn()*3,2+rn()*2.5,1,u=>u!==R.tr,.25)}
+  for(let k=0;k<10;k++){const y=6+k*7;let x=-1;for(let xx=2;xx<AMRW-2;xx++)if(kg(xx,y)===R.tr){x=xx-2;break}if(x>1&&kg(x,y)!==R.tr)ks(x,y,22)}ks(AMRX-2,AMRH-6,60);kr(AMRX,3,AMRX+1,3,R.tr);kr(AMRX,AMRH-4,AMRX+1,AMRH-4,R.tr)},
+ obj(P,tenta){const C=[R.base];for(let k=0;k<40;k++){const x=4+((k*7+R.id.charCodeAt(1))%(AMRW-8)),y=6+((k*11)%(AMRH-12));if(Math.abs(x-AMRX)<3)continue;tenta(['pedra','tronco','am_flores','cogumelos','pedra'][k%5],x,y,1,1,C,k%5===2?{livre:1}:{})}}});
  M[AMM[R.id]].cav={clima:R.clima,T:18}}
 try{kresolve()}catch(e){console.error(e)}
 (function(){const usado={};for(const R of AMROTAS){try{const A=amSaida(R.a[0],R.a[1]),B=amSaida(R.b[0],R.b[1]);if(!A||!B){console.error('sem saída',R.id);continue}
  const rk='am_'+R.id,mr=M[KI[rk]],ma=M[KI[R.a[0]]],mb=M[KI[R.b[0]]];
- ma.p[A.p[0]+','+A.p[1]]=[KI[rk],12,35];mr.p['12,36']=[KI[R.a[0]],A.a[0],A.a[1]];mr.p['13,36']=[KI[R.a[0]],A.a[0],A.a[1]];
- mb.p[B.p[0]+','+B.p[1]]=[KI[rk],12,4];mr.p['12,3']=[KI[R.b[0]],B.a[0],B.a[1]];mr.p['13,3']=[KI[R.b[0]],B.a[0],B.a[1]];
+ const yS=AMRH-4,X=AMRX;ma.p[A.p[0]+','+A.p[1]]=[KI[rk],X,yS-1];mr.p[X+','+yS]=[KI[R.a[0]],A.a[0],A.a[1]];mr.p[(X+1)+','+yS]=[KI[R.a[0]],A.a[0],A.a[1]];
+ mb.p[B.p[0]+','+B.p[1]]=[KI[rk],X,4];mr.p[X+',3']=[KI[R.b[0]],B.a[0],B.a[1]];mr.p[(X+1)+',3']=[KI[R.b[0]],B.a[0],B.a[1]];
  (AMSAI[R.a[0]]=AMSAI[R.a[0]]||[]).push([A.p[0],A.p[1],R.nm]);(AMSAI[R.b[0]]=AMSAI[R.b[0]]||[]).push([B.p[0],B.p[1],R.nm]);
- (AMSAI[rk]=AMSAI[rk]||[]).push([12,36,M[KI[R.a[0]]].gn||M[KI[R.a[0]]].nm],[12,3,M[KI[R.b[0]]].gn||M[KI[R.b[0]]].nm])}catch(e){console.error('liga',R.id,e)}}})();
+ (AMSAI[rk]=AMSAI[rk]||[]).push([AMRX,AMRH-4,M[KI[R.a[0]]].gn||M[KI[R.a[0]]].nm],[AMRX,3,M[KI[R.b[0]]].gn||M[KI[R.b[0]]].nm])}catch(e){console.error('liga',R.id,e)}}})();
 // seta e nome em cima de cada saída
 (function(){const f=function(cx,cy,t){try{const L=AMSAI[M[cur].key];if(!L)return;const G=window.__amg||g;for(const[x,y,nm]of L){const X=x*16+8-cx,Y=y*16-cy,b=Math.sin(t/300)*2;G.fillStyle='rgba(255,224,138,'+(.35+.2*Math.sin(t/400))+')';G.beginPath();G.ellipse(X,Y+9,9,4,0,0,6.3);G.fill();
  G.font='bold 7px sans-serif';G.textAlign='center';const w=G.measureText('→ '+nm).width+8;G.fillStyle='rgba(60,36,14,.9)';G.fillRect(X-w/2,Y-17+b,w,10);G.fillStyle='#ffe08a';G.fillText('→ '+nm,X,Y-9.5+b)}}catch(e){}};RH2.push(f);(window.AMHK=window.AMHK||[]).push([2,f,1])})();
@@ -34140,9 +34161,9 @@ if(typeof ybwTab==='function'){const _t=ybwTab;ybwTab=function(t){if(AMW.on){ybw
 // A boca, a plaquinha ("quem mora lá embaixo" + Descer agora), os olhos no escuro e a faixa de aviso são os mesmos dos outros morros.
 (function(){if(typeof MORRO_B1==='undefined'||typeof mb1Caves!=='function'||typeof MB1_BOCA==='undefined')return;
  const L=[
-  {k:'am_r3',am:1,olho:'#ff8a3a',nm:'Campo das Cinzas',e:[7,3],g0:53,sp:[['Teiuaçu',4],['Escorpirei',3],['Emaraça',3],['Carcaraio',2],['Ouromaço',2]],l1:[96,104],l2:[102,110],agua:0},
-  {k:'am_r4',am:1,olho:'#bfe8ff',nm:'Subida da Serra',e:[9,3],g0:0,sp:[['Geadaço',4],['Urubu-rei',3],['Ouromaço',3],['Campanário',3]],l1:[96,104],l2:[102,110],agua:0},
-  {k:'am_r5',am:1,olho:'#fff08a',nm:'Escadaria do Vento',e:[16,3],g0:0,sp:[['Cumulodraco',4],['Carcaraio',3],['Mamangrainha',3],['Urubu-rei',2]],l1:[96,104],l2:[102,110],agua:0}];
+  {k:'am_r3',am:1,olho:'#ff8a3a',nm:'Campo das Cinzas',e:[14,3],g0:53,sp:[['Teiuaçu',4],['Escorpirei',3],['Emaraça',3],['Carcaraio',2],['Ouromaço',2]],l1:[96,104],l2:[102,110],agua:0},
+  {k:'am_r4',am:1,olho:'#bfe8ff',nm:'Subida da Serra',e:[18,3],g0:0,sp:[['Geadaço',4],['Urubu-rei',3],['Ouromaço',3],['Campanário',3]],l1:[96,104],l2:[102,110],agua:0},
+  {k:'am_r5',am:1,olho:'#fff08a',nm:'Escadaria do Vento',e:[32,3],g0:0,sp:[['Cumulodraco',4],['Carcaraio',3],['Mamangrainha',3],['Urubu-rei',2]],l1:[96,104],l2:[102,110],agua:0}];
  let novo=0;
  for(const B of L){const i=KI[B.k];if(i==null||!M[i]||KI[B.k+'_b1']!=null||MORRO_B1.some(q=>q.k===B.k))continue;const m=M[i],ex=B.e[0],ey=B.e[1];
   MORRO_B1.push(B);mb1Caves(B,[i,ex,ey]);novo=1;
@@ -34922,7 +34943,10 @@ RTBAL.cdBase=6000;RTBAL.cdPw=60;RTBAL.gcd=3000; // 40 → 8,4 s · 60 → 9,6 s 
 rtFimBola=function(b){const c=b.c,w=c.w;BRT.bolas=BRT.bolas.filter(q=>q!==b);c.ocup=0;
  if(b.sh>=4){BRT.corpos=BRT.corpos.filter(q=>q!==c);try{play('catch')}catch(e){}
   const n={...w};['x','y','px','py','t','br','ag','fx','fy','mt','mdur','hx','hy','r','d','cf','_rtm','sid','sl','_rtp','_rta'].forEach(k=>delete n[k]);n.id=n.id||(Math.random()*1e9|0)+1;n.hp=Math.max(1,Math.round(n.max*.25));
-  dxm(n.n,2);const pm=toParty(n);let tm='';try{tm=tgain(Math.round(w.lvl*10*RTBAL.trF))}catch(e){}try{save()}catch(e){}
+  dxm(n.n,2);const pm=toParty(n);let tm='';try{tm=tgain(Math.round(w.lvl*10*RTBAL.trF))}catch(e){}
+  // v382: a captura no tempo real não contava para a missão "Capture um monstro", o Passe e a Kaimondex (só a da batalha por turno contava)
+  try{if(typeof dxStat==='function')dxStat(n.n).ct++}catch(e){}try{if(typeof psAdd==='function')psAdd(2,'captura')}catch(e){}try{if(typeof tutFeito==='function')tutFeito('captura')}catch(e){}
+  try{save()}catch(e){}
   toast('🎉 '+n.n+(n.sh?' ✨':'')+' capturado!'+(pm?' '+pm:'')+(tm?' · '+tm:''));return}
  c.ten=1;if(w.sh&&b.bt=='ultra')w.br=(w.br||0)+1;try{play('cburst')}catch(e){}BRT.corpos=BRT.corpos.filter(q=>q!==c);
  toast(['💨 Escapou do cristal! O corpo de '+w.n+' se desfez.','💨 Quase! Mas '+w.n+' escapou e o corpo se desfez.','💨 Por pouco! '+w.n+' escapou.'][Math.min(b.sh,2)])};
@@ -35021,6 +35045,8 @@ function rtCerca(){try{if(!BRT.on||mode!=='walk')return;const t=rtNow(),me=rtMe(
   for(const[a,b]of op){if(!a&&!b)continue;const nx=w.x+a,ny=w.y+b;if(livre(nx,ny,w)){w.fx=w.px;w.fy=w.py;w.mt=t;w.mdur=RTBAL.passo-20;w.x=nx;w.y=ny;w.d=a>0?1:a<0?3:b>0?2:0;w._rtv=t+RTBAL.passo;break}}}}catch(e){}}
 setInterval(rtCerca,90);
 var RTFX6=1;
+// v382: quem já capturou no tempo real antes da correção: com 2 ou mais monstros (time + depósito) a missão de captura conta
+RH0.push(function(){try{if(BRT._tutCap||!G||!G.party||!G.party.length||mode!=='walk')return;BRT._tutCap=1;let n=G.party.length;try{if(typeof DB==='function')for(const cx of DB())for(const q of cx||[])if(q)n++}catch(e){}if(n>=2&&typeof tutFeito==='function')tutFeito('captura')}catch(e){}});
 
 
 // ===== Kaimon GT · TESTE da batalha — FASE 3: animação desenhada para cada tipo de golpe e área que mexe com o mapa =====
@@ -35657,7 +35683,10 @@ var RTH={"novos":[{"key":"rth_mf2","nm":"Mata Fechada II","W":80,"H":180,"gx":-1
  }
  // passagens: no mapa vizinho troca o caminho (corredor de trilha) e liga os dois lados
  const PATCH={};
- for(const L of RTH.liga){const pi=idx(L.pai),fi=idx(L.filho),pm=M[pi],fm=M[fi];
+ // v382: as rotas de Amanara ficaram 2× maiores (48×80): a passagem para a caçada "II" sai na borda leste, nas linhas ×2
+ const amEst=(L,pm)=>{if(!pm||!/^am_r\d$/.test(pm.key||'')||L._am||!(pm.W>24))return;L._am=1;const dx=pm.W-24,cv=c=>[[c[0]+dx,c[1]*2].concat(c.slice(2)),[c[0]+dx,c[1]*2+1].concat(c.slice(2))];
+  L.cut=[].concat(...(L.cut||[]).map(cv));L.pport=[].concat(...L.pport.map(cv));L.pcheg=[L.pcheg[0]+dx,L.pcheg[1]*2]};
+ for(const L of RTH.liga){const pi=idx(L.pai),fi=idx(L.filho),pm=M[pi],fm=M[fi];try{amEst(L,pm)}catch(e){console.error(e)}
   pm.p=pm.p||{};for(const[x,y]of L.pport)pm.p[x+','+y]=[fi,L.fcheg[0],L.fcheg[1]];
   fm.p=fm.p||{};for(const[x,y]of L.fport)fm.p[x+','+y]=[pi,L.pcheg[0],L.pcheg[1]];
   if(L.escada){if(fm.T)fm.T[L.fport[0][1]][L.fport[0][0]]=86;else{const g0=fm.gen,[ex,ey]=L.fport[0];fm.gen=function(){g0.apply(this,arguments);T[ey][ex]=86}}}
@@ -36127,5 +36156,56 @@ function rtTonico(p){return Math.max(20,Math.round(p.max*.3))}
 {const _u=useI;useI=function(i,k){if(k!=='heal'||!BRT.on)return _u.apply(this,arguments);const p=G.party[i];
  if(p&&G.heal>0&&p.hp>0&&p.hp<p.max){G.heal--;p.hp=Math.min(p.max,p.hp+rtTonico(p));try{play('heal')}catch(e){}}bag();hud()}}
 setInterval(()=>{try{if(!BRT.on)return;const u=document.getElementById('ui');if(!u)return;for(const el of u.querySelectorAll('*')){if(el.children.length)continue;if(el.textContent==='Cura 20 HP')el.textContent='Cura 30% da vida'}}catch(e){}},500);
+
+
+// ===== v382: grutas maiores (só no mundo Esmeralda) =====
+// Nilson (07/12): "aumenta as grutas tbm". As grutas embaixo dos morros (Andar -1, -2 e -3) ficam 1,5× maiores em cada direção
+// (as de Pindorama e Ybyporã: 88×64 → 132×96) e as de Amanara 2× (44×32 → 88×64, o mesmo tamanho que as outras tinham).
+// Como cada gruta tem a planta desenhada à mão (k_plantas259), a ampliação é feita na planta pronta, na hora em que o mapa é
+// montado: chão, parede e água crescem; escada, saída, pedra, cristal e item continuam com 1 tile, no meio do lugar antigo.
+// Portais (de ida e de volta), NPCs, itens, placas, rótulos e a área de monstros são convertidos junto.
+var GRE={f:{},ok:0,mul:{1.5:1.25,2:2.2}};
+function greE(i,v){const e=M[i]&&M[i].est;return e?Math.floor((v+.5)*e.f):v}
+function greUp(T0,f){const H0=T0.length,W0=T0[0].length,W1=Math.ceil(W0*f),H1=Math.ceil(H0*f),at=(x,y)=>x<0||y<0||x>=W0||y>=H0?null:T0[y][x];
+ const so=(x,y)=>{const v=T0[y][x];return at(x-1,y)!==v&&at(x+1,y)!==v&&at(x,y-1)!==v&&at(x,y+1)!==v};
+ const fi=(x,y)=>{const c={};let b=81,bn=0;for(const[a,d]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=at(x+a,y+d);if(u==null||u===T0[y][x])continue;c[u]=(c[u]||0)+1;if(c[u]>bn){bn=c[u];b=u}}return b};
+ const S=new Uint8Array(W0*H0),F=new Int16Array(W0*H0);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++)if(so(x,y)){S[y*W0+x]=1;F[y*W0+x]=fi(x,y)}
+ const T1=[];for(let Y=0;Y<H1;Y++){const r=new Array(W1),oy=Math.min(H0-1,Math.floor(Y/f));for(let X=0;X<W1;X++){const ox=Math.min(W0-1,Math.floor(X/f)),k=oy*W0+ox;r[X]=S[k]?F[k]:T0[oy][ox]}T1.push(r)}
+ for(let y=0;y<H0;y++)for(let x=0;x<W0;x++)if(S[y*W0+x])T1[Math.floor((y+.5)*f)][Math.floor((x+.5)*f)]=T0[y][x];
+ return T1}
+// converte tudo que fica DENTRO da gruta (feito uma vez, quando a gruta é montada)
+function greAplica(i,T0){const m=M[i],e=m.est;if(!e||e.ok)return null;e.ok=1;const f=e.f,E=v=>Math.floor((v+.5)*f),T1=greUp(T0,f);
+ const rk=o=>{if(!o)return o;const n={};for(const k in o){const[x,y]=k.split(',').map(Number);n[E(x)+','+E(y)]=o[k]}return n};
+ m.p=rk(m.p);if(m.ia)m.ia=rk(m.ia);
+ for(const n of m.N||[]){for(const[a,b]of[['x','y'],['px','py'],['fx','fy'],['hx','hy']])if(n[a]!=null){n[a]=E(n[a]);n[b]=E(n[b])}if(n.home)n.home=[E(n.home[0]),E(n.home[1])];if(n.alt)n.alt=[E(n.alt[0]),E(n.alt[1]),n.alt[2]]}
+ if(m.z){if(m.z.b){const b=m.z.b;m.z.b=[Math.floor(b[0]*f),Math.floor(b[1]*f),Math.ceil((b[2]+1)*f)-1,Math.ceil((b[3]+1)*f)-1]}m.z.cap=Math.round((m.z.cap||10)*(GRE.mul[f]||f*f))}
+ for(const a of m.lbls||[]){a[1]=(a[1]+.5)*f-.5;a[2]=(a[2]+.5)*f-.5}for(const a of m.embs||[]){a[0]=(a[0]+.5)*f-.5;a[1]=(a[1]+.5)*f-.5}
+ if(m.key){const pre=m.key+':';for(const k of Object.keys(KIT)){if(!k.startsWith(pre))continue;const c=k.indexOf(',',pre.length);if(c<0)continue;const x=+k.slice(pre.length,c),y=+k.slice(c+1),nk=pre+E(x)+','+E(y);if(nk===k)continue;KIT[nk]=KIT[k];delete KIT[k];
+   if(G.it&&G.it[k])G.it[nk]=G.it[k];if(G.it&&G.it[nk]&&T1[E(y)]&&T1[E(y)][E(x)]===105)T1[E(y)][E(x)]=81}}
+ for(const k of Object.keys(SIGN)){const a=k.split(',').map(Number);if(a.length!==3||a[0]!==i)continue;const v=SIGN[k];delete SIGN[k];SIGN[i+','+E(a[1])+','+E(a[2])]=v}
+ m.W=T1[0].length;m.H=T1.length;m.T=T1;return T1}
+// portais de outros mapas (e do próprio) que chegam na gruta: a chegada muda de lugar
+function greEntradas(){const vis=GRE.vis||(GRE.vis=new WeakSet()),cv=a=>{if(!Array.isArray(a)||vis.has(a)||typeof a[0]!=='number'||!M[a[0]]||!M[a[0]].est)return;vis.add(a);a[1]=greE(a[0],a[1]);a[2]=greE(a[0],a[2])};
+ M.forEach(m=>{if(!m)return;for(const k in m.p||{})cv(m.p[k]);if(m.par)cv(m.par)})}
+function greIni(){if(GRE.ok)return;GRE.ok=1;const L=[];
+ M.forEach((m,i)=>{if(!m||!m.key)return;
+  // caçadas "II" de Amanara (32×48): 1,5× também
+  if(/^rth_am\d$/.test(m.key)){GRE.f[m.key]=1.5;L.push(i);return}
+  if(!m.in||m.base!==82)return;if(!(/_b[12]$/.test(m.key)||/^rth_b3_/.test(m.key)))return;if(m.key==='rth_b3_yb_gruta')return;
+  GRE.f[m.key]=/(^|_)am_r\d/.test(m.key)?2:1.5;L.push(i)});
+ for(const i of L){const m=M[i];m.est={f:GRE.f[m.key],ok:0}}
+ greEntradas();
+ for(const i of L){const m=M[i];
+  if(m.mk){const mk0=m.mk;m.mk=function(){const o=mk0.apply(this,arguments);try{const T1=greAplica(i,o.T);if(T1){try{if(o.MC&&o.MC.free)o.MC.free()}catch(e){}o.T=T1;o.MC=kpaint(m)}}catch(e){console.error('grutas',e)}return o}}
+  else if(m.T){try{greAplica(i,m.T);if(m.MC&&m.MC.free)m.MC.free();m.MC=null;if(i===cur){T=m.T;W=m.W;H=m.H;m.MC=kpaint(m);MC=m.MC;P.x=P.px=P.fx=greE(i,P.x);P.y=P.py=P.fy=greE(i,P.y)}}catch(e){console.error('grutas',e)}}}
+ if(G.cp&&M[G.cp.m]&&M[G.cp.m].est&&!G.cp.est){G.cp.x=greE(G.cp.m,G.cp.x);G.cp.y=greE(G.cp.m,G.cp.y);G.cp.est=1}}
+// mapa montado depois (a boca da gruta é criada quando o morro é montado): converte as chegadas novas também
+{const _s0=setMap0;setMap0=function(){const r=_s0.apply(this,arguments);try{if(GRE.ok)greEntradas()}catch(e){}return r}}
+// "Descer agora" leva para o lugar antigo da escada: converte
+if(typeof mb1Descer==='function'){const _d=mb1Descer;mb1Descer=function(){const c0=cur;const r=_d.apply(this,arguments);try{const m=M[cur];if(cur!==c0&&m&&m.est){const x=greE(cur,P.x),y=greE(cur,P.y);P.x=P.px=P.fx=x;P.y=P.py=P.fy=y}}catch(e){}return r}}
+// quem salvou dentro de uma gruta antes da v382 volta com a posição antiga: se cair na parede, vai para o chão mais perto
+RH0.push(function(){try{const m=M[cur];if(!m||!m.est||GRE.ch===cur+':'+P.x+','+P.y)return;GRE.ch=cur+':'+P.x+','+P.y;const ok=(x,y)=>T[y]&&T[y][x]!=null&&!SOLID.has(T[y][x]);if(ok(P.x,P.y))return;
+ for(let r=1;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(ok(P.x+dx,P.y+dy)){P.x=P.px=P.fx=P.x+dx;P.y=P.py=P.fy=P.y+dy;return}}catch(e){}});
+try{greIni()}catch(e){console.error('grutas maiores',e)}
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
