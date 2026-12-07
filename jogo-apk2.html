@@ -9240,7 +9240,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=378; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=379; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -10066,7 +10066,11 @@ const n3=Math.max(2,Math.round(n*.05));
 for(let i=0;i<n3;i++){const b=S.bk[i&1],sp=.05*sc,yy=((i*211.9+t*sp)%(H2+40))-35,sw=Math.sin(t/2100+i*3.1)*10*sc,xx=px(i+1300,sp,yy,sw,5),sz=b.r*sc*(1+(i%3)*.25);
 x.globalAlpha=.22+(i%3)*.06;x.drawImage(b.c,xx-sz,yy-sz,sz*2,sz*2)}
 x.globalAlpha=1};
-function nvSnowy(){try{return(GRS|0)===3||(CLD.S>.35&&M[cur]&&!M[cur].in)}catch(e){return false}}
+// v379: a nevasca (CLD.S>.35) só conta depois de ficar 3 s igual, e só é medida fora de casa. Logo depois de trocar de mapa o
+// valor oscilava e o mapa inteiro era repintado (o jogo travava ao sair de uma casa com neve).
+var NVL={v:null,c:null,t:0};
+function nvSnowy(){try{const inn=!!(M[cur]&&M[cur].in);if(!inn){const raw=CLD.S>.35,ag=Date.now();if(NVL.v===null)NVL.v=raw;else if(raw===NVL.v)NVL.c=null;else if(NVL.c!==raw){NVL.c=raw;NVL.t=ag}else if(ag-NVL.t>3000){NVL.v=raw;NVL.c=null}}
+ return(GRS|0)===3||(!!NVL.v&&!inn)}catch(e){return false}}
 if(typeof cb71Canvas==='function'){
 const _nvCbc=cb71Canvas;cb71Canvas=function(B){if(nvSnowy()&&(GRS|0)!==3){const g0=GRS;GRS=3;try{return _nvCbc.apply(this,arguments)}finally{GRS=g0}}return _nvCbc.apply(this,arguments)};
 var NVR=0;
@@ -10087,7 +10091,11 @@ x.save();x.globalCompositeOperation='destination-over';x.fillStyle='#e8eef8';x.f
 return r}}
 try{clRoofs=eval('('+clRoofs.toString().replace('if(!CLROOF.has(row[x]))continue;','if(!CLROOF.has(row[x])||(typeof cb71At==="function"&&cb71At(x,y)))continue;')+')')}catch(e){}
 var NVSW={i:-1,v:null};
-RH0.push(function(){try{const v=nvSnowy();if(NVSW.i===cur&&NVSW.v===v)return;const first=NVSW.i!==cur;NVSW.i=cur;NVSW.v=v;if(first&&!v)return;const m=M[cur];if(!m||!m.MC||m.in)return;if(typeof KCh!=='undefined'&&m.MC instanceof KCh)m.MC.ch={};else{if(typeof FGM!=='undefined'&&FGM)FGM.delete(m.MC);m.MC=null;try{m.MC=kpaint(m);if(M[cur]===m){MC=m.MC;mg=MC.getContext('2d')}}catch(e){}}}catch(e){}});
+// v379 (06/12): o mapa lembra com que neve foi pintado (MC._nv). Antes, toda vez que se voltava para um mapa com neve
+// (ex.: saindo de uma casa no inverno ou com nevasca) o mapa inteiro era repintado e o jogo travava ao carregar.
+RH0.push(function(){try{const v=nvSnowy();if(NVSW.i===cur&&NVSW.v===v)return;NVSW.i=cur;NVSW.v=v;const m=M[cur];if(!m||!m.MC||m.in)return;
+ if(m.MC._nv===undefined&&!v){m.MC._nv=v;return}if(m.MC._nv===v)return;
+ if(typeof KCh!=='undefined'&&m.MC instanceof KCh){m.MC.ch={};m.MC._nv=v}else{if(typeof FGM!=='undefined'&&FGM)FGM.delete(m.MC);m.MC=null;try{m.MC=kpaint(m);m.MC._nv=v;if(M[cur]===m){MC=m.MC;mg=MC.getContext('2d')}}catch(e){}}}catch(e){}});
 RH0.push(function(cx,cy){try{if(!M[cur]||M[cur].in||CLD.S<.02||typeof arvBottom!=='function')return;const cw=VW*16,ch=VH*16,x0=Math.max(0,(cx>>4)-3),x1=Math.min(W-1,((cx+cw)>>4)+3),y0=Math.max(0,(cy>>4)-1),y1=Math.min(H-1,((cy+ch)>>4)+2);
 g.save();g.translate(-cx,-cy);for(let y=y0;y<=y1;y++){const row=T[y];if(!row)continue;for(let x=x0;x<=x1;x++){const v=row[x];if((v===7||v===58)&&!arvPine(x,y,v===58)){g.save();g.beginPath();for(let b=y-1;b<=y+1;b++)for(let a=x-3;a<=x+3;a++){const u=(T[b]||[])[a];if(u===v||CLSG.has(u))g.rect(a*16,b*16,16,16)}g.clip();arvBottom(g,x,y,v===58,null);g.restore()}}}g.restore()}catch(e){}});
 const MNRIDE=new Set(['Ramaguiça','Mapinguaçu','Magmatu','Vulcatu','Cutião','Cutiaçu','Trovaleão','Jaguatira','Jaguasombra','Lhamaneve','Guanacristal',
