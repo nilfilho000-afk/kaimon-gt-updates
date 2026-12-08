@@ -1,7 +1,7 @@
 {
- "v": 388,
+ "v": 389,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "EXP maior até o Nv 20",
- "sha": "cd81e31bc285d4608e7bbe35648a9774ff87568cccf182553ef89138436e695b",
- "sig": "62Z+QlFj1fR4JIkhh2jP0ag0SNNH3DC4Hbydv8PQa23JWSo0am4RaXKI6BO1VkA4zc4xSVSkSzJBgkwRo6pj8A=="
+ "notas": "Ataque automático, barra de golpes sem piscar, item do shiny 1%",
+ "sha": "061f6cdb4846eb3c9b21480ff1087ae36520c058a211c6a0a955ad5b6d9104f3",
+ "sig": "oAuGoPkR1HhXNHLOVjFUThXVgZlT95mgk6F1AtP+IKrobJ67Xc3hXFNx6Zf8YZ8BjsA5cuax4cp0QYcnFgQHeQ=="
 }
