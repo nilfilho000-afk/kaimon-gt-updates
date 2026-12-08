@@ -6507,6 +6507,12 @@ const tot=m.tiers.reduce((a,t)=>a+t.cells.length,0)||1;for(const t of m.tiers){i
 m.fxb=fxb;
 if(i===cur&&typeof wild!=='undefined')for(let j=wild.length;j--;){const w=wild[j],b=m.tiers.findIndex(t=>t.sp.some(s=>s[0]===w.n));if(b<0||fxb[w.y*W2+w.x]!==b)wild.splice(j,1);else w.tier=b}}
 BPOST.push(rfFaixas);
+var RFAV={m:-1,b:-1};
+function rfFaixaNv(t){let a=999,b=0;try{const m=M[cur],l=m.z&&m.z.l||{};for(const s of t.sp||[]){const r=t.l||l[s[0]];if(!r)continue;a=Math.min(a,r[0]);b=Math.max(b,r[1])}}catch(e){}return a<999?a+'–'+b:''}
+RH0.push(function(){try{const m=M[cur];if(!m||!m.tiers||mode!=='walk'){RFAV.m=-1;return}const b=m.fxb?m.fxb[P.y*W+P.x]:rfE(P.x,P.y);if(b==null||b===255)return;
+if(RFAV.m!==cur){RFAV.m=cur;RFAV.b=b;return}if(b===RFAV.b)return;const sobe=b>RFAV.b;RFAV.b=b;const t=m.tiers[b];if(!t)return;const nv=rfFaixaNv(t),n=m.tiers.length;
+const nome=m.fxb?(b===n-1?'Faixa forte':b===0?'Faixa dos fracos':'Faixa do meio'):(b===n-1?'Topo do morro':b===0?'Pé do morro':'Andar '+(b+1));
+toast((sobe?'⚠️ ':'🌿 ')+nome+(nv?' · monstros Nv '+nv:''))}catch(e){}});
 
 const C5={BED:114,CROP:115,SCARE:116,WELL:117,POST:118,PICNIC:119,BATH:120,STONES:121,CRATE:122,BLOCK:125};
 [114,115,116,117,118,119,120,122,125].forEach(v=>SOLID.add(v));
@@ -9261,7 +9267,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=385; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=386; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -33986,13 +33992,20 @@ const AMROTAS=[
 const AMRW=48,AMRH=80,AMRX=AMRW>>1;
 for(const R of AMROTAS){amCav(R.id,{key:'am_'+R.id,nm:R.nm,gn:R.nm,city:R.nm,W:AMRW,H:AMRH,base:R.base,cru:1,
  z:(()=>{const L=R.sp.filter(n=>typeof SP==='object'&&SP[n]),st=n=>(typeof MSTAGE==='object'&&MSTAGE[n])|0,l={};for(const n of L)l[n]=st(n)===0?[36,39]:st(n)===1?[64,69]:R.l;return{sp:L.map(n=>[n,st(n)===0?5:st(n)===1?3:1]),cap:25,b:[3,5,AMRW-6,AMRH-10],l}})(),
- lbls:[[R.nm.toUpperCase(),AMRX,1.4]],sg:{[(AMRX-2)+','+(AMRH-6)]:R.nm+' — monstros soltos no mato alto.'},N:[],
+ lbls:[[R.nm.toUpperCase(),AMRX,1.4]],sg:{[(AMRX-2)+','+(AMRH-6)]:R.nm+' — monstros soltos no mato alto.',[(Math.round(AMRX+AMRW*.28)+1)+',56']:'🔥 Pouso do Tropeiro — senta, descansa e segue viagem.'},N:[],
  gen(m){kframe(2);if(R.rocha)for(let y=0;y<AMRH;y++)for(let x=0;x<AMRW;x++)if(kg(x,y)===7)ks(x,y,82);let s=R.id.charCodeAt(1)*7;const rn=()=>(s=(s*9301+49297)%233280)/233280;
   // a trilha serpenteia (ida pela esquerda, volta pela direita) em vez de uma reta só
+  // v385: um riacho atravessa a rota (a trilha passa por uma ponte de tábua) e há um pouso com fogueira e bancos no meio do caminho
+  const RY=Math.round(AMRH*.46);kr(2,RY,AMRW-10,RY+2,2);for(let x=4;x<AMRW-12;x+=7)kblob(x+rn()*3,RY+1,2.5,1.6,2,null,.3);kblob(AMRW-11,RY+1,3,2.4,2,null,.3); // o riacho nasce numa lagoa antes da borda leste (lá fica a passagem para a caçada II)
   const cx=AMRX,w1=AMRW*.28;kpath([[cx,3],[cx,12],[cx-w1,22],[cx-w1,38],[cx+w1,50],[cx+w1,64],[cx,70],[cx,AMRH-4]],R.tr,2);
-  for(let k=0;k<34;k++){const x=4+rn()*(AMRW-8),y=6+rn()*(AMRH-12);if(kg(x|0,y|0)===R.tr||kg((x|0)+1,y|0)===R.tr||kg((x|0)-1,y|0)===R.tr)continue;kblob(x,y,2.5+rn()*3,2+rn()*2.5,1,u=>u!==R.tr,.25)}
-  for(let k=0;k<10;k++){const y=6+k*7;let x=-1;for(let xx=2;xx<AMRW-2;xx++)if(kg(xx,y)===R.tr){x=xx-2;break}if(x>1&&kg(x,y)!==R.tr)ks(x,y,22)}ks(AMRX-2,AMRH-6,60);kr(AMRX,3,AMRX+1,3,R.tr);kr(AMRX,AMRH-4,AMRX+1,AMRH-4,R.tr)},
- obj(P,tenta){const C=[R.base];for(let k=0;k<40;k++){const x=4+((k*7+R.id.charCodeAt(1))%(AMRW-8)),y=6+((k*11)%(AMRH-12));if(Math.abs(x-AMRX)<3)continue;tenta(['pedra','tronco','am_flores','cogumelos','pedra'][k%5],x,y,1,1,C,k%5===2?{livre:1}:{})}}});
+  {const bx=Math.round(cx-w1);kr(bx-1,RY-1,bx+1,RY+3,R.tr);kr(bx-1,RY,bx+1,RY+2,31)} // ponte de tábua onde a trilha cruza o riacho
+  // pouso: clareira de terra ao lado da trilha
+  const PX=Math.round(cx+w1)+5,PY=58;kblob(PX,PY,3.6,2.6,R.tr,null,.15);
+  for(let k=0;k<34;k++){const x=4+rn()*(AMRW-8),y=6+rn()*(AMRH-12);if(kg(x|0,y|0)===R.tr||kg((x|0)+1,y|0)===R.tr||kg((x|0)-1,y|0)===R.tr||Math.abs(y-RY-1)<5||Math.hypot(x-PX,y-PY)<6)continue;kblob(x,y,2.5+rn()*3,2+rn()*2.5,1,u=>u!==R.tr&&u!==2&&u!==31,.25)}
+  for(let k=0;k<10;k++){const y=6+k*7;let x=-1;for(let xx=2;xx<AMRW-2;xx++)if(kg(xx,y)===R.tr){x=xx-2;break}if(x>1&&kg(x,y)!==R.tr)ks(x,y,22)}ks(AMRX-2,AMRH-6,60);ks(PX-4,PY-2,60);kr(AMRX,3,AMRX+1,3,R.tr);kr(AMRX,AMRH-4,AMRX+1,AMRH-4,R.tr)},
+ obj(P,tenta){const C=[R.base],PX=Math.round(AMRX+AMRW*.28)+5,PY=58,RY=Math.round(AMRH*.46);
+ tenta('fogueira',PX,PY,1,1,[R.tr],{});tenta('banco',PX-2,PY+1,2,1,[R.tr],{});tenta('banco',PX+1,PY-2,2,1,[R.tr],{});tenta('barril',PX+2,PY+1,1,1,[R.tr],{});
+ for(let k=0;k<40;k++){const x=4+((k*7+R.id.charCodeAt(1))%(AMRW-8)),y=6+((k*11)%(AMRH-12));if(Math.abs(x-AMRX)<3||Math.abs(y-RY-1)<4||Math.hypot(x-PX,y-PY)<5)continue;tenta(['pedra','tronco','am_flores','cogumelos','pedra'][k%5],x,y,1,1,C,k%5===2?{livre:1}:{})}}});
  M[AMM[R.id]].cav={clima:R.clima,T:18}}
 try{kresolve()}catch(e){console.error(e)}
 (function(){const usado={};for(const R of AMROTAS){try{const A=amSaida(R.a[0],R.a[1]),B=amSaida(R.b[0],R.b[1]);if(!A||!B){console.error('sem saída',R.id);continue}
