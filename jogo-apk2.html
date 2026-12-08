@@ -9276,7 +9276,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=390; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=391; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34972,10 +34972,6 @@ rtAcerta=function(me,w,mv,fat,semTiro){const pm=rtPos(),fis=MV[mv]&&MV[mv][1]=='
  setTimeout(()=>{try{if(r.erro)rtNum(w.px,w.py,'errou','#ccc');else if(r.imune)rtNum(w.px,w.py,'imune','#ccc');
   else{rtNum(w.px,w.py,(r.cr?'💥':'')+r.dm,r.e>1?'#ffd23a':r.e<1?'#a8b0c0':'#ffffff');try{play('hit')}catch(e){}if(semTiro)rtExplode(w.px,w.py,rtCat(mv),6)}
   if(w.hp<=0)rtMorre(w,me)}catch(e){}},fis?180:320)};
-// ---------- lurar: selvagem perto vem atrás; em grupo cada um bate menos ----------
-setInterval(()=>{try{if(!BRT.on||mode!=='walk'||!rtMe())return;for(const e of wild){if(e.hp<=0||e._rtm||e.n==='Cortaúva'||BRT.eng.has(e))continue;
-  if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=4&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))){BRT.eng.add(e);e.t=rtNow()+999999;if(!BRT.alvo)BRT.alvo=e}}
- for(const e of[...BRT.eng])if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))>12){BRT.eng.delete(e);e.t=0;if(BRT.alvo===e)BRT.alvo=null}}catch(e){}},300);
 {const _dn=rtDano;rtDano=function(a,d,mv,fat){try{if(wild.includes(a)&&BRT.eng.size>2)fat*=Math.min(1,2.5/BRT.eng.size)}catch(e){}return _dn.call(this,a,d,mv,fat)}}
 // ---------- barra com ícones ----------
 (function(){const st=document.createElement('style');st.textContent=
@@ -35070,10 +35066,10 @@ addEventListener('keydown',ev=>{try{if(!BRT.on||mode!=='walk'||(ev.target&&ev.ta
 // chegar mais rápido no Kaimon, eles têm que ficar ao redor dele".
 //  • Captura: em vez de uma janela que trava o jogo, aparece um painel pequeno em cima da barra de golpes com os cristais.
 //    Dá para andar (e até lutar) com ele aberto. Ele fecha sozinho se você se afastar do corpo ou se o corpo sumir.
-//  • Puxar (agro): o monstro selvagem vem atrás de você a até 7 quadradinhos (antes 4) e só desiste a 14.
-//  • Os monstros andam quase 2× mais rápido até o seu Kaimon e cada um pega uma vaga ao redor dele
+//  • Puxar (agro): o monstro selvagem só vem atrás de você a até 3 quadradinhos e desiste a 10 (v391; era 7 e 14).
+//  • Os monstros andam um passo a cada 0,48 s (v391; era 0,27 s, rápido demais) e cada um pega uma vaga ao redor dele
 //    (primeiro as 8 em volta, depois a roda de fora), em vez de fazer fila atrás.
-RTBAL.agro=7;RTBAL.solta=14;RTBAL.passo=270;
+RTBAL.agro=3;RTBAL.solta=10;RTBAL.passo=480;
 // ---------- captura sem travar ----------
 (function(){const st=document.createElement('style');st.textContent=
  '#rtcap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 238px);z-index:7;background:#141a2af2;border:2px solid #b07aff;border-radius:12px;padding:6px 8px;color:#fff;font:700 12px system-ui,sans-serif;display:none;max-width:94vw;box-shadow:0 4px 14px #0008}'+
