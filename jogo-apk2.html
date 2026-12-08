@@ -9261,7 +9261,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=382; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=383; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -10119,6 +10119,12 @@ RH0.push(function(){try{const v=nvSnowy();if(NVSW.i===cur&&NVSW.v===v)return;NVS
  if(typeof KCh!=='undefined'&&m.MC instanceof KCh){m.MC.ch={};m.MC._nv=v}else{if(typeof FGM!=='undefined'&&FGM)FGM.delete(m.MC);m.MC=null;try{m.MC=kpaint(m);m.MC._nv=v;if(M[cur]===m){MC=m.MC;mg=MC.getContext('2d')}}catch(e){}}}catch(e){}});
 RH0.push(function(cx,cy){try{if(!M[cur]||M[cur].in||CLD.S<.02||typeof arvBottom!=='function')return;const cw=VW*16,ch=VH*16,x0=Math.max(0,(cx>>4)-3),x1=Math.min(W-1,((cx+cw)>>4)+3),y0=Math.max(0,(cy>>4)-1),y1=Math.min(H-1,((cy+ch)>>4)+2);
 g.save();g.translate(-cx,-cy);for(let y=y0;y<=y1;y++){const row=T[y];if(!row)continue;for(let x=x0;x<=x1;x++){const v=row[x];if((v===7||v===58)&&!arvPine(x,y,v===58)){g.save();g.beginPath();for(let b=y-1;b<=y+1;b++)for(let a=x-3;a<=x+3;a++){const u=(T[b]||[])[a];if(u===v||CLSG.has(u))g.rect(a*16,b*16,16,16)}g.clip();arvBottom(g,x,y,v===58,null);g.restore()}}}g.restore()}catch(e){}});
+{const nvCasas=function(cx,cy){try{if(!M[cur]||M[cur].in||CLD.S<.02||typeof cb71Map!=='function'||typeof cb71Canvas!=='function')return;
+ const cw=VW*16,ch=VH*16,L=cb71Map().list;if(!L||!L.length)return;
+ for(const B of L){const c=cb71Canvas(B);if(!c)continue;const w=c.width/2,h=c.height/2,X=B.x0*16-cx,yb=(B.y1+1)*16-cy,yt=yb-h;
+  if(X>cw+64||X+w<-64||yt>ch+64||yb<-64)continue;g.drawImage(c,X,yt,w,h)}}catch(e){}};
+ // entra logo antes do Papai Noel (que é desenhado no mesmo passo), para não apagar ele quando está na frente da casa
+ const k=RH0.findIndex(f=>String(f).indexOf('noelSprite()')>=0);RH0.splice(k>=0?k:RH0.length,0,nvCasas)}
 const MNRIDE=new Set(['Ramaguiça','Mapinguaçu','Magmatu','Vulcatu','Cutião','Cutiaçu','Trovaleão','Jaguatira','Jaguasombra','Lhamaneve','Guanacristal',
 'Capifada','Capivalma','Guarabrasa','Guaraqueima','Jabucacho','Jabuteira','Onçapinta','Onçatroz','Minhocão','Minhocuçu','Jacadraco','Jacaraçu',
 'Tamanduelo','Bandeiraço','Boitatá','Mula-sem-cabeça','Mapinguari','Besta-Fera','Capelobo']);
