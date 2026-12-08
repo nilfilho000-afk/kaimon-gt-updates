@@ -9261,7 +9261,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=383; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=384; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -35464,10 +35464,13 @@ var RTBAL2={hp:1.5,xp:.4,mo:.35,tr:.35,drop:.35};
 // curava muito: lá em cima os selvagens batem forte e vêm em grupo). Então os números agora mudam com o nível do monstro:
 //   vida extra: +50% até o Nv 20 → nada a partir do Nv 45 · EXP 45% até o Nv 50 → 100% no Nv 70 · dinheiro e EXP de treinador: 40% → 90% · item: 35% → 80% (mesma faixa)
 function rtbF(l,a,b,l0,l1){l0=l0||20;l1=l1||50;return l<=l0?a:l>=l1?b:a+(b-a)*(l-l0)/(l1-l0)}
-function rtbAjusta(l){RTBAL2.hp=rtbF(l,1.5,1,20,45);RTBAL2.xp=rtbF(l,.45,1,50,70);RTBAL2.mo=rtbF(l,.4,.9,50,70);RTBAL2.tr=rtbF(l,.4,.9,50,70);RTBAL2.drop=rtbF(l,.35,.8,50,70);RTBAL.xpF=RTBAL2.xp;RTBAL.trF=RTBAL2.tr}
+function rtbAjusta(l){RTBAL2.hp=rtbF(l,1.5,1,20,45)*RTVIDA;RTBAL2.xp=rtbF(l,.45,1,50,70);RTBAL2.mo=rtbF(l,.4,.9,50,70);RTBAL2.tr=rtbF(l,.4,.9,50,70);RTBAL2.drop=rtbF(l,.35,.8,50,70);RTBAL.xpF=RTBAL2.xp;RTBAL.trF=RTBAL2.tr}
 rtbAjusta(5);
 // vida extra dos selvagens (só os comuns; chefes, lendas e treinadores ficam como estão)
-function rtbVida(w){if(!w||w._rtHP||w.boss||w._rtB||w._rtT||w.onEnd)return;w._rtHP=1;const f=rtbF(w.lvl||1,1.5,1,20,45);w.max=Math.round(w.max*f);w.hp=Math.round(w.hp*f)}
+// v384 (Nilson 08/12: "pode subir a vida"): golpes mais fortes (v380) e mais monstros (v381/v382) deixaram a caçada rápida:
+// todo selvagem do tempo real tem 35% a mais de vida (em cima do ajuste por nível).
+const RTVIDA=1.35;
+function rtbVida(w){if(!w||w._rtHP||w.boss||w._rtB||w._rtT||w.onEnd)return;w._rtHP=1;const f=rtbF(w.lvl||1,1.5,1,20,45)*RTVIDA;w.max=Math.round(w.max*f);w.hp=Math.round(w.hp*f)}
 {const _s=spawn;spawn=function(){const n0=wild.length;const r=_s.apply(this,arguments);try{if(BRT.on)for(let i=n0;i<wild.length;i++)rtbVida(wild[i])}catch(e){}return r}}
 setInterval(()=>{try{if(BRT.on)for(const w of wild)rtbVida(w)}catch(e){}},1000);
 // dinheiro e itens por abate (o dinheiro sai no rtMorre do teste: Nv × 8)
