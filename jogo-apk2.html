@@ -1917,8 +1917,10 @@ function thc(tp){return tp<15?'#2f6ad8':tp<=25?'#ea8a12':'#d8261e'}
 const HIMG=(src,cl)=>`<img${cl?' class="'+cl+'"':''} src="${src}" alt="">`;
 function hud(){const T=G.t,tm=tmax(),tr=Math.max(0,T.hp/tm),ta=tNeed(T.l-1),tb=tNeed(T.l),txp=Math.max(0,Math.min(100,100*(tXp()-ta)/(tb-ta)));
 const hbar=(r,txt)=>`<div class="hb t"><i style="width:${r*100}%;background:${hpg(r)}"></i><em>${txt}</em></div>`;
-const trc=`<div class="hc tr"><span class="hpi">${HIMG(trIcon(),'hci')}<span class="hlv">${T.l}</span></span><div class="hcc"><b class="hnm">${G.nick||'Você'}</b>${hbar(tr,T.hp+'/'+tm)}<div class="hb x"><i style="width:${txp}%"></i></div></div></div>`;
-const pk=G.party.slice(0,6).map(m=>{const r=Math.max(0,m.hp/m.max);return `<div class="hc pk${m.hp<=0?' ko':''}"><span class="hpi">${HIMG(pbi(m.n,adS(m)),'hci p')}<span class="hlv">${m.lvl}</span></span><div class="hcc">${hbar(r,m.hp+'/'+m.max)}<div class="hb x"><i style="width:${xpb(m)}%"></i></div></div></div>`}).join('');
+// v387 (Nilson 08/12): a barra de EXP mostra quanto já tem e quanto falta para subir (treinador e cada Kaimon do time)
+const kf=v=>{v=Math.max(0,Math.round(v));return v>=1e6?(v/1e6).toFixed(1).replace('.',',')+'M':v>=1e4?Math.round(v/1e3)+'k':v>=1e3?(v/1e3).toFixed(1).replace('.',',')+'k':String(v)},xbar=(p,txt,tt)=>`<div class="hb x" title="${tt}"><i style="width:${p}%"></i><em>${txt}</em></div>`,tx0=tXp();
+const trc=`<div class="hc tr"><span class="hpi">${HIMG(trIcon(),'hci')}<span class="hlv">${T.l}</span></span><div class="hcc"><b class="hnm">${G.nick||'Você'}</b>${hbar(tr,T.hp+'/'+tm)}${xbar(txp,kf(tx0-ta)+'/'+kf(tb-ta),'EXP do treinador: '+Math.round(tx0-ta)+' de '+Math.round(tb-ta)+' · faltam '+Math.max(0,Math.round(tb-tx0)))}</div></div>`;
+const pk=G.party.slice(0,6).map(m=>{const r=Math.max(0,m.hp/m.max);return `<div class="hc pk${m.hp<=0?' ko':''}"><span class="hpi">${HIMG(pbi(m.n,adS(m)),'hci p')}<span class="hlv">${m.lvl}</span></span><div class="hcc">${hbar(r,m.hp+'/'+m.max)}${(()=>{const a=m.lvl**3,b=(m.lvl+1)**3,x=m.xp||a;return m.lvl>=100?xbar(100,'máx','Nível máximo'):xbar(xpb(m),'falta '+kf(b-x),'EXP: '+Math.round(x-a)+' de '+(b-a)+' · faltam '+Math.max(0,b-x))})()}</div></div>`}).join('');
 const it=[['Cristal Normal',G.ball],['Cristal Super',G.premier],['Cristal Ultra',G.ultra],...(G.supremo?[['Cristal Supremo',G.supremo]]:[]),['Tônico',G.heal],['Reanimador',G.rev]].map(([n,v])=>`<span class="hit${v?'':' z'}">${HIMG(ico(n,1))}${v|0}</span>`).join(''),mo=G.money>=1e5?Math.floor(G.money/1000)+'k':G.money;
 $('hud').innerHTML=`<div class="hl">${trc}${pk||'<div class="hc">Fale com o Prof. Arandu no laboratório</div>'}</div><div class="hc hr"><div class="hrow" id="clk2"></div><div class="hrow">${HIMG(hic('money'))}<b>${mo}</b><i class="sep"></i>${it}</div></div>`;HUDK='';hudTick()}
 var HUDK='',HBK='';
@@ -1949,6 +1951,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #hud .hb.t em{position:absolute;inset:0;font:800 8px/10px sans-serif;color:#fff;text-align:center;font-style:normal;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 1px #000;letter-spacing:-.2px;white-space:nowrap}
 #hud .hb.x{height:3px}
 #hud .hb.x i{background:linear-gradient(#8ad8ff,#2f8ae8)}
+#hud .hb.x{height:9px;border-radius:3px}#hud .hb.x em{position:absolute;inset:0;font:800 7px/9px sans-serif;color:#fff;text-align:center;font-style:normal;text-shadow:0 0 2px #000,0 0 2px #000;letter-spacing:-.2px;white-space:nowrap}
+@media (min-width:801px){#hud .hcc{width:46px!important}#hud .tr .hcc{width:76px!important}#hud .hpi,#hud .hpi .hci.p{width:34px;height:34px}#hud .hb.t{height:11px}#hud .hb.t em{font-size:8.5px;line-height:11px}#hud .hb.x{height:10px}#hud .hb.x em{font-size:7.5px;line-height:10px}}
+@media (max-width:800px){#hud .pk .hb.x{height:4px}#hud .pk .hb.x em{display:none}#hud .tr .hb.x{height:7px}#hud .tr .hb.x em{font-size:6px;line-height:7px}}
 #hud .pk.ko .hpi img{filter:grayscale(1) brightness(.6)}
 #hud .pk.ko .hb.t em{color:#ff9a9a}
 #hud .hr{flex-direction:column;align-items:stretch;gap:2px;padding:3px 7px 3px 5px;flex:none}
@@ -9267,7 +9272,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=386; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=387; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -13633,10 +13638,11 @@ while(e._k<k&&n<800){e._k++;n++;mv+=svTick(e)}
 if(!mv&&!pula)return;const dist=Math.abs(e.x-ox)+Math.abs(e.y-oy);
 if(pula||dist>2||e.px==null){e.px=e.fx=e.x;e.py=e.fy=e.y;e.mt=null;e._lin=0;return}
 e.fx=e.px;e.fy=e.py;e.mt=performance.now();e.mdur=SLV.STEP-2;e._lin=1}
+function wildEmUso(e){try{if(!e)return false;if(typeof B!=='undefined'&&B&&B.w===e)return true;if(typeof BRT!=='undefined'&&BRT&&(BRT.alvo===e||(BRT.eng&&BRT.eng.has(e))))return true;return e.hp>0&&e.max>0&&e.hp<e.max}catch(x){return false}}
 RH0.push(function(){try{if(!svOn())return;const cap=svCap(),now=svNow(),emB=typeof B!=='undefined'&&B?B.w:null,chk=now-(SLV.chk||0)>500;if(chk)SLV.chk=now;
 for(let i=wild.length-1;i>=0;i--){const e=wild[i];if(!e||!e.sid)continue;
-if(e._fo){if(e!==emB&&performance.now()-e._fo>SLV.FD){wild.splice(i,1);SLV.seen.delete(e.sid)}continue}
-if(chk&&(SLV.tk.has(e.sid)||!svVale(e.sid))&&e!==emB){e._fo=performance.now();continue}
+if(e._fo){if(e._fo&&!SLV.tk.has(e.sid)&&wildEmUso(e)){e._fo=0}else{if(e!==emB&&performance.now()-e._fo>SLV.FD){wild.splice(i,1);SLV.seen.delete(e.sid)}continue}}
+if(chk&&(SLV.tk.has(e.sid)||(!svVale(e.sid)&&!wildEmUso(e)))&&e!==emB){e._fo=performance.now();continue}
 if(e!==emB)svAnda(e,now)}
 if(!chk)return;const vivos=new Set();for(const e of wild)if(e&&e.sid)vivos.add(e.sid);
 for(const[k,c]of SLV.seen){if(c!==cur||vivos.has(k))continue;SLV.seen.delete(k);if(!SLV.tk.has(k)&&svVale(k)){SLV.tk.add(k);try{mpManda({t:'w',k})}catch(x){}}}
@@ -16123,7 +16129,7 @@ function fxAlcMask(){const ag=Date.now();if(FXALC.i===cur&&FXALC.m&&ag-FXALC.t<3
  for(let a=0;a<q.length;a+=2){const x=q[a],y=q[a+1];for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=w||ny>=h||seen[ny*w+nx])continue;const t=T[ny][nx];if(SOLID.has(t)&&!MNWAT.has(t))continue;seen[ny*w+nx]=1;q.push(nx,ny)}}
  FXALC={i:cur,t:ag,m:seen};return seen}
 setInterval(()=>{try{if(typeof mode==='undefined'||mode!=='walk'||!wild.length)return;const m=fxAlcMask();if(!m)return;
- for(let k=wild.length-1;k>=0;k--){const e=wild[k];if(e.x>=0&&e.y>=0&&e.x<W&&e.y<H&&!m[e.y*W+e.x]&&!(Math.abs(e.x-P.x)+Math.abs(e.y-P.y)<8))wild.splice(k,1)}}catch(e){}},5000);
+ for(let k=wild.length-1;k>=0;k--){const e=wild[k];if(e.x>=0&&e.y>=0&&e.x<W&&e.y<H&&!m[e.y*W+e.x]&&!(Math.abs(e.x-P.x)+Math.abs(e.y-P.y)<8)&&!(typeof wildEmUso==='function'&&wildEmUso(e)))wild.splice(k,1)}}catch(e){}},5000);
 {const _fxSM=setMap;setMap=function(){const r=_fxSM.apply(this,arguments);try{fxPortais();if(fxFora())setTimeout(fxResgata,50);else fxParede()}catch(e){}return r}}
 setInterval(()=>{try{if(typeof mode!=='undefined'&&(mode==='walk'||mode==='ui'))fxResgata()}catch(e){}},2000);
 // v365: ainda rodava antes de Ybyporã e Amanara registrarem as espécies: quem abria o jogo com Kaimon desses continentes no
@@ -17272,7 +17278,7 @@ if(deu){let r=null;try{r=darItem(MS_IT.box,1)}catch(e){}try{msNaoNegocia(MS_IT.b
 else txt=msDa(MS_LOGIN[pos]);
 L.ult=msDia();L.n=(L.n||0)+1;L.pos=pos+1;if(L.pos>=7){L.pos=0;L.ciclos=(L.ciclos||0)+1}try{save()}catch(e){}try{play('item')}catch(e){}msHud();msLoginTela(txt)}
 function msLoginTela(pegou){const S=msEstado(),L=S.lg,pode=msLoginPode(),pos=L.pos||0;
-const feito=i=>pode?i<pos:(pos===0?true:i<pos),atual=i=>pode&&i===pos;
+const feito=i=>pode?i<pos:(pos===0?(L.n||0)>0:i<pos),atual=i=>pode&&i===pos;
 const nome=i=>{const[d,it,q]=MS_LOGIN[i];return[d?'💰'+fmtN(d):'',it?q+' '+MS_IT[it]:''].filter(Boolean).join(' + ')};
 const card=i=>`<div class="mslg${atual(i)?' hoje':''}${feito(i)?' feito':''}${i===6?' d7':''}"><b>Dia ${i+1}</b><small>${esc(nome(i))}</small>${feito(i)?'<i>✔</i>':''}</div>`;
 open(`<p><b>📅 Prêmio por login</b> · ciclo ${(L.ciclos||0)+(pos||pode?1:0)||1}</p>${pegou?`<p class="msok">🎁 Você pegou: <b>${pegou}</b></p>`:''}<div class="mslgs">${[0,1,2,3,4,5,6].map(card).join('')}</div>
@@ -27603,8 +27609,11 @@ var C269COK=1;
 
 
 var LG270={H:24*3600e3,tm:0};
-function lg270Ult(){let t=0;try{const L=msEstado().lg;t=Math.max(t,Number(L.t)||0)}catch(e){}try{t=Math.max(t,Number(localStorage.getItem('kgt_lgT'))||0)}catch(e){}return t}
-function lg270Marca(t){t=Number(t)||Date.now();try{const L=msEstado().lg;L.t=Math.max(Number(L.t)||0,t)}catch(e){}try{if(t>(Number(localStorage.getItem('kgt_lgT'))||0))localStorage.setItem('kgt_lgT',String(t))}catch(e){}}
+// v387: a hora do último prêmio no aparelho é guardada POR CONTA (e por mundo). Antes era uma só para o aparelho: quem criava
+// outra conta no mesmo celular/PC ficava 24 h sem prêmio e via os 7 dias marcados como já pegos.
+function lg270Chave(){let n='';try{n=String(G.nick||'')}catch(e){}return 'kgt_lgT:'+(window.__mdMundo||'c')+':'+n}
+function lg270Ult(){let t=0;try{const L=msEstado().lg;t=Math.max(t,Number(L.t)||0)}catch(e){}try{t=Math.max(t,Number(localStorage.getItem(lg270Chave()))||0)}catch(e){}return t}
+function lg270Marca(t){t=Number(t)||Date.now();try{const L=msEstado().lg;L.t=Math.max(Number(L.t)||0,t)}catch(e){}try{if(t>(Number(localStorage.getItem(lg270Chave()))||0))localStorage.setItem(lg270Chave(),String(t))}catch(e){}}
 function lg270Falta(){const u=lg270Ult();return u?Math.max(0,u+LG270.H-Date.now()):0}
 function lg270Txt(ms){const h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/60000),s=Math.floor(ms%60000/1000);return h?h+'h '+String(m).padStart(2,'0')+'min':m+'min '+String(s).padStart(2,'0')+'s'}
 if(typeof msLoginPode==='function'){const _p=msLoginPode;msLoginPode=function(){const u=lg270Ult();if(u){try{if(!msLiberado())return false}catch(e){}return Date.now()-u>=LG270.H}return _p.apply(this,arguments)}}
@@ -29060,12 +29069,14 @@ function ofRankAbre(){try{window.open('https://kaimongt.com.br/#ranking','_blank
 function ofBuffEl(){let e=document.getElementById('ofbuff');if(e)return e;e=document.createElement('div');e.id='ofbuff';e.onclick=()=>{try{bag();setTimeout(()=>{try{ofAba()}catch(x){}},60)}catch(x){}};
 e.style.cssText='position:fixed;right:8px;top:194px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:3px;cursor:pointer;font:700 11px system-ui;color:#fff3c4';document.body.appendChild(e);
 const st=document.createElement('style');st.textContent='#ofbuff span{display:flex;align-items:center;gap:4px;background:#1b2238e6;border:1.5px solid #e8c050;border-radius:10px;padding:2px 8px 2px 3px;box-shadow:0 0 8px #ffd34d55;animation:ofbp 2.4s ease-in-out infinite}#ofbuff span.ofm{border-style:dashed;padding:3px 8px;animation:none}#ofbuff img{width:20px;height:20px;image-rendering:pixelated}#ofbuff b{color:#ffd34d}@keyframes ofbp{50%{box-shadow:0 0 14px #ffd34daa}}';document.head.appendChild(st);return e}
+// v387 (Nilson 08/12: a missão da Mamãe ficava por cima do minimapa): o aviso desce para baixo do minimapa e dos botões do canto
+function ofBuffTopo(e){try{let b=150;for(const q of document.querySelectorAll('body > *')){if(q===e||q.id==='ui')continue;const r=q.getBoundingClientRect();if(!r.height||r.top>340||r.right<innerWidth-170||r.left<innerWidth*.55)continue;const cs=getComputedStyle(q);if(cs.display==='none'||cs.visibility==='hidden'||cs.position!=='fixed')continue;b=Math.max(b,r.bottom)}e.style.top=Math.round(b+4)+'px'}catch(x){}}
 function ofHudBuff(){try{let e=document.getElementById('ofbuff');const o=ofSt(),t=Date.now(),L=[];
 const fm=ms=>{const m=Math.ceil(ms/6e4);return m>=1440?Math.floor(m/1440)+'d '+Math.floor(m%1440/60)+'h':m>=60?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'):m+'min'};
 const ef=x=>[x.xp&&'+'+Math.round(x.xp*100)+'% EXP',x.din&&'+'+Math.round(x.din*100)+'% $',x.cap&&'+'+Math.round(x.cap*100)+'% captura',x.rar&&'+item de monstro'].filter(Boolean).join(' · ');
 if(o.prato&&o.prato.ate>t&&OFD.PRATO[o.prato.n])L.push(`<span title="${ofEsc(o.prato.n)}"><img src="${ico(o.prato.n)}">${ef(OFD.PRATO[o.prato.n])} <b>${fm(o.prato.ate-t)}</b></span>`);
 if(o.joia&&o.joia.ate>t&&OFD.JOIA[o.joia.n])L.push(`<span title="${ofEsc(o.joia.n)}"><img src="${ico(o.joia.n)}">${ef(OFD.JOIA[o.joia.n])} <b>${fm(o.joia.ate-t)}</b></span>`);
-const esc0=!L.length||mode==='bt'||(typeof B!=='undefined'&&B);
+if(e)ofBuffTopo(e);const esc0=!L.length||mode==='bt'||(typeof B!=='undefined'&&B);
 if(esc0){if(e){e.style.display='none';e.innerHTML=''}return}
 if(!e)e=ofBuffEl();
 e.style.display='flex';e.innerHTML=L.join('')}catch(x){}}
@@ -29828,8 +29839,10 @@ var TELA294={vx:1,vy:1,t:0};
 function telaVis(){const n=performance.now();if(n-TELA294.t<400)return TELA294;TELA294.t=n;
 try{const cv=document.getElementById('cv'),r=cv&&cv.getBoundingClientRect();if(r&&r.width>0&&r.height>0){TELA294.vx=Math.min(1,innerWidth/r.width);TELA294.vy=Math.min(1,innerHeight/r.height)}}catch(e){}return TELA294}
 function telaCam(cx,cy,cw,ch){const v=telaVis(),vw=cw*v.vx,vh=ch*v.vy,ox=(cw-vw)/2,oy=(ch-vh)/2,MW=W*16,MH=H*16;
-cx=MW<=vw+1?Math.max(0,Math.min(MW-cw,cx)):Math.max(-ox,Math.min(MW-vw-ox,cx));
-cy=MH<=vh+1?Math.max(0,Math.min(MH-ch,cy)):Math.max(-oy,Math.min(MH-vh-oy,cy));
+// v387 (Nilson 08/12: "casa da mamãe tá bugada, não dá pra ver o canto esquerdo"): mapa menor que a tela fica CENTRALIZADO na parte
+// visível. Antes ia para a borda do canvas, que é maior que a janela: o lado esquerdo ficava fora da tela e sobrava preto à direita.
+cx=MW<=vw+1?(MW-cw)/2:Math.max(-ox,Math.min(MW-vw-ox,cx));
+cy=MH<=vh+1?(MH-ch)/2:Math.max(-oy,Math.min(MH-vh-oy,cy));
 return[Math.round(cx*2)/2,Math.round(cy*2)/2]}
 
 
@@ -31269,12 +31282,21 @@ let IM=-1,PJ=-1,PX=0,PY=0,TENT=0;
 function acha(){if(PJ>=0)return true;const t=Date.now();if(t<TENT)return false;TENT=t+1500;try{IM=M.findIndex(q=>q&&q.key==='of_Mae');if(IM<0)return false;
 for(let j=0;j<M.length&&PJ<0;j++){const pp=M[j]&&M[j].p;if(!pp)continue;for(const k in pp)if(pp[k]&&pp[k][0]===IM){PJ=j;[PX,PY]=k.split(',').map(Number);break}}}catch(e){}
 if(PJ>=0)window.CASAMAE322=[PJ,PX,PY];return PJ>=0}
-RH2.push(function(cx,cy,t){if(!acha()||cur!==PJ)return;try{const X=PX*16+8-cx,Y=PY*16-13-cy;
-g.save();g.font='700 6px sans-serif';const tx='Casa da Mamãe',w=Math.ceil(g.measureText(tx).width)+16,h=11,x0=Math.round(X-w/2);
-g.fillStyle='#3a2410';g.fillRect(x0-1,Y-1,w+2,h+2);g.fillStyle='#c8904a';g.fillRect(x0,Y,w,h);g.fillStyle='#e0ac62';g.fillRect(x0,Y,w,2);g.fillStyle='#a8743a';g.fillRect(x0,Y+h-2,w,2);
-g.fillStyle='#3a2410';g.fillRect(x0+3,Y+h+1,1,4);g.fillRect(x0+w-4,Y+h+1,1,4);
-g.fillStyle='#3a1c08';g.textBaseline='middle';g.textAlign='left';g.fillText(tx,x0+4,Y+h/2+.5);
-const hx=x0+w-9,hy=Y+3;g.fillStyle='#e03a4a';g.fillRect(hx,hy,2,2);g.fillRect(hx+3,hy,2,2);g.fillRect(hx,hy+1,5,2);g.fillRect(hx+1,hy+3,3,1);g.fillRect(hx+2,hy+4,1,1);g.restore()}catch(e){}});
+const PLQ={m:-1,L:[]};
+function plqLista(){if(PLQ.m===cur)return PLQ.L;PLQ.m=cur;const L=[],vis={},m=M[cur];if(!m||m.in||!m.p)return PLQ.L=L;
+for(const k in m.p){const d=m.p[k];if(!d||vis[d[0]])continue;const q=M[d[0]];if(!q||!q.in)continue;let nm=q.nm||(q.lab?'Laboratório':'');if(!nm){let j='';try{j=JSON.stringify(q.N||[])}catch(e){}if(/nurse|enferm|heal|cura/i.test(j))nm='Centro de Cura';else continue}
+const temGente=(q.N&&q.N.length)||q.key==='of_Mae'||/Centro de Cura|Banco|Mercad|Loja|Feira/i.test(nm);if(!temGente)continue;vis[d[0]]=1;
+const[x,y]=k.split(',').map(Number);let B=null;try{if(typeof cb71At==='function')B=cb71At(x,y-1)||cb71At(x,y)||cb71At(x,y-2)}catch(e){}
+const cxp=B?(B.x0+B.w/2)*16:x*16+8,top=B?B.y0*16-16:y*16-30;L.push({nm:nm.replace(/\s*·.*$/,''),x:cxp,y:top,mae:q.key==='of_Mae'})}
+return PLQ.L=L}
+window.plqLista=plqLista;
+RH2.push(function(cx,cy,t){try{const L=plqLista();if(!L.length)return;g.save();g.font='700 5px sans-serif';g.textBaseline='middle';g.textAlign='center';
+for(const p of L){const X=Math.round(p.x-cx),Y=Math.round(p.y-cy);if(X<-80||Y<-20||X>VW*16+80||Y>VH*16+20)continue;
+const tx=p.nm,w=Math.ceil(g.measureText(tx).width)+(p.mae?12:8),h=8,x0=Math.round(X-w/2);
+g.fillStyle='#3a2410';g.fillRect(x0-1,Y-1,w+2,h+2);g.fillStyle='#c8904a';g.fillRect(x0,Y,w,h);g.fillStyle='#e0ac62';g.fillRect(x0,Y,w,1);g.fillStyle='#a8743a';g.fillRect(x0,Y+h-1,w,1);
+g.fillStyle='#3a1c08';g.fillText(tx,X-(p.mae?2:0),Y+h/2+.5);
+if(p.mae){const hx=x0+w-7,hy=Y+2;g.fillStyle='#e03a4a';g.fillRect(hx,hy,2,2);g.fillRect(hx+3,hy,2,2);g.fillRect(hx,hy+1,5,2);g.fillRect(hx+1,hy+3,3,1)}}
+g.restore()}catch(e){}});
 if(typeof navDest==='function'){const _nd=navDest;navDest=function(){try{const o=NAV.o;if(o&&o.de==='mae322'){if(!acha()||cur===IM)return null;return{tipo:'porta321',i:IM,nome:'Casa da Mamãe'}}}catch(e){}return _nd.apply(this,arguments)}}
 if(typeof msPainel==='function'&&typeof navBtn==='function'){const _mp=msPainel;msPainel=function(){const r=_mp.apply(this,arguments);try{const ui=document.getElementById('ui');if(ui&&!ui.querySelector('.mae322')){const d=document.createElement('div');d.className='mae322';d.style.cssText='margin:4px 0 6px;padding:5px 8px;border:1px solid #ffffff22;border-radius:8px;font-size:12px;line-height:1.3;display:flex;align-items:center;gap:8px;justify-content:space-between';
 d.innerHTML='<span>🏠 <b>Casa da Mamãe</b><br><small style="opacity:.8">Em Alvorada, no começo da rua: à esquerda do Mercadinho do Seu Tonico.</small></span>'+navBtn("navVai({de:'mae322'})");
@@ -34538,6 +34560,13 @@ function rtMe(){try{let m=(G.party||[]).find(p=>G.fol&&p.id===G.fol&&p.hp>0&&usa
 // o Kaimon sai do cristal e fica ao lado do treinador (do lado do alvo)
 function rtPoeLado(w){try{if(fw().length&&!(FWo.x===P.x&&FWo.y===P.y))return;const op=[[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>[P.x+a,P.y+b]).filter(([x,y])=>free(x,y));
  if(!op.length)return;if(w)op.sort((a,b)=>Math.hypot(a[0]-w.x,a[1]-w.y)-Math.hypot(b[0]-w.x,b[1]-w.y));const[x,y]=op[0];FWo.fx=FWo.px=P.x;FWo.fy=FWo.py=P.y;FWo.x=x;FWo.y=y;FWo.mt=performance.now();FWo.mdur=300}catch(e){}}
+var RTBAS={n:'Ataque Básico',cd:1600,fat:1,alc:1.7,leash:7};
+// o Kaimon anda 1 tile por vez em direção ao alvo, até ficar colado nele (não vai longe de você)
+function rtCorre(w){const n=performance.now();if(!w||!fw().length)return;if(n<(FWo.mt||0)+(FWo.mdur||0))return;
+ if(Math.max(Math.abs(w.x-P.x),Math.abs(w.y-P.y))>RTBAS.leash)return;if(Math.max(Math.abs(w.x-FWo.x),Math.abs(w.y-FWo.y))<=1)return;
+ let b=null,bd=1e9;for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const x=FWo.x+a,y=FWo.y+c;if((x===P.x&&y===P.y)||(x===w.x&&y===w.y)||!free(x,y))continue;
+  if(typeof rfTierOk==='function'&&!rfTierOk(w,x,y))continue;const d=Math.hypot(x-w.x,y-w.y)+(a&&c?.05:0);if(d<bd){bd=d;b=[x,y]}}
+ if(!b||bd>=Math.hypot(FWo.x-w.x,FWo.y-w.y))return;FWo.fx=FWo.px;FWo.fy=FWo.py;FWo.x=b[0];FWo.y=b[1];FWo.mt=n;FWo.mdur=200}
 function rtPos(){try{if(fw().length)return[FWo.px,FWo.py]}catch(e){}return[P.px,P.py]}
 function rtDist(a,b){return Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))}
 function rtCd(mv){const m=MV[mv];return RTBAL.cdBase+((m&&m[2])||40)*RTBAL.cdPw}
@@ -34555,7 +34584,9 @@ function rtTiro(de,para,tipo,fis){BRT.proj.push({x0:de[0],y0:de[1],x1:para[0],y1
 // ---------- mirar ----------
 function rtAlvo(w){if(!w||!wild.includes(w))return;const me=rtMe();if(!me){toast('Nenhum Kaimon pode lutar agora. Cure o time no Centro de Cura.');return}
  BRT.alvo=w;rtPoeLado(w);BRT.eng.add(w);w.t=rtNow()+999999;try{play('select')}catch(e){}rtBarra()}
-function rtProximo(){const p=[P.x,P.y];let b=null,bd=99;for(const e of wild){if(e.hp<=0)continue;const d=rtDist([e.x,e.y],p);if(d<bd&&d<=8){bd=d;b=e}}if(b)rtAlvo(b);else toast('Nenhum monstro selvagem por perto.')}
+// v387: apertar de novo troca para o próximo mais perto (não fica preso no mesmo); só monstros do seu andar/faixa
+function rtProximo(quieto){const p=[P.x,P.y];const L=wild.filter(e=>e.hp>0&&!e._rtm&&rtDist([e.x,e.y],p)<=8&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))).sort((a,b)=>rtDist([a.x,a.y],p)-rtDist([b.x,b.y],p));
+ if(!L.length){if(!quieto)toast('Nenhum monstro selvagem por perto.');return false}let i=BRT.alvo?L.indexOf(BRT.alvo):-1;rtAlvo(L[(i+1)%L.length]);return true}
 // toda batalha com monstro selvagem comum vira tempo real (chefes, lendários de missão e treinadores continuam por turno)
 {const _sb=startB;startB=function(w,tr){if(BRT.on&&!tr&&w&&!w.boss&&!w.onEnd&&wild.includes(w)){rtAlvo(w);return}return _sb.apply(this,arguments)}}
 // ---------- usar golpe ----------
@@ -34613,8 +34644,9 @@ function rtTick(t){if(cur!==BRT.map){BRT.map=cur;BRT.alvo=null;BRT.eng.clear();B
  for(const e of[...BRT.eng])if(!wild.includes(e)||e.hp<=0)BRT.eng.delete(e);
  if(BRT.alvo&&(!wild.includes(BRT.alvo)||BRT.alvo.hp<=0))BRT.alvo=null;
  const me=rtMe();if(me&&BRT.alvo)rtPoeLado(BRT.alvo);const pm=rtPos();
- // ataque automático (golpe mais fraco, 35% da força)
- if(me&&BRT.alvo&&t>BRT.auto){const fr=me.mv.slice().sort((a,b)=>((MV[a.n]||[])[2]||0)-((MV[b.n]||[])[2]||0))[0];if(fr&&rtDist(pm,[BRT.alvo.px,BRT.alvo.py])<=rtAlc(fr.n)+.5){BRT.auto=t+RTAUTO;rtAcerta(me,BRT.alvo,fr.n,RTBAL.autoF)}}
+ // v387 (Nilson 08/12): ao escolher o alvo, o seu Kaimon CORRE até ele (até 7 tiles de você) para atacar.
+ // O Ataque Básico (1º botão da barra) é manual, com recarga curta; o ataque automático continua desligado (pedido de 04/11).
+ if(me&&BRT.alvo){try{rtCorre(BRT.alvo)}catch(e){}}
  // selvagens em briga: chegam perto e atacam o seu Kaimon (ou você, se não houver Kaimon)
  for(const w of BRT.eng){if(w._rtm)continue;w.t=t+999999;const alvoP=me?pm:[P.px,P.py],d=rtDist([w.x,w.y],[Math.round(alvoP[0]),Math.round(alvoP[1])]);
   if(d>1&&(!w._rtp||t>w._rtp)){w._rtp=t+520;const dx=Math.sign(Math.round(alvoP[0])-w.x),dy=Math.sign(Math.round(alvoP[1])-w.y);const op=Math.abs(Math.round(alvoP[0])-w.x)>=Math.abs(Math.round(alvoP[1])-w.y)?[[dx,0],[0,dy]]:[[0,dy],[dx,0]];
@@ -34649,6 +34681,9 @@ addEventListener('pointerdown',ev=>{try{if(!BRT.on||mode!=='walk'||ev.target.id!
  let b=null,bd=1.1;for(const e of wild){const d=Math.hypot(e.px+.5-q[0],e.py+.3-q[1]);if(d<bd){bd=d;b=e}}if(b){rtAlvo(b);ev.stopPropagation()}}catch(e){}},true);
 addEventListener('keydown',ev=>{try{if(!BRT.on||mode!=='walk'||(ev.target&&ev.target.tagName==='INPUT'))return;const k=ev.key;
  if(k>='1'&&k<='4'){rtGolpe(+k-1);ev.stopPropagation();ev.preventDefault()}else if(k==='t'||k==='T'){rtProximo();ev.stopPropagation()}
+ // v387 (Nilson 08/12): ESPAÇO também escolhe o alvo (o mais perto; apertando de novo, o próximo). Perto de NPC, placa ou porta o espaço continua falando/entrando.
+ else if(k===' '&&!ev.repeat){let npc=false;try{npc=(NPC||[]).some(n=>Math.abs(n.x-P.x)+Math.abs(n.y-P.y)<=2)||(M[cur].p&&Object.keys(M[cur].p).some(q=>{const a=q.split(',');return Math.abs(a[0]-P.x)+Math.abs(a[1]-P.y)<=1}))}catch(e){}
+  if(!npc&&rtProximo(true)){ev.stopPropagation();ev.preventDefault()}}
  else if(k==='c'||k==='C'){const c=BRT.corpos.slice().sort((a,b)=>rtDist([P.x,P.y],[a.x,a.y])-rtDist([P.x,P.y],[b.x,b.y]))[0];if(c)rtCapMenu(c);ev.stopPropagation()}}catch(e){}},true);
 // ---------- barra de golpes ----------
 (function(){const st=document.createElement('style');st.textContent=
@@ -34913,7 +34948,7 @@ RH2.push(function(cx,cy,t){try{if(!BRT.on)return;
 // ---------- usar golpe (com área) ----------
 function rtNaArea(cx0,cy0,r){return wild.filter(e=>e.hp>0&&!e._rtm&&Math.hypot(e.px-cx0,(e.py-cy0)*1.15)<=r+.3)}
 rtGolpe=function(i){const me=rtMe();if(!me||mode!=='walk')return;const mv=me.mv[i];if(!mv)return;const k=me.id+':'+mv.n,t=rtNow();
- if((BRT.cd[k]||0)>t||(BRT.gcd||0)>t)return;
+ const bas=mv.n==='Ataque Básico';if((BRT.cd[k]||0)>t||(!bas&&(BRT.gcd||0)>t))return;
  if(MV[mv.n]&&MV[mv.n][1]==='st'){BRT.cd[k]=t+rtCd(mv.n);BRT.gcd=t+RTBAL.gcd;try{rtgUsaApoio(me,mv.n)}catch(e){}rtBarra();return}
  const ar=rtArea(me,mv.n),w=BRT.alvo,pm=rtPos();
  // v381: monstro de outro andar do morro não pode ser atacado de longe (nem ele desce, nem você bate nele lá de baixo)
@@ -34922,7 +34957,7 @@ rtGolpe=function(i){const me=rtMe();if(!me||mode!=='walk')return;const mv=me.mv[
   BRT.cd[k]=t+rtCd(mv.n);BRT.gcd=t+RTBAL.gcd;rtAnel(pm[0],pm[1],2.5,rtCat(mv.n));rtExplode(pm[0],pm[1],rtCat(mv.n),40,2.5);for(const e of L)rtAcerta(me,e,mv.n,.75,1);rtBarra();return}
  if(!w||w.hp<=0||!wild.includes(w)){toast('Escolha um alvo: toque num monstro selvagem.');return}
  if(rtDist(pm,[w.px,w.py])>rtAlc(mv.n)+.5){toast(MV[mv.n]&&MV[mv.n][1]=='p'?'Golpe físico: o monstro precisa estar pertinho.':'Muito longe! Chegue mais perto.');return}
- BRT.cd[k]=t+rtCd(mv.n);BRT.gcd=t+RTBAL.gcd;
+ BRT.cd[k]=t+rtCd(mv.n);if(!bas)BRT.gcd=t+RTBAL.gcd;
  if(ar==='alvo'){const L=rtNaArea(w.px,w.py,2);rtTiro(pm,[w.px,w.py],(MV[mv.n]||[])[0],false,mv.n);setTimeout(()=>{rtAnel(w.px,w.py,2,rtCat(mv.n));rtExplode(w.px,w.py,rtCat(mv.n),36,2)},320);for(const e of L)rtAcerta(me,e,mv.n,.75,1)}
  else rtAcerta(me,w,mv.n,1);rtBarra()};
 rtAcerta=function(me,w,mv,fat,semTiro){const pm=rtPos(),fis=MV[mv]&&MV[mv][1]=='p';if(!semTiro)rtTiro(pm,[w.px,w.py],(MV[mv]||[])[0],fis,mv);
@@ -34985,8 +35020,9 @@ RTBAL.gcd=900;
 // v380: recarga revista. Antes (2 s + 110 ms por ponto de força acima de 30) o golpe forte rendia MENOS dano por segundo que o
 // fraco (Investida 12,9/s, Martelo 9,3/s). Agora a recarga cresce mais devagar e o forte rende uns 20-30% mais que o fraco:
 // 40 → 3,1 s · 60 → 5 s · 90 → 6,9 s · 120 → 8,1 s (área: ×1,35). Golpe de apoio: recarga própria (RTGAPOIO).
-function rtCd(mv){const m=MV[mv]||['normal','p',40];if(m[1]==='st'&&typeof RTGAPOIO!=='undefined'&&RTGAPOIO[mv])return RTGAPOIO[mv].cd;const pw=m[2]||40;let c=Math.max(2500,pw*1000/(10+pw*.04));try{const me=rtMe();if(me&&rtArea(me,mv))c*=1.35}catch(e){}return Math.round(c)}
-function rtMvs(me){const L=[];try{for(const l of(SP[me.n]&&SP[me.n].l)||[]){if(l[0]<=me.lvl&&MV[l[1]]&&!L.some(v=>v.n===l[1]))L.push({n:l[1]})}}catch(e){}return(L.length?L:me.mv).slice(-10)}
+function rtCd(mv){const m=MV[mv]||['normal','p',40];if(m[1]==='st'&&typeof RTGAPOIO!=='undefined'&&RTGAPOIO[mv])return RTGAPOIO[mv].cd;if(mv==='Ataque Básico'&&typeof RTBAS!=='undefined')return RTBAS.cd;const pw=m[2]||40;let c=Math.max(2500,pw*1000/(10+pw*.04));try{const me=rtMe();if(me&&rtArea(me,mv))c*=1.35}catch(e){}return Math.round(c)}
+// v387: o 1º botão é sempre o Ataque Básico (todo Kaimon tem; recarga curta, pouco dano, não trava os outros golpes)
+function rtMvs(me){const L=[];try{for(const l of(SP[me.n]&&SP[me.n].l)||[]){if(l[0]<=me.lvl&&MV[l[1]]&&!L.some(v=>v.n===l[1]))L.push({n:l[1]})}}catch(e){}return[{n:'Ataque Básico'}].concat((L.length?L:me.mv).filter(v=>v.n!=='Ataque Básico').slice(-9))}
 function rtProx(me){const L=[];try{for(const l of(SP[me.n]&&SP[me.n].l)||[])if(l[0]>me.lvl&&MV[l[1]])L.push(l)}catch(e){}return L}
 function rtCel(){try{return matchMedia('(pointer:coarse)').matches||innerWidth<760}catch(e){return false}}
 {const _g=rtGolpe;rtGolpe=function(i){const me=rtMe();if(!me||!BRT.on)return _g.apply(this,arguments);const sv=me.mv;me.mv=rtMvs(me);try{return _g.apply(this,arguments)}finally{me.mv=sv}}}
@@ -35523,6 +35559,8 @@ const RTGAJ={'Ferroada Venenosa':[2,35],'Absorver':[2,40],'Lambida Sombria':[2,4
 for(const n in RTGAJ)if(MV[n])MV[n][RTGAJ[n][0]]=RTGAJ[n][1];
 const RTGAPOIO={'Sesta na Rede':{t:'normal',k:'cura',cd:20000,tip:['normal','fairy'],lv:26},'Casco de Jabuti':{t:'rock',k:'escudo',cd:22000,tip:['rock','steel','ground'],lv:28},'Foco Total':{t:'fighting',k:'foco',cd:24000,tip:['fighting','dragon','psychic'],lv:30}};
 for(const n in RTGAPOIO)MV[n]=[RTGAPOIO[n].t,'st',0,100,10];
+// v387: Ataque Básico de todo Kaimon no tempo real (automático, recarga de 1,6 s, pouco dano)
+MV['Ataque Básico']=['normal','p',25,100,99];
 function rtgApoio(n){const m=MV[n];return!!(m&&m[1]==='st')}
 // aprendizado: apoio pelo tipo, e os 3 golpes sem dono para Kaimons do tipo deles (entram na ordem do nível)
 {const poe=(sp,lv,n)=>{const L=SP[sp].l;if(!L||L.some(x=>x[1]===n))return;let i=L.findIndex(x=>x[0]>lv);if(i<0)i=L.length;L.splice(i,0,[lv,n])};
@@ -35562,7 +35600,7 @@ const RTGCAT={
  // v380: animação que estava errada (a palavra do nome puxava outra família)
  'Folha Cortante':'leaf','Lâmina de Pedra':'rock','Bote do Jacaré':'fang',"Cauda d'Água":'giro','Jato de Lama':'water',
  // v380: golpes de apoio (não batem: curam, protegem ou fortalecem o seu Kaimon)
- 'Sesta na Rede':'cura','Casco de Jabuti':'escudo','Foco Total':'foco'};
+ 'Ataque Básico':'punch','Sesta na Rede':'cura','Casco de Jabuti':'escudo','Foco Total':'foco'};
 const RTGNOVA=new Set(['feixe','onda','chuva','terremoto','erupcao','cavar','giro','coracao','canto','martelo']);
 {const _c=rtCat;rtCat=function(n){return RTGCAT[n]||_c(n)}}
 // família nova → família antiga (para a marca no chão e as partículas)
