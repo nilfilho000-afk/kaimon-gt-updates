@@ -9276,7 +9276,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=389; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=390; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34566,7 +34566,7 @@ function rtPoeLado(w){try{if(fw().length&&!(FWo.x===P.x&&FWo.y===P.y))return;con
  if(!op.length)return;if(w)op.sort((a,b)=>Math.hypot(a[0]-w.x,a[1]-w.y)-Math.hypot(b[0]-w.x,b[1]-w.y));const[x,y]=op[0];FWo.fx=FWo.px=P.x;FWo.fy=FWo.py=P.y;FWo.x=x;FWo.y=y;FWo.mt=performance.now();FWo.mdur=300}catch(e){}}
 var RTBAS={n:'Ataque Básico',cd:1600,fat:1,alc:1.7,leash:7};
 // o Kaimon anda 1 tile por vez em direção ao alvo, até ficar colado nele (não vai longe de você)
-function rtCorre(w){const n=performance.now();if(!w||!fw().length)return;if(n<(FWo.mt||0)+(FWo.mdur||0))return;
+function rtCorre(w){const n=performance.now();if(!w||!fw().length)return;if(BRT.parado>n)return;if(n<(FWo.mt||0)+(FWo.mdur||0))return;
  if(Math.max(Math.abs(w.x-P.x),Math.abs(w.y-P.y))>RTBAS.leash)return;if(Math.max(Math.abs(w.x-FWo.x),Math.abs(w.y-FWo.y))<=1)return;
  let b=null,bd=1e9;for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const x=FWo.x+a,y=FWo.y+c;if((x===P.x&&y===P.y)||(x===w.x&&y===w.y)||!free(x,y))continue;
   if(typeof rfTierOk==='function'&&!rfTierOk(w,x,y))continue;const d=Math.hypot(x-w.x,y-w.y)+(a&&c?.05:0);if(d<bd){bd=d;b=[x,y]}}
@@ -34578,10 +34578,11 @@ function rtAlc(mv){const m=MV[mv];return m&&m[1]=='p'?RTBAL.alcP:RTBAL.alcS}
 // dano: a mesma conta da batalha por turno (tipo, STAB, crítico, clima), sem as falas
 function rtDano(a,d,mv,fat){const m=MV[mv];if(!m)return null;const sa=abOf(a);const acc=m[3]*(sa=='compound'?1.3:1)*(sa=='hustle'&&m[1]=='p'?.8:1);if(Math.random()*100>=acc)return{erro:1};
  const e=eff(m[0],SP[d.n].t);if(e===0)return{imune:1};
+ let nf=1;try{if(G.party&&G.party.includes(d)&&!G.party.includes(a))nf=rtNivF(d.lvl-a.lvl)}catch(x){}if(nf<=0)return{dm:0,e,zero:1,tipo:m[0]};
  const A=m[1]=='p'?a.A:a.SA,D=Math.max(1,m[1]=='p'?d.D:d.SD),cr=Math.random()<1/16,st=SP[a.n].t.includes(m[0])?1.5:1;
  let pw=m[2];if(sa=='tech'&&pw<=60)pw*=1.5;let mul=1;if(sa=='hustle'&&m[1]=='p')mul*=1.5;
  let w=1;try{if(typeof wxm==='function'&&!(typeof c9==='function'&&c9()))w=wxm(m[0])}catch(x){}
- let dm=Math.floor(Math.floor((2*a.lvl/5+2)*pw*A/D)/50)+2;dm=Math.max(1,Math.floor(dm*st*e*mul*w*(cr?1.5:1)*(.85+Math.random()*.15)*fat));
+ let dm=Math.floor(Math.floor((2*a.lvl/5+2)*pw*A/D)/50)+2;dm=Math.max(1,Math.floor(dm*st*e*mul*w*(cr?1.5:1)*(.85+Math.random()*.15)*fat*nf));
  d.hp=Math.max(0,d.hp-dm);return{dm,e,cr,tipo:m[0]}}
 function rtNum(x,y,txt,c){FT.push({x:x*16+8,y:y*16-6,t:txt,l:1.3,c})}
 function rtTiro(de,para,tipo,fis){BRT.proj.push({x0:de[0],y0:de[1],x1:para[0],y1:para[1],t0:rtNow(),d:fis?180:320,c:RTCOR[tipo]||'#fff',fis})}
@@ -34605,7 +34606,7 @@ function rtAcerta(me,w,mv,fat){const pm=rtPos(),fis=MV[mv]&&MV[mv][1]=='p';rtTir
   if(w.hp<=0)rtMorre(w,me)}catch(e){}},fis?180:320)}
 // ---------- monstro derrotado: prêmios e corpo no chão ----------
 function rtMorre(w,me){if(w._rtm)return;w._rtm=1;BRT.eng.delete(w);if(BRT.alvo===w)BRT.alvo=null;try{rm(w)}catch(e){}
- const msg=[];if(me&&me.hp>0){const dif=me.lvl-w.lvl,pen=dif>10?Math.max(.2,1-(dif-10)*.05):1,xp=Math.max(1,Math.floor(SP[w.n].x*w.lvl/7*RTBAL.xpF*pen));msg.push(rtGanha(me,xp))}
+ const msg=[];if(me&&me.hp>0){const pen=rtNivXp(me.lvl-w.lvl);if(pen>0){const xp=Math.max(1,Math.floor(SP[w.n].x*w.lvl/7*RTBAL.xpF*pen));msg.push(rtGanha(me,xp))}else msg.push('sem EXP (bicho 10+ níveis abaixo)')}
  const mo=w.lvl*8;G.money+=mo;msg.push('💰'+mo);try{for(const d of drops(w))msg.push('🎁 '+d)}catch(e){}
  try{const tm=tgain(Math.round((w.lvl*8+4)*RTBAL.trF));if(tm)msg.push(tm)}catch(e){}
  BRT.corpos.push({w,x:w.x,y:w.y,t:rtNow(),ten:0});try{hud()}catch(e){}toast('⚔️ '+w.n+' derrotado! '+msg.filter(Boolean).join(' · ')+' · toque no corpo para capturar');
@@ -34652,14 +34653,14 @@ function rtTick(t){if(cur!==BRT.map){BRT.map=cur;BRT.alvo=null;BRT.eng.clear();B
  // v389 (Nilson 08/12: "o atack basico o kaimon tem que atacar sozinho"): o Ataque Básico sai SOZINHO enquanto houver alvo e ele
  // estiver colado no monstro, de 1,6 em 1,6 s (pouco dano). Os outros golpes continuam nos botões. O botão do básico mostra a recarga.
  if(me&&BRT.alvo){try{rtCorre(BRT.alvo)}catch(e){}
-  const kb=me.id+':'+RTBAS.n;if(t>=(BRT.cd[kb]||0)&&rtDist(pm,[BRT.alvo.px,BRT.alvo.py])<=RTBAS.alc){BRT.cd[kb]=t+RTBAS.cd;try{rtAcerta(me,BRT.alvo,RTBAS.n,RTBAS.fat)}catch(e){}try{rtBarra()}catch(e){}}}
+  const kb=me.id+':'+RTBAS.n;if(t>=(BRT.cd[kb]||0)&&!(BRT.parado>performance.now())&&rtDist(pm,[BRT.alvo.px,BRT.alvo.py])<=RTBAS.alc){BRT.cd[kb]=t+RTBAS.cd;try{rtAcerta(me,BRT.alvo,RTBAS.n,RTBAS.fat)}catch(e){}try{rtBarra()}catch(e){}}}
  // selvagens em briga: chegam perto e atacam o seu Kaimon (ou você, se não houver Kaimon)
  for(const w of BRT.eng){if(w._rtm)continue;w.t=t+999999;const alvoP=me?pm:[P.px,P.py],d=rtDist([w.x,w.y],[Math.round(alvoP[0]),Math.round(alvoP[1])]);
   if(d>1&&(!w._rtp||t>w._rtp)){w._rtp=t+520;const dx=Math.sign(Math.round(alvoP[0])-w.x),dy=Math.sign(Math.round(alvoP[1])-w.y);const op=Math.abs(Math.round(alvoP[0])-w.x)>=Math.abs(Math.round(alvoP[1])-w.y)?[[dx,0],[0,dy]]:[[0,dy],[dx,0]];
    for(const[a,b]of op){if(!a&&!b)continue;const nx=w.x+a,ny=w.y+b;if(free(nx,ny)&&(typeof rfTierOk!=='function'||rfTierOk(w,nx,ny))&&!(Math.round(FWo.x)===nx&&Math.round(FWo.y)===ny)){w.fx=w.px;w.fy=w.py;w.mt=t;w.mdur=480;w.x=nx;w.y=ny;w.d=a>0?1:a<0?3:b>0?2:0;break}}}
   if(d<=4&&(!w._rta||t>w._rta)){w._rta=t+RTBAL.selvCd*(.9+Math.random()*.2);const v=w.mv.filter(q=>q&&MV[q.n]&&MV[q.n][1]!=='st');const mv=v.length?v[Math.random()*v.length|0].n:'Investida';
    if(me){rtTiro([w.px,w.py],pm,(MV[mv]||[])[0],MV[mv]&&MV[mv][1]=='p');const r=rtDano(w,me,mv,RTBAL.selvF);
-    setTimeout(()=>{try{if(!r)return;if(r.erro)rtNum(pm[0],pm[1],'errou','#ccc');else if(!r.imune)rtNum(pm[0],pm[1],'-'+r.dm,'#ff5a5a');
+    setTimeout(()=>{try{if(!r)return;if(r.erro)rtNum(pm[0],pm[1],'errou','#ccc');else if(r.zero)rtNum(pm[0],pm[1],'0','#9ad0ff');else if(!r.imune)rtNum(pm[0],pm[1],'-'+r.dm,'#ff5a5a');
      if(me.hp<=0){toast('😵 '+me.n+' desmaiou!');G.fol=null;const n2=rtMe();if(n2)toast('Vai, '+n2.n+'!');else{toast('Nenhum Kaimon pode lutar! Fuja ou cure o time.');BRT.alvo=null;BRT.eng.clear()}}try{hud()}catch(e){}}catch(e){}},300)}}}
  rtBarra()}
 // ---------- desenho no mapa ----------
@@ -35028,7 +35029,7 @@ RTBAL.gcd=900;
 // 40 → 3,1 s · 60 → 5 s · 90 → 6,9 s · 120 → 8,1 s (área: ×1,35). Golpe de apoio: recarga própria (RTGAPOIO).
 function rtCd(mv){const m=MV[mv]||['normal','p',40];if(m[1]==='st'&&typeof RTGAPOIO!=='undefined'&&RTGAPOIO[mv])return RTGAPOIO[mv].cd;if(mv==='Ataque Básico'&&typeof RTBAS!=='undefined')return RTBAS.cd;const pw=m[2]||40;let c=Math.max(2500,pw*1000/(10+pw*.04));try{const me=rtMe();if(me&&rtArea(me,mv))c*=1.35}catch(e){}return Math.round(c)}
 // v387: o 1º botão é sempre o Ataque Básico (todo Kaimon tem; recarga curta, pouco dano, não trava os outros golpes)
-function rtMvs(me){const L=[];try{for(const l of(SP[me.n]&&SP[me.n].l)||[]){if(l[0]<=me.lvl&&MV[l[1]]&&!L.some(v=>v.n===l[1]))L.push({n:l[1]})}}catch(e){}return[{n:'Ataque Básico'}].concat((L.length?L:me.mv).filter(v=>v.n!=='Ataque Básico').slice(-9))}
+function rtMvs(me){const L=[];try{for(const l of(SP[me.n]&&SP[me.n].l)||[]){if(l[0]<=me.lvl&&MV[l[1]]&&!L.some(v=>v.n===l[1]))L.push({n:l[1]})}}catch(e){}const T=(L.length?L:me.mv).filter(v=>v.n!=='Ataque Básico'),ap=v=>typeof RTGAPOIO!=='undefined'&&RTGAPOIO[v.n],na=T.filter(ap).length,fic=new Set(T.filter(v=>!ap(v)).slice(-Math.max(0,9-na)));return[{n:'Ataque Básico'}].concat(T.filter(v=>ap(v)||fic.has(v)).slice(-9))}
 function rtProx(me){const L=[];try{for(const l of(SP[me.n]&&SP[me.n].l)||[])if(l[0]>me.lvl&&MV[l[1]])L.push(l)}catch(e){}return L}
 function rtCel(){try{return matchMedia('(pointer:coarse)').matches||innerWidth<760}catch(e){return false}}
 {const _g=rtGolpe;rtGolpe=function(i){const me=rtMe();if(!me||!BRT.on)return _g.apply(this,arguments);const sv=me.mv;me.mv=rtMvs(me);try{return _g.apply(this,arguments)}finally{me.mv=sv}}}
@@ -35555,6 +35556,11 @@ function rtbEv(w,me,fim){if(!w||typeof say!=='function')return;const sv=B,rb0=rb
 // Agora, no Esmeralda, ele tem uma chance própria de 1% (fora do filtro) além da normal.
 {const _de=drops;drops=function(w){const o=_de.apply(this,arguments)||[];try{if(BRT.on&&w&&!w.boss&&!w.tr&&typeof EVI!=='undefined'&&EVI[w.n]){const it=EVI[w.n];
  if(!o.some(s=>String(s).indexOf(it)>=0)&&Math.random()<.01){const lo=invAdd(it,1);o.push(lo?it+' (inventário cheio!)':'✨ '+it)}}}catch(e){}return o}}
+// v390 (Nilson 08/12): defesa por nível no tempo real. k = nível do seu Kaimon − nível do bicho que bate nele.
+// k 0 → 100% · 3 → 80% · 5 → 60% · 8 → 30% · 10+ → 0 (não machuca). Bicho mais forte: +5% por nível (máx. +40%).
+function rtNivF(k){if(k<=0)return 1+Math.min(.4,-k*.05);if(k>=10)return 0;const P=[[0,1],[3,.8],[5,.6],[8,.3],[10,0]];for(let i=1;i<P.length;i++)if(k<=P[i][0]){const[a,fa]=P[i-1],[b,fb]=P[i];return fa+(fb-fa)*(k-a)/(b-a)}return 0}
+// EXP: até 4 níveis abaixo 100% · 5–7 → 50% · 8–9 → 20% · 10+ → nada
+function rtNivXp(k){return k<5?1:k<8?.5:k<10?.2:0}
 
 
 // ===== Kaimon GT · TESTE da batalha — FASE 6: golpes revisados (29/11/2026) =====
@@ -35576,7 +35582,13 @@ var RTG={an:[],tipo:'normal'};
 //  Tudo isso mexe no MV e no SP.l só aqui (este código só roda no mundo Esmeralda); o Cristal fica como está.
 const RTGAJ={'Ferroada Venenosa':[2,35],'Absorver':[2,40],'Lambida Sombria':[2,40],'Bicada':[2,40],'Tempestade':[3,80],'Furacão':[3,80],'Nevasca':[3,80],"Tromba d'Água":[3,85]};
 for(const n in RTGAJ)if(MV[n])MV[n][RTGAJ[n][0]]=RTGAJ[n][1];
-const RTGAPOIO={'Sesta na Rede':{t:'normal',k:'cura',cd:20000,tip:['normal','fairy'],lv:26},'Casco de Jabuti':{t:'rock',k:'escudo',cd:22000,tip:['rock','steel','ground'],lv:28},'Foco Total':{t:'fighting',k:'foco',cd:24000,tip:['fighting','dragon','psychic'],lv:30}};
+// v390: cura para quem não é planta (Nv 12): Sesta na Rede (Normal, 30% e fica 2 s parado), Chuva Mansa (Água, 25%),
+// Aura Serena (Fada/Psíquico, 10% agora + 10% em 5 s), Mel de Jataí (Inseto, 20%), Fôlego (os outros tipos, 15%)
+const RTGAPOIO={'Sesta na Rede':{t:'normal',k:'cura',q:.3,para:2000,cd:24000,tip:['normal'],lv:12},
+ 'Chuva Mansa':{t:'water',k:'cura',q:.25,cd:22000,tip:['water'],lv:12},
+ 'Aura Serena':{t:'fairy',k:'cura',q:.1,reg:.1,cd:22000,tip:['fairy','psychic'],lv:12},
+ 'Mel de Jataí':{t:'bug',k:'cura',q:.2,cd:22000,tip:['bug'],lv:12},
+ 'Fôlego':{t:'normal',k:'cura',q:.15,cd:25000,tip:['fire','electric','ice','fighting','poison','ground','flying','rock','ghost','dragon','dark','steel'],lv:12},'Casco de Jabuti':{t:'rock',k:'escudo',cd:22000,tip:['rock','steel','ground'],lv:28},'Foco Total':{t:'fighting',k:'foco',cd:24000,tip:['fighting','dragon','psychic'],lv:30}};
 for(const n in RTGAPOIO)MV[n]=[RTGAPOIO[n].t,'st',0,100,10];
 // v387: Ataque Básico de todo Kaimon no tempo real (automático, recarga de 1,6 s, pouco dano)
 MV['Ataque Básico']=['normal','p',25,100,99];
@@ -35589,7 +35601,9 @@ function rtgApoio(n){const m=MV[n];return!!(m&&m[1]==='st')}
   for(const n in SEM){if(!MV[n])continue;const[t,lv]=SEM[n];if(s.t[0]===t&&s.l.some(x=>x[0]>=lv-6&&MV[x[1]]&&MV[x[1]][0]===t))poe(sp,lv,n)}}}
 // usar golpe de apoio no tempo real (chamado pelo rtGolpe)
 function rtgUsaApoio(me,n){const a=RTGAPOIO[n],t=performance.now(),pm=rtPos();if(!a)return;
- if(a.k==='cura'){const c=Math.max(1,Math.round(me.max*.3));me.hp=Math.min(me.max,me.hp+c);rtNum(pm[0],pm[1],'+'+c,'#7aff9a')}
+ if(a.k==='cura'){const c=Math.max(1,Math.round(me.max*(a.q||.3)));me.hp=Math.min(me.max,me.hp+c);rtNum(pm[0],pm[1],'+'+c,'#7aff9a');
+  if(a.para)BRT.parado=t+a.para;
+  if(a.reg)setTimeout(()=>{try{if(me.hp>0){const c2=Math.max(1,Math.round(me.max*a.reg));me.hp=Math.min(me.max,me.hp+c2);const p2=rtPos();rtNum(p2[0],p2[1],'+'+c2,'#ffb0e8');hud()}}catch(e){}},5000)}
  else if(a.k==='escudo'){BRT.escudo=t+6000;rtNum(pm[0],pm[1],'🛡️ escudo','#e8d8a8')}
  else if(a.k==='foco'){BRT.foco=t+8000;rtNum(pm[0],pm[1],'🔥 foco','#ffb05a')}
  RTG.ap.push({k:a.k,t0:t});try{if(typeof rtS3Toca==='function')rtS3Toca({cura:'drain_b',escudo:'rock_b',foco:'dragon_s'}[a.k],.8)}catch(e){}try{hud()}catch(e){}}
@@ -35619,7 +35633,7 @@ const RTGCAT={
  // v380: animação que estava errada (a palavra do nome puxava outra família)
  'Folha Cortante':'leaf','Lâmina de Pedra':'rock','Bote do Jacaré':'fang',"Cauda d'Água":'giro','Jato de Lama':'water',
  // v380: golpes de apoio (não batem: curam, protegem ou fortalecem o seu Kaimon)
- 'Ataque Básico':'punch','Sesta na Rede':'cura','Casco de Jabuti':'escudo','Foco Total':'foco'};
+ 'Ataque Básico':'punch','Sesta na Rede':'cura','Chuva Mansa':'cura','Aura Serena':'cura','Mel de Jataí':'cura','Fôlego':'cura','Casco de Jabuti':'escudo','Foco Total':'foco'};
 const RTGNOVA=new Set(['feixe','onda','chuva','terremoto','erupcao','cavar','giro','coracao','canto','martelo']);
 {const _c=rtCat;rtCat=function(n){return RTGCAT[n]||_c(n)}}
 // família nova → família antiga (para a marca no chão e as partículas)
@@ -35729,7 +35743,7 @@ RH2.push(function(cx,cy,t){try{const n=performance.now();g.save();g.font='8px sy
 // v380: golpe de apoio na batalha por turno (só no Esmeralda) e o bônus do Foco Total
 function rtgTurnoApoio(a,mv){const m=MV[mv],side=a===B.w?'e':'m',ou=side==='e'?'m':'e',q=a.mv.find(v=>v.n==mv);if(q&&q.pp>0)q.pp--;const k=RTGAPOIO[mv]&&RTGAPOIO[mv].k;
  return(async()=>{await say(`${nm(a)} usou ${mv}!`);
-  if(k==='cura'){const c=Math.max(1,Math.min(a.max-a.hp,Math.round(a.max*.3)));a.hp+=c;try{bpart(side,'heal')}catch(e){}rb();await say(c>0?`${nm(a)} recuperou ${c} de vida!`:'Já estava com a vida cheia.')}
+  if(k==='cura'){const c=Math.max(1,Math.min(a.max-a.hp,Math.round(a.max*((RTGAPOIO[mv]&&RTGAPOIO[mv].q)||.3))));a.hp+=c;try{bpart(side,'heal')}catch(e){}rb();await say(c>0?`${nm(a)} recuperou ${c} de vida!`:'Já estava com a vida cheia.')}
   else if(k==='escudo'){B.intim=B.intim||{};B.intim[ou]=1;await say(`${nm(a)} se fechou no casco: golpes físicos batem menos nele!`)}
   else if(k==='foco'){a._foco=2;await say(`${nm(a)} está concentrado: os 2 próximos golpes batem 30% mais forte!`)}})()}
 for(const fn of['atk','duelAtk']){try{const _o=window[fn]||eval(fn);if(typeof _o!=='function')continue;const w=async function(a,d,mv){
@@ -35868,7 +35882,7 @@ function rtmUsa(w){const k=rtmMec(w),me=rtmMe();if(!me)return;const pm=rtPos(),f
 function rtmDentro(a,p){if(a.f==='c')return Math.hypot(p[0]-a.x,p[1]-a.y)<=a.r;if(a.f==='a'){const d=Math.hypot(p[0]-a.x,p[1]-a.y);return d>=a.r-1.1&&d<=a.r+1.1}
  const vx=a.x2-a.x,vy=a.y2-a.y,L2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((p[0]-a.x)*vx+(p[1]-a.y)*vy)/L2));return Math.hypot(p[0]-(a.x+vx*t),p[1]-(a.y+vy*t))<=a.r}
 function rtmBate(w,fat,txt){const me=rtmMe();if(!me||w._rtm)return;const pm=rtPos(),r=rtDano(w,me,rtmMv(w),fat*(w._furia?1.3:1));if(!r)return;
- if(r.erro)rtNum(pm[0],pm[1],'desviou','#ccc');else if(!r.imune){rtNum(pm[0],pm[1],(txt||'')+'-'+r.dm,'#ff4a3a');try{play('hit')}catch(e){}}
+ if(r.erro)rtNum(pm[0],pm[1],'desviou','#ccc');else if(r.zero)rtNum(pm[0],pm[1],'0','#9ad0ff');else if(!r.imune){rtNum(pm[0],pm[1],(txt||'')+'-'+r.dm,'#ff4a3a');try{play('hit')}catch(e){}}
  if(me.hp<=0){toast('😵 '+me.n+' desmaiou!');G.fol=null;const n2=rtmMe();if(n2)toast('Vai, '+n2.n+'!')}try{hud()}catch(e){}}
 function rtmResolve(a){const me=rtmMe();if(!me)return;const pm=rtPos();
  if(a.fogo)RTM.fogo.push({x:a.x,y:a.y,r:a.r,t0:rtNow(),d:4500,w:a.w,prox:rtNow()+900});
