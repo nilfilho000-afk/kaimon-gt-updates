@@ -9276,7 +9276,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=392; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=393; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34606,7 +34606,7 @@ function rtAcerta(me,w,mv,fat){const pm=rtPos(),fis=MV[mv]&&MV[mv][1]=='p';rtTir
   if(w.hp<=0)rtMorre(w,me)}catch(e){}},fis?180:320)}
 // ---------- monstro derrotado: prêmios e corpo no chão ----------
 function rtMorre(w,me){if(w._rtm)return;w._rtm=1;BRT.eng.delete(w);if(BRT.alvo===w)BRT.alvo=null;try{rm(w)}catch(e){}
- const msg=[];if(me&&me.hp>0){const pen=rtNivXp(me.lvl-w.lvl);if(pen>0){const xp=Math.max(1,Math.floor(SP[w.n].x*w.lvl/7*RTBAL.xpF*pen));msg.push(rtGanha(me,xp))}else msg.push('sem EXP (bicho 10+ níveis abaixo)')}
+ const msg=[];if(me&&me.hp>0){const xp=Math.max(1,Math.floor(SP[w.n].x*w.lvl/7*RTBAL.xpF));msg.push(rtGanha(me,xp))}
  const mo=w.lvl*8;G.money+=mo;msg.push('💰'+mo);try{for(const d of drops(w))msg.push('🎁 '+d)}catch(e){}
  try{const tm=tgain(Math.round((w.lvl*8+4)*RTBAL.trF));if(tm)msg.push(tm)}catch(e){}
  BRT.corpos.push({w,x:w.x,y:w.y,t:rtNow(),ten:0});try{hud()}catch(e){}toast('⚔️ '+w.n+' derrotado! '+msg.filter(Boolean).join(' · ')+' · toque no corpo para capturar');
@@ -35555,8 +35555,7 @@ function rtbEv(w,me,fim){if(!w||typeof say!=='function')return;const sv=B,rb0=rb
 // v390 (Nilson 08/12): defesa por nível no tempo real. k = nível do seu Kaimon − nível do bicho que bate nele.
 // k 0 → 100% · 3 → 80% · 5 → 60% · 8 → 30% · 10+ → 0 (não machuca). Bicho mais forte: +5% por nível (máx. +40%).
 function rtNivF(k){if(k<=0)return 1+Math.min(.4,-k*.05);if(k>=10)return 0;const P=[[0,1],[3,.8],[5,.6],[8,.3],[10,0]];for(let i=1;i<P.length;i++)if(k<=P[i][0]){const[a,fa]=P[i-1],[b,fb]=P[i];return fa+(fb-fa)*(k-a)/(b-a)}return 0}
-// EXP: até 4 níveis abaixo 100% · 5–7 → 50% · 8–9 → 20% · 10+ → nada
-function rtNivXp(k){return k<5?1:k<8?.5:k<10?.2:0}
+// EXP: sem corte por nível (v393, Nilson 10/12: "tira o limite de lvl pra ganhar xp")
 
 
 // ===== Kaimon GT · TESTE da batalha — FASE 6: golpes revisados (29/11/2026) =====
@@ -35578,13 +35577,13 @@ var RTG={an:[],tipo:'normal'};
 //  Tudo isso mexe no MV e no SP.l só aqui (este código só roda no mundo Esmeralda); o Cristal fica como está.
 const RTGAJ={'Ferroada Venenosa':[2,35],'Absorver':[2,40],'Lambida Sombria':[2,40],'Bicada':[2,40],'Tempestade':[3,80],'Furacão':[3,80],'Nevasca':[3,80],"Tromba d'Água":[3,85]};
 for(const n in RTGAJ)if(MV[n])MV[n][RTGAJ[n][0]]=RTGAJ[n][1];
-// v390: cura para quem não é planta (Nv 12): Sesta na Rede (Normal, 30% e fica 2 s parado), Chuva Mansa (Água, 25%),
-// Aura Serena (Fada/Psíquico, 10% agora + 10% em 5 s), Mel de Jataí (Inseto, 20%), Fôlego (os outros tipos, 15%)
-const RTGAPOIO={'Sesta na Rede':{t:'normal',k:'cura',q:.3,para:2000,cd:24000,tip:['normal'],lv:12},
- 'Chuva Mansa':{t:'water',k:'cura',q:.25,cd:22000,tip:['water'],lv:12},
- 'Aura Serena':{t:'fairy',k:'cura',q:.1,reg:.1,cd:22000,tip:['fairy','psychic'],lv:12},
- 'Mel de Jataí':{t:'bug',k:'cura',q:.2,cd:22000,tip:['bug'],lv:12},
- 'Fôlego':{t:'normal',k:'cura',q:.15,cd:25000,tip:['fire','electric','ice','fighting','poison','ground','flying','rock','ghost','dragon','dark','steel'],lv:12},'Casco de Jabuti':{t:'rock',k:'escudo',cd:22000,tip:['rock','steel','ground'],lv:28},'Foco Total':{t:'fighting',k:'foco',cd:24000,tip:['fighting','dragon','psychic'],lv:30}};
+// v390/v393: cura para quem não é planta (Nv 12), em % da vida máxima: Sesta na Rede (Normal, 45% e fica 2 s parado), Chuva Mansa (Água, 40%),
+// Aura Serena (Fada/Psíquico, 20% agora + 20% em 5 s), Mel de Jataí (Inseto, 35%), Fôlego (os outros tipos, 30%)
+const RTGAPOIO={'Sesta na Rede':{t:'normal',k:'cura',q:.45,para:2000,cd:24000,tip:['normal'],lv:12},
+ 'Chuva Mansa':{t:'water',k:'cura',q:.4,cd:22000,tip:['water'],lv:12},
+ 'Aura Serena':{t:'fairy',k:'cura',q:.2,reg:.2,cd:22000,tip:['fairy','psychic'],lv:12},
+ 'Mel de Jataí':{t:'bug',k:'cura',q:.35,cd:22000,tip:['bug'],lv:12},
+ 'Fôlego':{t:'normal',k:'cura',q:.3,cd:25000,tip:['fire','electric','ice','fighting','poison','ground','flying','rock','ghost','dragon','dark','steel'],lv:12},'Casco de Jabuti':{t:'rock',k:'escudo',cd:22000,tip:['rock','steel','ground'],lv:28},'Foco Total':{t:'fighting',k:'foco',cd:24000,tip:['fighting','dragon','psychic'],lv:30}};
 for(const n in RTGAPOIO)MV[n]=[RTGAPOIO[n].t,'st',0,100,10];
 // v387: Ataque Básico de todo Kaimon no tempo real (automático, recarga de 1,6 s, pouco dano)
 MV['Ataque Básico']=['normal','p',25,100,99];
