@@ -6499,7 +6499,7 @@ m.lbls=m.lbls||[];m.lbls.push(['Morro ↑',st[0]+1,st[1]-1.4])}
 BPOST.splice(Math.max(0,BPOST.indexOf(fxReach)),0,rfRoute);
 RH0.push(function(cx,cy,t){const m=M[cur];if(!m||!m.rfWF||!m.rfWF.length)return;const cw=VW*16,ch=VH*16;g.fillStyle='rgba(240,250,255,.75)';
 for(const[x,y]of m.rfWF){const X=x*16-cx,Y=y*16-cy;if(X<-16||Y<-16||X>cw||Y>ch)continue;for(let i=0;i<3;i++){const yy=((t/28+i*5.3+x*3.7)%16);g.fillRect(X+3+i*4.2,Y+yy,1,3.5)}}});
-function rfTierOk(w,x,y){try{const m=M[cur];if(!m||!m.tiers||!w||w.tier==null)return true;if(m.fxb)return x>=0&&y>=0&&x<W&&y<H&&m.fxb[y*W+x]===w.tier;return rfE(x,y)===w.tier}catch(e){return true}}
+function rfTierOk(w,x,y){try{const m=M[cur];if(!m||!m.tiers||!w)return true;let tr=w.tier;if(tr==null){if(!(w.x>=0&&w.y>=0&&w.x<W&&w.y<H))return true;tr=m.fxb?m.fxb[w.y*W+w.x]:rfE(w.x,w.y)}if(m.fxb)return x>=0&&y>=0&&x<W&&y<H&&m.fxb[y*W+x]===tr;return rfE(x,y)===tr}catch(e){return true}}
 const RFFX={
 yb_serra:{de:[[12,65]],cut:[.42,.75],fx:[['Rasguinha','Lobatinho'],['Rasgamortalha','Lobuivo','Tucambico','Harpião','Curupira'],['Lobisomem','Matinteira']]},
 rth_lua2:{de:[[0,39]],cut:[.34,.67],fx:[['Rasguinha','Lobatinho'],['Rasgamortalha','Lobuivo','Tucambico','Harpião','Curupira'],['Lobisomem','Matinteira']]},
@@ -9276,7 +9276,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=395; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=396; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -25557,7 +25557,7 @@ const corpo=()=>{x.save();x.translate(0,bob);x.rotate(gi);x.beginPath();x.rect(-
 if(costas){roda();pernas();corpo();x.strokeStyle='#22262e';x.lineWidth=.9;x.beginPath();x.moveTo(-4,-9.8+bob*.3);x.lineTo(4,-9.8+bob*.3);x.stroke()}
 else{roda();x.strokeStyle=b.c;x.lineWidth=1.15;x.beginPath();x.moveTo(0,-5);x.lineTo(0,-8.6);x.stroke();pernas();corpo();
 x.strokeStyle='#22262e';x.lineWidth=.9;x.beginPath();x.moveTo(-4.2,-9.6);x.lineTo(4.2,-9.6);x.stroke();x.fillStyle='#ffe9a0';x.fillRect(-.5,-6.4,1,.8)}} 
-var NV221={S:.6,N:.42};
+var NV221={S:.4,N:.2}; // v396 (Nilson 12/12: neve mais rala): era S .6 e N .42
 {const _u=clUpd;clUpd=function(){const r=_u.apply(this,arguments);try{if(nvNatal()&&CLD.S>NV221.S){CLD.S=NV221.S;if(CLW.S>NV221.S)CLW.S=NV221.S}}catch(e){}return r}}
 {const _w=wxSnow;wxSnow=function(x,t,cw,ch,n,sc){return _w.call(this,x,t,cw,ch,Math.max(8,Math.round(n*NV221.N)),sc)}}
 function zeMapaIdx(){try{return ZE&&ZE.on&&ZE.z?NM.indexOf(ZE.z):-1}catch(e){return-1}}
@@ -34661,6 +34661,7 @@ function rtTick(t){if(cur!==BRT.map){BRT.map=cur;BRT.alvo=null;BRT.eng.clear();B
  for(const w of BRT.eng){if(w._rtm)continue;w.t=t+999999;const alvoP=me?pm:[P.px,P.py],d=rtDist([w.x,w.y],[Math.round(alvoP[0]),Math.round(alvoP[1])]);
   if(d>1&&(!w._rtp||t>w._rtp)){w._rtp=t+520;const dx=Math.sign(Math.round(alvoP[0])-w.x),dy=Math.sign(Math.round(alvoP[1])-w.y);const op=Math.abs(Math.round(alvoP[0])-w.x)>=Math.abs(Math.round(alvoP[1])-w.y)?[[dx,0],[0,dy]]:[[0,dy],[dx,0]];
    for(const[a,b]of op){if(!a&&!b)continue;const nx=w.x+a,ny=w.y+b;if(free(nx,ny)&&(typeof rfTierOk!=='function'||rfTierOk(w,nx,ny))&&!(Math.round(FWo.x)===nx&&Math.round(FWo.y)===ny)){w.fx=w.px;w.fy=w.py;w.mt=t;w.mdur=480;w.x=nx;w.y=ny;w.d=a>0?1:a<0?3:b>0?2:0;break}}}
+  if(typeof rfTierOk==='function'&&!rfTierOk(w,Math.round(alvoP[0]),Math.round(alvoP[1]))){BRT.eng.delete(w);w.t=0;if(BRT.alvo===w)BRT.alvo=null;continue} // v396: outro andar do morro não bate em você
   if(d<=4&&(!w._rta||t>w._rta)){w._rta=t+RTBAL.selvCd*(.9+Math.random()*.2);const v=w.mv.filter(q=>q&&MV[q.n]&&MV[q.n][1]!=='st');const mv=v.length?v[Math.random()*v.length|0].n:'Investida';
    if(me){rtTiro([w.px,w.py],pm,(MV[mv]||[])[0],MV[mv]&&MV[mv][1]=='p');const r=rtDano(w,me,mv,RTBAL.selvF);
     setTimeout(()=>{try{if(!r)return;if(r.erro)rtNum(pm[0],pm[1],'errou','#ccc');else if(r.zero)rtNum(pm[0],pm[1],'0','#9ad0ff');else if(!r.imune)rtNum(pm[0],pm[1],'-'+r.dm,'#ff5a5a');
@@ -34870,7 +34871,7 @@ var RG=g; // contexto onde os efeitos desenham (o módulo de pixel troca por uma
 //  • Golpes em ÁREA (◎ no botão): os golpes fortes e os de nome de área (Pororoca, Terremoto, Tornado, Zumbido...).
 //    "Ao redor" acerta tudo em volta do seu Kaimon (raio 2,5); "no alvo" acerta tudo em volta do alvo (raio 2).
 //    Todo Kaimon tem pelo menos 1 golpe em área (o especial mais forte vira área se ele não tiver nenhum).
-//    Dano em área: RTBAL.areaF em cada monstro (v395: 100%, era 75%).
+//    Dano em área: RTBAL.areaF/(1+RTBAL.areaN×(bichos−1)) em cada monstro (v396: 100% em 1, 59% em cada um de 8).
 //  • Lurar: monstro selvagem que você chega perto (4 quadrados) vem atrás de você. Junte vários e solte o golpe em área.
 //    Com muitos atrás, cada um bate menos (o grupo todo bate no máximo ~2,5× um monstro sozinho).
 // ---------- área ----------
@@ -34964,11 +34965,11 @@ rtGolpe=function(i){const me=rtMe();if(!me||mode!=='walk')return;const mv=me.mv[
  // v381: monstro de outro andar do morro não pode ser atacado de longe (nem ele desce, nem você bate nele lá de baixo)
  if(w&&ar!=='self'&&typeof rfTierOk==='function'&&!rfTierOk(w,P.x,P.y)){toast('⛰️ Esse monstro está em outro andar do morro.');return}
  if(ar==='self'){const L=rtNaArea(pm[0],pm[1],2.5);if(!L.length){toast('Nenhum monstro em volta do seu Kaimon.');return}
-  BRT.cd[k]=t+rtCd(mv.n);BRT.gcd=t+RTBAL.gcd;rtAnel(pm[0],pm[1],2.5,rtCat(mv.n));rtExplode(pm[0],pm[1],rtCat(mv.n),40,2.5);for(const e of L)rtAcerta(me,e,mv.n,RTBAL.areaF,1);rtBarra();return}
+  BRT.cd[k]=t+rtCd(mv.n);BRT.gcd=t+RTBAL.gcd;rtAnel(pm[0],pm[1],2.5,rtCat(mv.n));rtExplode(pm[0],pm[1],rtCat(mv.n),40,2.5);for(const e of L)rtAcerta(me,e,mv.n,RTBAL.areaF/(1+RTBAL.areaN*(L.length-1)),1);rtBarra();return}
  if(!w||w.hp<=0||!wild.includes(w)){toast('Escolha um alvo: toque num monstro selvagem.');return}
  if(rtDist(pm,[w.px,w.py])>rtAlc(mv.n)+.5){toast(MV[mv.n]&&MV[mv.n][1]=='p'?'Golpe físico: o monstro precisa estar pertinho.':'Muito longe! Chegue mais perto.');return}
  BRT.cd[k]=t+rtCd(mv.n);if(!bas)BRT.gcd=t+RTBAL.gcd;
- if(ar==='alvo'){const L=rtNaArea(w.px,w.py,2);rtTiro(pm,[w.px,w.py],(MV[mv.n]||[])[0],false,mv.n);setTimeout(()=>{rtAnel(w.px,w.py,2,rtCat(mv.n));rtExplode(w.px,w.py,rtCat(mv.n),36,2)},320);for(const e of L)rtAcerta(me,e,mv.n,RTBAL.areaF,1)}
+ if(ar==='alvo'){const L=rtNaArea(w.px,w.py,2);rtTiro(pm,[w.px,w.py],(MV[mv.n]||[])[0],false,mv.n);setTimeout(()=>{rtAnel(w.px,w.py,2,rtCat(mv.n));rtExplode(w.px,w.py,rtCat(mv.n),36,2)},320);for(const e of L)rtAcerta(me,e,mv.n,RTBAL.areaF/(1+RTBAL.areaN*(L.length-1)),1)}
  else rtAcerta(me,w,mv.n,1);rtBarra()};
 rtAcerta=function(me,w,mv,fat,semTiro){const pm=rtPos(),fis=MV[mv]&&MV[mv][1]=='p';if(!semTiro)rtTiro(pm,[w.px,w.py],(MV[mv]||[])[0],fis,mv);
  const r=rtDano(me,w,mv,fat);if(!r)return;BRT.eng.add(w);w.t=rtNow()+999999;
@@ -35026,7 +35027,7 @@ RTBAL.gcd=900;
 // v380: recarga revista. Antes (2 s + 110 ms por ponto de força acima de 30) o golpe forte rendia MENOS dano por segundo que o
 // fraco (Investida 12,9/s, Martelo 9,3/s). Agora a recarga cresce mais devagar e o forte rende uns 20-30% mais que o fraco:
 // 40 → 3,1 s · 60 → 5 s · 90 → 6,9 s · 120 → 8,1 s (área: ×1,35). Golpe de apoio: recarga própria (RTGAPOIO).
-function rtCd(mv){const m=MV[mv]||['normal','p',40];if(m[1]==='st'&&typeof RTGAPOIO!=='undefined'&&RTGAPOIO[mv])return RTGAPOIO[mv].cd;if(mv==='Ataque Básico'&&typeof RTBAS!=='undefined')return RTBAS.cd;const pw=m[2]||40;let c=Math.max(2500,pw*1000/(10+pw*.04));try{const me=rtMe();if(me&&rtArea(me,mv))c*=1.35}catch(e){}return Math.round(c)}
+function rtCd(mv){const m=MV[mv]||['normal','p',40];if(m[1]==='st'&&typeof RTGAPOIO!=='undefined'&&RTGAPOIO[mv])return RTGAPOIO[mv].cd;if(mv==='Ataque Básico'&&typeof RTBAS!=='undefined')return RTBAS.cd;const pw=m[2]||40;let c=Math.max(2500,pw*1000/(10+pw*.04));try{const me=rtMe();if(me&&rtArea(me,mv))c*=RTBAL.areaCd}catch(e){}return Math.round(c)}
 // v387: o 1º botão é sempre o Ataque Básico (todo Kaimon tem; recarga curta, pouco dano, não trava os outros golpes)
 function rtMvs(me){const L=[];try{for(const l of(SP[me.n]&&SP[me.n].l)||[]){if(l[0]<=me.lvl&&MV[l[1]]&&!L.some(v=>v.n===l[1]))L.push({n:l[1]})}}catch(e){}const T=(L.length?L:me.mv).filter(v=>v.n!=='Ataque Básico'),ap=v=>typeof RTGAPOIO!=='undefined'&&RTGAPOIO[v.n],na=T.filter(ap).length,fic=new Set(T.filter(v=>!ap(v)).slice(-Math.max(0,9-na)));return[{n:'Ataque Básico'}].concat(T.filter(v=>ap(v)||fic.has(v)).slice(-9))}
 function rtProx(me){const L=[];try{for(const l of(SP[me.n]&&SP[me.n].l)||[])if(l[0]>me.lvl&&MV[l[1]])L.push(l)}catch(e){}return L}
@@ -35073,7 +35074,7 @@ addEventListener('keydown',ev=>{try{if(!BRT.on||mode!=='walk'||(ev.target&&ev.ta
 //    Os passivos só brigam se você bater neles ou usar o Provocar.
 //  • Os monstros andam um passo a cada 0,48 s (v391; era 0,27 s, rápido demais) e cada um pega uma vaga ao redor dele
 //    (primeiro as 8 em volta, depois a roda de fora), em vez de fazer fila atrás.
-RTBAL.agro=4;RTBAL.solta=10;RTBAL.passo=480;RTBAL.areaF=1; // v395: só os agressivos puxam sozinhos (rtAgressivo, k_rt_box.js)
+RTBAL.agro=4;RTBAL.solta=10;RTBAL.passo=480;RTBAL.areaF=1;RTBAL.areaN=.1;RTBAL.areaCd=2; // v396: área divide o dano (8 bichos → 59% em cada) e recarga ×2 (era ×1,35) · v395: só os agressivos puxam sozinhos (rtAgressivo, k_rt_box.js)
 // ---------- captura sem travar ----------
 (function(){const st=document.createElement('style');st.textContent=
  '#rtcap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 238px);z-index:7;background:#141a2af2;border:2px solid #b07aff;border-radius:12px;padding:6px 8px;color:#fff;font:700 12px system-ui,sans-serif;display:none;max-width:94vw;box-shadow:0 4px 14px #0008}'+
@@ -35880,7 +35881,7 @@ function rtmUsa(w){const k=rtmMec(w),me=rtmMe();if(!me)return;const pm=rtPos(),f
  else rtmPoe(w,{f:'a',x:w.px,y:w.py,r:3,d:dur+200,fat:1.3})}
 function rtmDentro(a,p){if(a.f==='c')return Math.hypot(p[0]-a.x,p[1]-a.y)<=a.r;if(a.f==='a'){const d=Math.hypot(p[0]-a.x,p[1]-a.y);return d>=a.r-1.1&&d<=a.r+1.1}
  const vx=a.x2-a.x,vy=a.y2-a.y,L2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((p[0]-a.x)*vx+(p[1]-a.y)*vy)/L2));return Math.hypot(p[0]-(a.x+vx*t),p[1]-(a.y+vy*t))<=a.r}
-function rtmBate(w,fat,txt){const me=rtmMe();if(!me||w._rtm)return;const pm=rtPos(),r=rtDano(w,me,rtmMv(w),fat*(w._furia?1.3:1));if(!r)return;
+function rtmBate(w,fat,txt){const me=rtmMe();if(!me||w._rtm)return;if(typeof rfTierOk==='function'&&!rfTierOk(w,Math.round(rtPos()[0]),Math.round(rtPos()[1])))return;const pm=rtPos(),r=rtDano(w,me,rtmMv(w),fat*(w._furia?1.3:1));if(!r)return;
  if(r.erro)rtNum(pm[0],pm[1],'desviou','#ccc');else if(r.zero)rtNum(pm[0],pm[1],'0','#9ad0ff');else if(!r.imune){rtNum(pm[0],pm[1],(txt||'')+'-'+r.dm,'#ff4a3a');try{play('hit')}catch(e){}}
  if(me.hp<=0){toast('😵 '+me.n+' desmaiou!');G.fol=null;const n2=rtmMe();if(n2)toast('Vai, '+n2.n+'!')}try{hud()}catch(e){}}
 function rtmResolve(a){const me=rtmMe();if(!me)return;const pm=rtPos();
@@ -36307,7 +36308,7 @@ try{greIni()}catch(e){console.error('grutas maiores',e)}
 //    e quem está em andar alto do morro) vêm atrás de você sozinhos. Os passivos só brigam se você bater ou provocar.
 //    O agressivo tem um "!" vermelho em cima.
 //  • 📣 Provocar (tecla Q): puxa todos os selvagens a até 6 quadradinhos para cima do seu Kaimon. Recarga 8 s.
-//  • Box: cada bicho a mais no box bate 10% menos (mínimo 50%); EXP +10% por bicho a mais no box (máx. +50%).
+//  • Box: cada bicho a mais no box bate 12% menos (mínimo 40%; v396); EXP +10% por bicho a mais no box (máx. +50%).
 //  • Stun: golpe elétrico tem 30% de deixar o bicho tonto 2 s; Sono/Hipnose/Paralisia/Rugido/Grito/Olhar: sempre.
 //  • 🔁 Combo automático (tecla R): seu Kaimon solta os golpes sozinho (área quando tem 2+ bichos perto, cura com
 //    vida abaixo de 40%). Fica salvo no aparelho.
@@ -36327,7 +36328,7 @@ function rtBestTier(n){const k=rtBest()[n]|0;let t=0;for(const m of RTBX_METAS)i
 // ---------- dano: tank do box, bônus do bestiário e stun ----------
 const RTBX_STUN=/sono|hipno|parali|rugid|grito|olhar|atordo|esporo/i;
 {const _d=rtDano;rtDano=function(a,d,mv,fat){let f=fat;const meu=x=>G.party&&G.party.includes(x);
- try{if(BRT.on&&meu(d)&&!meu(a)){const n=Math.max(1,BRT.eng.size);f*=Math.max(.5,1-.1*(n-1))}
+ try{if(BRT.on&&meu(d)&&!meu(a)){const n=Math.max(1,BRT.eng.size);f*=Math.max(.4,1-.12*(n-1))}
   else if(BRT.on&&meu(a)&&!meu(d)&&wild.includes(d))f*=1+.05*rtBestTier(d.n)}catch(e){}
  const r=_d.call(this,a,d,mv,f);
  try{if(r&&!r.erro&&!r.imune&&BRT.on&&meu(a)&&!meu(d)&&wild.includes(d)&&!d.boss){const m=MV[mv]||[];
