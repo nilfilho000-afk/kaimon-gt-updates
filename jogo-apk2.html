@@ -9276,7 +9276,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=394; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=395; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34870,7 +34870,7 @@ var RG=g; // contexto onde os efeitos desenham (o módulo de pixel troca por uma
 //  • Golpes em ÁREA (◎ no botão): os golpes fortes e os de nome de área (Pororoca, Terremoto, Tornado, Zumbido...).
 //    "Ao redor" acerta tudo em volta do seu Kaimon (raio 2,5); "no alvo" acerta tudo em volta do alvo (raio 2).
 //    Todo Kaimon tem pelo menos 1 golpe em área (o especial mais forte vira área se ele não tiver nenhum).
-//    Dano em área: 75% em cada monstro.
+//    Dano em área: RTBAL.areaF em cada monstro (v395: 100%, era 75%).
 //  • Lurar: monstro selvagem que você chega perto (4 quadrados) vem atrás de você. Junte vários e solte o golpe em área.
 //    Com muitos atrás, cada um bate menos (o grupo todo bate no máximo ~2,5× um monstro sozinho).
 // ---------- área ----------
@@ -34964,11 +34964,11 @@ rtGolpe=function(i){const me=rtMe();if(!me||mode!=='walk')return;const mv=me.mv[
  // v381: monstro de outro andar do morro não pode ser atacado de longe (nem ele desce, nem você bate nele lá de baixo)
  if(w&&ar!=='self'&&typeof rfTierOk==='function'&&!rfTierOk(w,P.x,P.y)){toast('⛰️ Esse monstro está em outro andar do morro.');return}
  if(ar==='self'){const L=rtNaArea(pm[0],pm[1],2.5);if(!L.length){toast('Nenhum monstro em volta do seu Kaimon.');return}
-  BRT.cd[k]=t+rtCd(mv.n);BRT.gcd=t+RTBAL.gcd;rtAnel(pm[0],pm[1],2.5,rtCat(mv.n));rtExplode(pm[0],pm[1],rtCat(mv.n),40,2.5);for(const e of L)rtAcerta(me,e,mv.n,.75,1);rtBarra();return}
+  BRT.cd[k]=t+rtCd(mv.n);BRT.gcd=t+RTBAL.gcd;rtAnel(pm[0],pm[1],2.5,rtCat(mv.n));rtExplode(pm[0],pm[1],rtCat(mv.n),40,2.5);for(const e of L)rtAcerta(me,e,mv.n,RTBAL.areaF,1);rtBarra();return}
  if(!w||w.hp<=0||!wild.includes(w)){toast('Escolha um alvo: toque num monstro selvagem.');return}
  if(rtDist(pm,[w.px,w.py])>rtAlc(mv.n)+.5){toast(MV[mv.n]&&MV[mv.n][1]=='p'?'Golpe físico: o monstro precisa estar pertinho.':'Muito longe! Chegue mais perto.');return}
  BRT.cd[k]=t+rtCd(mv.n);if(!bas)BRT.gcd=t+RTBAL.gcd;
- if(ar==='alvo'){const L=rtNaArea(w.px,w.py,2);rtTiro(pm,[w.px,w.py],(MV[mv.n]||[])[0],false,mv.n);setTimeout(()=>{rtAnel(w.px,w.py,2,rtCat(mv.n));rtExplode(w.px,w.py,rtCat(mv.n),36,2)},320);for(const e of L)rtAcerta(me,e,mv.n,.75,1)}
+ if(ar==='alvo'){const L=rtNaArea(w.px,w.py,2);rtTiro(pm,[w.px,w.py],(MV[mv.n]||[])[0],false,mv.n);setTimeout(()=>{rtAnel(w.px,w.py,2,rtCat(mv.n));rtExplode(w.px,w.py,rtCat(mv.n),36,2)},320);for(const e of L)rtAcerta(me,e,mv.n,RTBAL.areaF,1)}
  else rtAcerta(me,w,mv.n,1);rtBarra()};
 rtAcerta=function(me,w,mv,fat,semTiro){const pm=rtPos(),fis=MV[mv]&&MV[mv][1]=='p';if(!semTiro)rtTiro(pm,[w.px,w.py],(MV[mv]||[])[0],fis,mv);
  const r=rtDano(me,w,mv,fat);if(!r)return;BRT.eng.add(w);w.t=rtNow()+999999;
@@ -35069,10 +35069,11 @@ addEventListener('keydown',ev=>{try{if(!BRT.on||mode!=='walk'||(ev.target&&ev.ta
 // chegar mais rápido no Kaimon, eles têm que ficar ao redor dele".
 //  • Captura: em vez de uma janela que trava o jogo, aparece um painel pequeno em cima da barra de golpes com os cristais.
 //    Dá para andar (e até lutar) com ele aberto. Ele fecha sozinho se você se afastar do corpo ou se o corpo sumir.
-//  • Puxar (agro): o monstro selvagem só vem atrás de você a até 3 quadradinhos e desiste a 10 (v391; era 7 e 14).
+//  • Puxar (agro): só os selvagens agressivos vêm atrás de você sozinhos, a até 4 quadradinhos, e desistem a 10 (v395).
+//    Os passivos só brigam se você bater neles ou usar o Provocar.
 //  • Os monstros andam um passo a cada 0,48 s (v391; era 0,27 s, rápido demais) e cada um pega uma vaga ao redor dele
 //    (primeiro as 8 em volta, depois a roda de fora), em vez de fazer fila atrás.
-RTBAL.agro=3;RTBAL.solta=10;RTBAL.passo=480;
+RTBAL.agro=4;RTBAL.solta=10;RTBAL.passo=480;RTBAL.areaF=1; // v395: só os agressivos puxam sozinhos (rtAgressivo, k_rt_box.js)
 // ---------- captura sem travar ----------
 (function(){const st=document.createElement('style');st.textContent=
  '#rtcap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 238px);z-index:7;background:#141a2af2;border:2px solid #b07aff;border-radius:12px;padding:6px 8px;color:#fff;font:700 12px system-ui,sans-serif;display:none;max-width:94vw;box-shadow:0 4px 14px #0008}'+
@@ -35095,7 +35096,7 @@ function rtEmpilha(){try{const bar=document.getElementById('rtbar'),al=document.
 setInterval(()=>{rtEmpilha();rtCapAtual();try{document.body.classList.toggle('rtcel',rtCel())}catch(e){}},250);
 // ---------- puxar mais fácil (troca o raio de 4 por 7 e o de soltar de 12 por 14) ----------
 setInterval(()=>{try{if(!BRT.on||mode!=='walk'||!rtMe())return;for(const e of wild){if(e.hp<=0||e._rtm||e.n==='Cortaúva'||BRT.eng.has(e))continue;
-  if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=RTBAL.agro&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))){BRT.eng.add(e);e.t=rtNow()+999999;if(!BRT.alvo)BRT.alvo=e}}
+  if((typeof rtAgressivo!=='function'||rtAgressivo(e))&&Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=RTBAL.agro&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))){BRT.eng.add(e);e.t=rtNow()+999999;if(!BRT.alvo)BRT.alvo=e}}
  for(const e of[...BRT.eng])if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))>RTBAL.solta||(typeof rfTierOk==='function'&&!rfTierOk(e,P.x,P.y))){BRT.eng.delete(e);e.t=0;if(BRT.alvo===e)BRT.alvo=null}}catch(e){}},250);
 // ---------- cercar o Kaimon: cada monstro pega uma vaga em volta dele e anda mais rápido ----------
 const RTVAGA=(()=>{const a=[];for(let r=1;r<=3;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===r)a.push([dx,dy,r]);return a})();
@@ -36298,5 +36299,123 @@ if(typeof mb1Descer==='function'){const _d=mb1Descer;mb1Descer=function(){const 
 RH0.push(function(){try{const m=M[cur];if(!m||!m.est||GRE.ch===cur+':'+P.x+','+P.y)return;GRE.ch=cur+':'+P.x+','+P.y;const ok=(x,y)=>T[y]&&T[y][x]!=null&&!SOLID.has(T[y][x]);if(ok(P.x,P.y))return;
  for(let r=1;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(ok(P.x+dx,P.y+dy)){P.x=P.px=P.fx=P.x+dx;P.y=P.py=P.fy=P.y+dy;return}}catch(e){}});
 try{greIni()}catch(e){console.error('grutas maiores',e)}
+
+
+// ============================================================================
+// v395 (Nilson 12/12: "deixa mais parecido com otpokemon e faz tudo") — hunt em BOX, estilo otPokémon/PXG
+//  • Selvagem passivo × agressivo: só os agressivos (Fogo, Sombrio, Dragão, Fantasma, Lutador, Veneno, Aço, chefes
+//    e quem está em andar alto do morro) vêm atrás de você sozinhos. Os passivos só brigam se você bater ou provocar.
+//    O agressivo tem um "!" vermelho em cima.
+//  • 📣 Provocar (tecla Q): puxa todos os selvagens a até 6 quadradinhos para cima do seu Kaimon. Recarga 8 s.
+//  • Box: cada bicho a mais no box bate 10% menos (mínimo 50%); EXP +10% por bicho a mais no box (máx. +50%).
+//  • Stun: golpe elétrico tem 30% de deixar o bicho tonto 2 s; Sono/Hipnose/Paralisia/Rugido/Grito/Olhar: sempre.
+//  • 🔁 Combo automático (tecla R): seu Kaimon solta os golpes sozinho (área quando tem 2+ bichos perto, cura com
+//    vida abaixo de 40%). Fica salvo no aparelho.
+//  • Loot do box junto: os abates em sequência viram uma mensagem só (EXP, dinheiro e itens somados).
+//  • 📊 Analisador de hunt (tecla H): tempo, abates/h, EXP/h, dinheiro/h e itens; aba Bestiário.
+//  • Bestiário: abates por espécie, metas 50 / 250 / 1.000 → +5% de dano e +5% de chance de loot extra por meta.
+// ============================================================================
+var RTBX={prov:0,combo:0,fila:null,an:{t0:Date.now(),k:0,xp:0,mo:0,it:{}},xpMul:1,painel:0,aba:0};
+try{RTBX.combo=localStorage.getItem('kgtCombo')==='1'?1:0}catch(e){}
+const RTBX_AGR=['fire','dark','dragon','ghost','fighting','poison','steel'];
+function rtAgressivo(e){try{if(!e||e.hp<=0)return false;if(e.boss||e._agr)return true;const t=(SP[e.n]&&SP[e.n].t)||[];if(t.some(x=>RTBX_AGR.includes(x)))return true;
+ if(typeof rfE==='function'&&rfE(e.x,e.y)>0)return true}catch(x){}return false}
+// ---------- bestiário ----------
+const RTBX_METAS=[50,250,1000];
+function rtBest(){if(!G.best||typeof G.best!=='object')G.best={};return G.best}
+function rtBestTier(n){const k=rtBest()[n]|0;let t=0;for(const m of RTBX_METAS)if(k>=m)t++;return t}
+// ---------- dano: tank do box, bônus do bestiário e stun ----------
+const RTBX_STUN=/sono|hipno|parali|rugid|grito|olhar|atordo|esporo/i;
+{const _d=rtDano;rtDano=function(a,d,mv,fat){let f=fat;const meu=x=>G.party&&G.party.includes(x);
+ try{if(BRT.on&&meu(d)&&!meu(a)){const n=Math.max(1,BRT.eng.size);f*=Math.max(.5,1-.1*(n-1))}
+  else if(BRT.on&&meu(a)&&!meu(d)&&wild.includes(d))f*=1+.05*rtBestTier(d.n)}catch(e){}
+ const r=_d.call(this,a,d,mv,f);
+ try{if(r&&!r.erro&&!r.imune&&BRT.on&&meu(a)&&!meu(d)&&wild.includes(d)&&!d.boss){const m=MV[mv]||[];
+  if(RTBX_STUN.test(mv)||(m[0]==='electric'&&Math.random()<.3)){const t=rtNow();d._stun=t+2000;d._rta=Math.max(d._rta||0,t+2000);d._rtv=Math.max(d._rtv||0,t+2000);
+   setTimeout(()=>{try{rtNum(d.px,d.py-.4,'💫 tonto','#ffe45a')}catch(e){}},350)}}}catch(e){}
+ return r}}
+// ---------- EXP do box ----------
+{const _g=rtGanha;rtGanha=function(m,x){if(RTBX.xpMul>1&&x>0)x=Math.round(x*RTBX.xpMul);return _g.call(this,m,x)}}
+// ---------- loot extra do bestiário ----------
+{const _dr=drops;drops=function(w){const o=_dr.apply(this,arguments)||[];try{if(BRT.on&&w&&o.length){const t=rtBestTier(w.n);if(t&&Math.random()<.05*t){const it=String(o[0]).replace(/^✨ /,'').replace(/ \(inventário cheio!\)$/,'');if(DROP[w.n]&&DROP[w.n].some(d=>d[0]===it)&&!invAdd(it,1))o.push('📖 '+it+' (bestiário)')}}}catch(e){}return o}}
+// ---------- abate: soma o box numa mensagem só, analisador e bestiário ----------
+function rtBxFlush(){const f=RTBX.fila;RTBX.fila=null;if(!f)return;
+ if(f.n===1){toast(f.txt1);return}
+ const it={};for(const s of f.it)it[s]=(it[s]||0)+1;const its=Object.entries(it).map(([k,v])=>(v>1?v+'× ':'')+k);
+ toast('📦 Box de '+f.n+' derrotado! +'+f.xp+' EXP · 💰'+f.mo+(its.length?' · 🎁 '+its.join(', '):'')+(f.ex.length?' · '+f.ex.join(' · '):''))}
+{const _m=rtMorre;rtMorre=function(w,me){if(!w||w._rtm||w._rtT||w._rtPvP||!BRT.on)return _m.apply(this,arguments);
+ const m0=G.money,cap=[],t0=toast,outros=BRT.eng.has(w)?BRT.eng.size-1:BRT.eng.size;RTBX.xpMul=1+.1*Math.min(5,Math.max(0,outros));
+ toast=function(s){if(typeof s==='string'&&/^⚔️ /.test(s))cap.push(s);else return t0.apply(this,arguments)};
+ let r;try{r=_m.apply(this,arguments)}finally{toast=t0;RTBX.xpMul=1}
+ try{if(!w._rtm)return r;const mo=Math.max(0,G.money-m0);let xp=0;const it=[],ex=[];
+  for(const s of cap){for(const p of s.replace(/ · toque no corpo para capturar$/,'').split(' · ')){let q;
+   if((q=p.match(/^\+(\d+) EXP/))){xp+=+q[1]}else if(/^⚔️ /.test(p)){const z=p.match(/\+(\d+) EXP/);if(z)xp+=+z[1]}else if(/^💰/.test(p)){}else if(/^🎁 /.test(p))it.push(p.slice(2).trim());else if(p&&!ex.includes(p))ex.push(p)}}
+  // analisador
+  const A=RTBX.an;A.k++;A.xp+=xp;A.mo+=mo;for(const s of it){const k=s.replace(/^✨ /,'').replace(/ \(.*\)$/,'');A.it[k]=(A.it[k]||0)+1}
+  // bestiário
+  const B=rtBest(),a0=rtBestTier(w.n);B[w.n]=(B[w.n]|0)+1;const a1=rtBestTier(w.n);if(a1>a0)setTimeout(()=>{try{toast('📖 Bestiário: '+B[w.n]+' '+w.n+' derrotados! Agora +'+(a1*5)+'% de dano e de loot contra ele.');play('lvl')}catch(e){}},900);
+  // fila do box
+  const msg1=cap[0]?cap[0].replace(/💰\d+/,'💰'+mo):'';
+  if(!RTBX.fila)RTBX.fila={n:0,xp:0,mo:0,it:[],ex:[],txt1:msg1};const F=RTBX.fila;F.n++;F.xp+=xp;F.mo+=mo;F.it.push(...it);for(const e of ex)if(!F.ex.includes(e)&&!/^\+?\d+ EXP/.test(e))F.ex.push(e);
+  clearTimeout(F.tm);F.tm=setTimeout(rtBxFlush,BRT.eng.size?3000:600);if(F.n===1)F.txt1=msg1;rtBxPainel()}catch(e){}
+ return r}}
+// ---------- provocar ----------
+function rtProvocar(){if(!BRT.on||mode!=='walk')return;const me=rtMe();if(!me){toast('Nenhum Kaimon pode lutar agora.');return}const t=rtNow();
+ if(t<RTBX.prov){toast('📣 Provocar volta em '+Math.ceil((RTBX.prov-t)/1000)+' s.');return}
+ const L=wild.filter(e=>e.hp>0&&!e._rtm&&!e._rtPvP&&Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=6&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y)));
+ if(!L.length){toast('📣 Nenhum selvagem perto para provocar.');return}
+ RTBX.prov=t+8000;try{rtPoeLado(L[0])}catch(e){}for(const e of L){BRT.eng.add(e);e.t=rtNow()+999999}if(!BRT.alvo||!wild.includes(BRT.alvo))BRT.alvo=L.sort((a,b)=>rtDist([a.x,a.y],[P.x,P.y])-rtDist([b.x,b.y],[P.x,P.y]))[0];
+ try{rtAnel(P.px,P.py,6,'punch')}catch(e){}try{rtNum(P.px,P.py-.6,'📣 '+L.length+' provocados!','#ffd23a')}catch(e){}try{play('select')}catch(e){}rtBxBotoes();rtBarra()}
+// ---------- combo automático ----------
+function rtCombo(on){RTBX.combo=on==null?(RTBX.combo?0:1):on?1:0;try{localStorage.setItem('kgtCombo',RTBX.combo?'1':'0')}catch(e){}toast(RTBX.combo?'🔁 Combo automático LIGADO: seu Kaimon solta os golpes sozinho.':'🔁 Combo automático desligado.');rtBxBotoes()}
+function rtComboTick(){try{if(!RTBX.combo||!BRT.on||mode!=='walk')return;const me=rtMe();if(!me)return;const t=rtNow();if((BRT.gcd||0)>t)return;
+ if(typeof RTM!=='undefined'&&RTM.sono>t)return;
+ const w=BRT.alvo&&wild.includes(BRT.alvo)&&BRT.alvo.hp>0?BRT.alvo:null;if(!w&&!BRT.eng.size)return;
+ const L=rtMvs(me),pm=rtPos();let best=-1,bs=-1;const perto=rtNaArea(pm[0],pm[1],2.5).length,noAlvo=w?rtNaArea(w.px,w.py,2).length:0;
+ L.forEach((v,i)=>{const m=MV[v.n];if(!m||v.n==='Ataque Básico')return;if((BRT.cd[me.id+':'+v.n]||0)>t)return;let s=-1;
+  if(m[1]==='st'){const a=typeof RTGAPOIO!=='undefined'&&RTGAPOIO[v.n];if(a&&a.k==='cura'){if(me.hp<me.max*.4)s=1e6}else if(a&&(w||perto))s=1;}
+  else{const ar=rtArea(me,v.n);if(ar==='self'){if(!perto)return;s=(m[2]||40)*(perto>=2?2+perto*.3:.9)}
+   else{if(!w||(typeof rfTierOk==='function'&&!rfTierOk(w,P.x,P.y)))return;if(rtDist(pm,[w.px,w.py])>rtAlc(v.n)+.5)return;s=(m[2]||40)*(ar==='alvo'?(noAlvo>=2?2+noAlvo*.3:.95):1)}}
+  if(s>bs){bs=s;best=i}});
+ if(best>=0)rtGolpe(best)}catch(e){}}
+setInterval(rtComboTick,250);
+// ---------- botões (Provocar, Combo, Analisador) ----------
+(function(){const st=document.createElement('style');st.textContent=
+ '#rtbx{position:fixed;right:calc(env(safe-area-inset-right,0px) + 104px);bottom:calc(env(safe-area-inset-bottom,0px) + 50px);z-index:6;display:none;flex-direction:row;gap:6px}'+
+ '#rtbx button{width:42px;height:42px;border-radius:50%;border:2px solid #ffd23a;background:#1a2238e8;color:#fff;font:900 19px system-ui;position:relative;box-shadow:0 2px 8px #0008;cursor:pointer;padding:0}'+
+ '#rtbx button.on{background:#2f7a3a;border-color:#7aff9a}#rtbx button small{position:absolute;inset:auto 0 -2px 0;font:800 9px system-ui;color:#ffe;text-shadow:0 1px 2px #000}'+
+ '#rtbx button i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#000a var(--p,0%),transparent 0);pointer-events:none}'+
+ '#rtan{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:96px;z-index:7;width:230px;max-height:60vh;overflow:auto;background:#141a2af0;border:2px solid #ffd23a;border-radius:12px;color:#fff;font:600 12px system-ui;padding:8px;display:none;box-shadow:0 4px 14px #000a}'+
+ '#rtan h4{margin:0 0 6px;font:900 13px system-ui;display:flex;gap:6px;align-items:center}#rtan h4 button{margin-left:auto;background:#0000;border:0;color:#fff;font:900 15px system-ui;cursor:pointer}'+
+ '#rtan .tb{display:flex;gap:4px;margin-bottom:6px}#rtan .tb button{flex:1;background:#24304e;border:1px solid #4a5a88;color:#fff;border-radius:7px;font:800 11px system-ui;padding:3px;cursor:pointer}#rtan .tb button.on{background:#ffd23a;color:#222}'+
+ '#rtan table{width:100%;border-collapse:collapse}#rtan td{padding:2px 3px;border-bottom:1px solid #ffffff14}#rtan td:last-child{text-align:right;font-weight:800}#rtan .z{margin-top:6px;width:100%;background:#3a2a2a;border:1px solid #a66;color:#fff;border-radius:7px;font:800 11px system-ui;padding:4px;cursor:pointer}';
+ document.head.appendChild(st)})();
+function rtBxBotoes(){try{let d=document.getElementById('rtbx');const rb=document.getElementById('rtbar'),vis=BRT.on&&mode==='walk'&&!!rb&&getComputedStyle(rb).display!=='none'&&rb.getBoundingClientRect().height>0&&!!rtMe();
+ if(!d){d=document.createElement('div');d.id='rtbx';d.innerHTML='<button id="rtbxP" title="Provocar (Q)" onpointerdown="event.stopPropagation();rtProvocar()">📣<i></i><small>Q</small></button><button id="rtbxC" title="Combo automático (R)" onpointerdown="event.stopPropagation();rtCombo()">🔁<small>R</small></button><button id="rtbxA" title="Analisador de hunt (H)" onpointerdown="event.stopPropagation();rtBxAbre()">📊<small>H</small></button>';document.body.appendChild(d)}
+ d.style.display=vis?'flex':'none';if(!vis)return;const t=rtNow(),p=RTBX.prov>t?Math.round((RTBX.prov-t)/80):0;document.querySelector('#rtbxP i').style.setProperty('--p',Math.min(100,p)+'%');
+ document.getElementById('rtbxC').classList.toggle('on',!!RTBX.combo);document.getElementById('rtbxA').classList.toggle('on',!!RTBX.painel)}catch(e){}}
+setInterval(rtBxBotoes,300);
+// ---------- analisador de hunt + bestiário ----------
+function rtBxAbre(){RTBX.painel=RTBX.painel?0:1;rtBxPainel();rtBxBotoes()}
+function rtBxZera(){RTBX.an={t0:Date.now(),k:0,xp:0,mo:0,it:{}};rtBxPainel()}
+function rtBxN(n){return Math.round(n).toLocaleString('pt-BR')}
+function rtBxPainel(){try{let d=document.getElementById('rtan');if(!RTBX.painel||!BRT.on){if(d)d.style.display='none';return}
+ if(!d){d=document.createElement('div');d.id='rtan';d.addEventListener('pointerdown',e=>e.stopPropagation());document.body.appendChild(d)}d.style.display='block';
+ const A=RTBX.an,h=Math.max(1/60,(Date.now()-A.t0)/3600000),min=Math.floor((Date.now()-A.t0)/60000);let c;
+ if(!RTBX.aba){const its=Object.entries(A.it).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>`<tr><td>🎁 ${esc(k)}</td><td>${v}</td></tr>`).join('');
+  c=`<table><tr><td>⏱️ Tempo</td><td>${Math.floor(min/60)}h ${min%60}min</td></tr><tr><td>⚔️ Abates</td><td>${rtBxN(A.k)} · ${rtBxN(A.k/h)}/h</td></tr><tr><td>✨ EXP</td><td>${rtBxN(A.xp)} · ${rtBxN(A.xp/h)}/h</td></tr><tr><td>💰 Dinheiro</td><td>${rtBxN(A.mo)} · ${rtBxN(A.mo/h)}/h</td></tr>${its}</table><button class="z" onclick="rtBxZera()">Zerar contagem</button>`}
+ else{const B=rtBest(),L=Object.entries(B).sort((a,b)=>b[1]-a[1]).slice(0,30);
+  c=L.length?'<table>'+L.map(([n,k])=>{const t=rtBestTier(n),pr=RTBX_METAS[t];return`<tr><td>${'⭐'.repeat(t)||'·'} ${esc(n)}</td><td>${k}${pr?' / '+pr:' ✔'}</td></tr>`}).join('')+'</table><p style="margin:6px 0 0;opacity:.8;font-size:11px">Metas 50 · 250 · 1.000 abates: cada uma dá +5% de dano e de loot contra a espécie.</p>':'<p>Derrote Kaimons selvagens para preencher o bestiário.</p>'}
+ d.innerHTML=`<h4>📊 Hunt<button onclick="rtBxAbre()">✕</button></h4><div class="tb"><button class="${RTBX.aba?'':'on'}" onclick="RTBX.aba=0;rtBxPainel()">Analisador</button><button class="${RTBX.aba?'on':''}" onclick="RTBX.aba=1;rtBxPainel()">Bestiário</button></div>`+c}catch(e){}}
+setInterval(()=>{if(RTBX.painel)rtBxPainel()},5000);
+// ---------- teclas ----------
+document.addEventListener('keydown',ev=>{try{if(!BRT.on||mode!=='walk'||ev.repeat)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;
+ const k=ev.key;if(k==='q'||k==='Q'){rtProvocar();ev.stopPropagation()}else if(k==='r'||k==='R'){rtCombo();ev.stopPropagation()}else if(k==='h'||k==='H'){rtBxAbre();ev.stopPropagation()}}catch(e){}},true);
+// ---------- "!" vermelho em cima dos agressivos e estrelinhas no tonto ----------
+RH2.push(function(cx,cy,t){try{if(!BRT.on)return;const n=rtNow();RG.save();RG.font='900 9px system-ui';RG.textAlign='center';
+ for(const w of wild){if(w.hp<=0||w._rtm||Math.max(Math.abs(w.x-P.x),Math.abs(w.y-P.y))>9)continue;const X=w.px*16-cx+8,Y=w.py*16-cy-8;
+  if(rtAgressivo(w)&&!BRT.eng.has(w)){RG.fillStyle='#000a';RG.fillText('!',X+.6,Y+.6);RG.fillStyle='#ff4a3a';RG.fillText('!',X,Y)}
+  if(w._stun>n){for(let i=0;i<3;i++){const an=t/260+i*2.09;RG.fillStyle='#ffe45a';RG.fillText('★',X+Math.cos(an)*6,Y+2+Math.sin(an)*2)}}}
+ RG.restore()}catch(e){}});
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
