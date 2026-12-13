@@ -9276,7 +9276,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=396; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=397; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34596,7 +34596,11 @@ function rtAlvo(w){if(!w||!wild.includes(w))return;const me=rtMe();if(!me){toast
 function rtProximo(quieto){const p=[P.x,P.y];const L=wild.filter(e=>e.hp>0&&!e._rtm&&rtDist([e.x,e.y],p)<=8&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))).sort((a,b)=>rtDist([a.x,a.y],p)-rtDist([b.x,b.y],p));
  if(!L.length){if(!quieto)toast('Nenhum monstro selvagem por perto.');return false}let i=BRT.alvo?L.indexOf(BRT.alvo):-1;rtAlvo(L[(i+1)%L.length]);return true}
 // toda batalha com monstro selvagem comum vira tempo real (chefes, lendários de missão e treinadores continuam por turno)
-{const _sb=startB;startB=function(w,tr){if(BRT.on&&!tr&&w&&!w.boss&&!w.onEnd&&wild.includes(w)){rtAlvo(w);return}return _sb.apply(this,arguments)}}
+// v397 (Nilson 13/12: "entrou na batalha de turno no serve novo"): monstro que não está no mapa (ex.: o que sai da pesca)
+// também vira briga em tempo real: ele aparece perto de você e já vira o alvo.
+{const _sb=startB;startB=function(w,tr){if(BRT.on&&!tr&&w&&!w.boss&&!w.onEnd){if(!wild.includes(w)){const l=(typeof rtmLugar==='function'&&rtmLugar())||[P.x+1,P.y];
+  w.id=w.id||(Math.random()*1e9|0)+1;w.x=w.px=w.fx=l[0];w.y=w.py=w.fy=l[1];w.d=2;w.t=rtNow()+999999;w._vis=1;w._map=cur;wild.push(w);BRT.eng.add(w);try{rtImpacto('punch',w.px,w.py,1)}catch(e){}}
+ mode='walk';rtAlvo(w);return}return _sb.apply(this,arguments)}}
 // ---------- usar golpe ----------
 function rtGolpe(i){const me=rtMe(),w=BRT.alvo;if(!me||mode!=='walk')return;const mv=me.mv[i];if(!mv)return;const k=me.id+':'+mv.n,t=rtNow();
  if((BRT.cd[k]||0)>t||(BRT.gcd||0)>t)return;if(!w||w.hp<=0||!wild.includes(w)){toast('Escolha um alvo: toque num monstro selvagem.');return}
@@ -35939,7 +35943,10 @@ function rttSolta(w){const l=rttLugar();if(!l){rttCancela('Sem espaço para a ba
 function rttEntra(w,tr){if(!rtmMe()){ok('Seus monstros não podem lutar agora! Cure-os no Centro de Cura.');return}
  RTT={tr,e:(typeof TRQ!=='undefined'&&TRQ)||null,w:null,map:cur,ini:rtNow()};mode='walk';
  toast('⚔️ <b>'+esc(tr.nm)+'</b> quer batalhar!'+(rttLider(tr)?' Fique de olho nas áreas vermelhas no chão.':''));setTimeout(()=>{try{if(RTT&&RTT.tr===tr)rttSolta(w)}catch(e){console.error(e)}},500)}
-{const _sb=startB;startB=function(w,tr){if(BRT.on&&tr&&tr.team&&!tr.duel&&!RTT&&w){rttEntra(w,tr);return}return _sb.apply(this,arguments)}}
+// v397: com uma batalha de treinador travada (sem monstro em campo há 4 s) ela é cancelada e a nova começa em tempo real;
+// com uma batalha de verdade em andamento, avisa em vez de abrir a batalha de turno.
+{const _sb=startB;startB=function(w,tr){if(BRT.on&&tr&&tr.team&&!tr.duel&&w){if(RTT){if(RTT.tr===tr)return;if(!RTT.w&&rtNow()-RTT.ini>4000)rttCancela();else{toast('Termine a batalha contra <b>'+esc(RTT.tr.nm)+'</b> primeiro.');return}}
+ rttEntra(w,tr);return}return _sb.apply(this,arguments)}}
 // líderes usam os golpes marcados no chão (função dos chefes)
 {const _f=rtmForte;rtmForte=function(w){return!!(w&&w._rtL)||_f.apply(this,arguments)}}
 // monstro do treinador caiu: EXP, próximo ou vitória
