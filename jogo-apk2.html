@@ -6903,7 +6903,9 @@ function tpvMenu(){if(!vipOn())return vipPanel();const ps=tpvPsi();if(!ps)return
  let h=`<div class="viph">🔮 Teleporte · ${ps.n}</div><p class="vipn" style="color:#b8c4e4">Escolha a cidade: você aparece na porta do Centro de Cura.</p>`;
  for(const[cont,L]of TPV_CID){const ok2=L.filter(([k])=>{const i=tpvIdx(k);return i>=0&&M[i]});if(!ok2.length)continue;h+=`<p style="margin:8px 0 4px"><b>${cont}</b></p><div style="display:flex;flex-wrap:wrap;gap:4px">`+ok2.map(([k,n])=>btn(n,`tpvVai(${JSON.stringify(k).replace(/"/g,"'")})`,tpvIdx(k)===cur)).join('')+'</div>'}
  open(h+btn('Fechar','closeUI()'))}
-function tpvVai(k){const i=tpvIdx(k);if(i<0||!M[i]||!vipOn()||!tpvPsi())return;closeUI();try{if(G.mt)mnOff(true)}catch(e){}
+function tpvVai(k){const i=tpvIdx(k);if(i<0||!M[i]||!vipOn()||!tpvPsi())return;tpvLeva(i)}
+// leva até a porta do Centro de Cura da cidade (usado pelo teleporte VIP e pelo grátis do dia)
+function tpvLeva(i){closeUI();try{if(G.mt)mnOff(true)}catch(e){}
  const vai=()=>{try{setMap(i,5,5);let L=[];try{L=mzStd(i).filter(o=>o.k==='cura'&&o.ax>=0&&o.ay>=0)}catch(e){}const c=L[0];let x=c?c.ax:(M[i].W>>1),y=c?c.ay+1:(M[i].H>>1);
   if(typeof free==='function'&&!free(x,y)){let ach=0;for(let r=1;r<6&&!ach;r++)for(let dy=-r;dy<=r&&!ach;dy++)for(let dx=-r;dx<=r;dx++)if(free(x+dx,y+dy)){x+=dx;y+=dy;ach=1;break}}
   P.x=P.px=P.fx=x;P.y=P.py=P.fy=y;P.d=0;try{save();hud()}catch(e){}toast('🔮 Teleporte! Bem-vindo a <b>'+((typeof GN!=='undefined'&&GN&&GN[i])||NM[i]).replace(/ · .*$/,'').replace(/ \/ .*$/,'')+'</b>.')}catch(e){console.error(e)}};
@@ -9276,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=398; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=399; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -36028,7 +36030,25 @@ tpvPsi=function(){const r=_tpvPsi0.apply(this,arguments);return r||{n:'Teleporte
 // contagem no ícone
 setInterval(()=>{try{const b=document.getElementById('rtvtp');if(!b)return;const f=(typeof vipOn==='function'&&vipOn())?rtvFalta():0;let s=b.querySelector('i');
  if(f>0){if(!s){s=document.createElement('i');s.style.cssText='position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font:700 10px system-ui;font-style:normal;color:#fff;background:#3a2a10;border-radius:6px;padding:0 4px;white-space:nowrap';b.appendChild(s)}s.textContent=rtvTempo(f);b.style.filter='grayscale(.6)'}
- else{if(s)s.remove();b.style.filter=''}}catch(e){}},1000);
+ else{if(s)s.remove();if(typeof vipOn!=='function'||vipOn())b.style.filter=''}}catch(e){}},1000);
+
+// ---------- v399 (Nilson 13/12): teleporte GRÁTIS 1× por dia para quem não é VIP ----------
+// Só para as cidades em que você já se curou com a enfermeira/curandeira (G.tpCura guarda o mapa da cidade).
+// O VIP continua igual (qualquer cidade, de 5 em 5 min com Psíquico ou de 1 em 1 hora sem).
+function tpfHoje(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function tpfMarca(i){try{if(i==null||i<0)return;if(!G.tpCura||typeof G.tpCura!=='object')G.tpCura={};if(!TPV_CID.some(([c,L])=>L.some(([k])=>tpvIdx(k)===i)))return;if(!G.tpCura[i]){G.tpCura[i]=1;try{save()}catch(e){}}}catch(e){}}
+{const _h=heal;heal=function(){const r=_h.apply(this,arguments);try{tpfMarca(cur);if(G.cp&&G.cp.m!=null)tpfMarca(G.cp.m)}catch(e){}return r}}
+setTimeout(()=>{try{if(G&&G.cp&&G.cp.m!=null)tpfMarca(G.cp.m)}catch(e){}},4000);
+function tpfMenu(){if(mode==='ui')closeUI();vipCSS();const usou=G.tpFree===tpfHoje(),C=G.tpCura||{};
+ let h=`<div class="viph">🔮 Teleporte grátis <small style="font-weight:400;opacity:.8">(1 por dia)</small></div><p class="vipn" style="color:#b8c4e4">${usou?'Você já usou o teleporte de hoje. Volta amanhã!':'Escolha a cidade: você aparece na porta do Centro de Cura.'} Só aparecem as cidades em que você já se curou com a enfermeira.</p>`;let n=0;
+ for(const[cont,L]of TPV_CID){const ok2=L.filter(([k])=>{const i=tpvIdx(k);return i>=0&&M[i]&&C[i]});if(!ok2.length)continue;n+=ok2.length;
+  h+=`<p style="margin:8px 0 4px"><b>${cont}</b></p><div style="display:flex;flex-wrap:wrap;gap:4px">`+ok2.map(([k,nm])=>btn(nm,`tpfVai(${tpvIdx(k)})`,usou||tpvIdx(k)===cur)).join('')+'</div>'}
+ if(!n)h+='<p>Nenhuma cidade ainda: cure seu time com a enfermeira do Centro de Cura de uma cidade para liberar o teleporte até ela.</p>';
+ open(h+'<p class="vipn" style="color:#ffd76a">⭐ VIP: qualquer cidade, várias vezes por dia.</p>'+btn('Ver VIP','closeUI();vipPanel()')+btn('Fechar','closeUI()'))}
+function tpfVai(i){if(G.tpFree===tpfHoje()||!(G.tpCura||{})[i]||!M[i])return;G.tpFree=tpfHoje();try{save()}catch(e){}tpvLeva(i);setTimeout(()=>{try{toast('🔮 Teleporte grátis de hoje usado. O próximo libera amanhã.')}catch(e){}},1500)}
+{const _m=tpvMenu;tpvMenu=function(){if(typeof vipOn==='function'&&!vipOn())return tpfMenu();return _m.apply(this,arguments)}}
+// ícone: para quem não é VIP fica cinza depois de usar o de hoje
+setInterval(()=>{try{const b=document.getElementById('rtvtp');if(!b||(typeof vipOn==='function'&&vipOn()))return;b.title='Teleporte grátis (1 por dia)';b.style.filter=G.tpFree===tpfHoje()?'grayscale(.8)':''}catch(e){}},1000);
 
 
 // ===== Kaimon GT · TESTE — FASE 12: Arena em tempo real (30/11/2026) =====
