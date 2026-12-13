@@ -9276,7 +9276,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=397; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=398; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -36317,10 +36317,10 @@ try{greIni()}catch(e){console.error('grutas maiores',e)}
 //  • 📣 Provocar (tecla Q): puxa todos os selvagens a até 6 quadradinhos para cima do seu Kaimon. Recarga 8 s.
 //  • Box: cada bicho a mais no box bate 12% menos (mínimo 40%; v396); EXP +10% por bicho a mais no box (máx. +50%).
 //  • Stun: golpe elétrico tem 30% de deixar o bicho tonto 2 s; Sono/Hipnose/Paralisia/Rugido/Grito/Olhar: sempre.
-//  • 🔁 Combo automático (tecla R): seu Kaimon solta os golpes sozinho (área quando tem 2+ bichos perto, cura com
+//  • 🔁 Combo automático (tecla X; v398, era R e brigava com a montaria): seu Kaimon solta os golpes sozinho (área quando tem 2+ bichos perto, cura com
 //    vida abaixo de 40%). Fica salvo no aparelho.
 //  • Loot do box junto: os abates em sequência viram uma mensagem só (EXP, dinheiro e itens somados).
-//  • 📊 Analisador de hunt (tecla H): tempo, abates/h, EXP/h, dinheiro/h e itens; aba Bestiário.
+//  • 📊 Analisador de hunt (tecla J; v398, era H e brigava com a poção): tempo, abates/h, EXP/h, dinheiro/h e itens; aba Bestiário.
 //  • Bestiário: abates por espécie, metas 50 / 250 / 1.000 → +5% de dano e +5% de chance de loot extra por meta.
 // ============================================================================
 var RTBX={prov:0,combo:0,fila:null,an:{t0:Date.now(),k:0,xp:0,mo:0,it:{}},xpMul:1,painel:0,aba:0};
@@ -36399,7 +36399,7 @@ setInterval(rtComboTick,250);
  '#rtan table{width:100%;border-collapse:collapse}#rtan td{padding:2px 3px;border-bottom:1px solid #ffffff14}#rtan td:last-child{text-align:right;font-weight:800}#rtan .z{margin-top:6px;width:100%;background:#3a2a2a;border:1px solid #a66;color:#fff;border-radius:7px;font:800 11px system-ui;padding:4px;cursor:pointer}';
  document.head.appendChild(st)})();
 function rtBxBotoes(){try{let d=document.getElementById('rtbx');const rb=document.getElementById('rtbar'),vis=BRT.on&&mode==='walk'&&!!rb&&getComputedStyle(rb).display!=='none'&&rb.getBoundingClientRect().height>0&&!!rtMe();
- if(!d){d=document.createElement('div');d.id='rtbx';d.innerHTML='<button id="rtbxP" title="Provocar (Q)" onpointerdown="event.stopPropagation();rtProvocar()">📣<i></i><small>Q</small></button><button id="rtbxC" title="Combo automático (R)" onpointerdown="event.stopPropagation();rtCombo()">🔁<small>R</small></button><button id="rtbxA" title="Analisador de hunt (H)" onpointerdown="event.stopPropagation();rtBxAbre()">📊<small>H</small></button>';document.body.appendChild(d)}
+ if(!d){d=document.createElement('div');d.id='rtbx';d.innerHTML='<button id="rtbxP" title="Provocar (Q)" onpointerdown="event.stopPropagation();rtProvocar()">📣<i></i><small>Q</small></button><button id="rtbxC" title="Combo automático (X)" onpointerdown="event.stopPropagation();rtCombo()">🔁<small>X</small></button><button id="rtbxA" title="Analisador de hunt (J)" onpointerdown="event.stopPropagation();rtBxAbre()">📊<small>J</small></button>';document.body.appendChild(d)}
  d.style.display=vis?'flex':'none';if(!vis)return;const t=rtNow(),p=RTBX.prov>t?Math.round((RTBX.prov-t)/80):0;document.querySelector('#rtbxP i').style.setProperty('--p',Math.min(100,p)+'%');
  document.getElementById('rtbxC').classList.toggle('on',!!RTBX.combo);document.getElementById('rtbxA').classList.toggle('on',!!RTBX.painel)}catch(e){}}
 setInterval(rtBxBotoes,300);
@@ -36418,12 +36418,19 @@ function rtBxPainel(){try{let d=document.getElementById('rtan');if(!RTBX.painel|
 setInterval(()=>{if(RTBX.painel)rtBxPainel()},5000);
 // ---------- teclas ----------
 document.addEventListener('keydown',ev=>{try{if(!BRT.on||mode!=='walk'||ev.repeat)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;
- const k=ev.key;if(k==='q'||k==='Q'){rtProvocar();ev.stopPropagation()}else if(k==='r'||k==='R'){rtCombo();ev.stopPropagation()}else if(k==='h'||k==='H'){rtBxAbre();ev.stopPropagation()}}catch(e){}},true);
+ const k=ev.key;if(k==='q'||k==='Q'){rtProvocar();ev.stopPropagation()}else if(k==='x'||k==='X'){rtCombo();ev.stopPropagation()}else if(k==='j'||k==='J'){rtBxAbre();ev.stopPropagation()}}catch(e){}},true);
 // ---------- "!" vermelho em cima dos agressivos e estrelinhas no tonto ----------
 RH2.push(function(cx,cy,t){try{if(!BRT.on)return;const n=rtNow();RG.save();RG.font='900 9px system-ui';RG.textAlign='center';
  for(const w of wild){if(w.hp<=0||w._rtm||Math.max(Math.abs(w.x-P.x),Math.abs(w.y-P.y))>9)continue;const X=w.px*16-cx+8,Y=w.py*16-cy-8;
   if(rtAgressivo(w)&&!BRT.eng.has(w)){RG.fillStyle='#000a';RG.fillText('!',X+.6,Y+.6);RG.fillStyle='#ff4a3a';RG.fillText('!',X,Y)}
   if(w._stun>n){for(let i=0;i<3;i++){const an=t/260+i*2.09;RG.fillStyle='#ffe45a';RG.fillText('★',X+Math.cos(an)*6,Y+2+Math.sin(an)*2)}}}
  RG.restore()}catch(e){}});
+
+// v398 (Nilson 13/12: "quando o kaimon morre ainda dá pra usar ele de montaria"): Kaimon montado que desmaia derruba
+// o treinador. Surfando, troca por outro Kaimon que surfa; sem nenhum, desce assim que chegar na terra.
+setInterval(()=>{try{const t=G.mt;if(!t||mode==='battle')return;const m=mnMonstro();if(!m||m.hp>0)return;
+ if(t.k==='surf'&&mnWater(P.x,P.y)){const o=mnBest('surf');if(o&&o!==m&&o.hp>0){mnOn('surf',o,1);toast('😵 '+esc(m.nm||m.n)+' desmaiou! '+esc(o.nm||o.n)+' assumiu o surf.')}return}
+ if(t.k==='fly'){if(!t._dsm){t._dsm=1;try{mnLand()}catch(e){}}return}
+ mnOff(1);toast('😵 '+esc(m.nm||m.n)+' desmaiou e não aguenta mais ser montaria. Cure ele no Centro de Cura.');try{hud()}catch(e){}}catch(e){}},500);
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
