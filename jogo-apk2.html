@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=400; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=401; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -36055,6 +36055,20 @@ function tpfVai(i){if(G.tpFree===tpfHoje()||!(G.tpCura||{})[i]||!M[i])return;G.t
 {const _m=tpvMenu;tpvMenu=function(){if(typeof vipOn==='function'&&!vipOn())return tpfMenu();return _m.apply(this,arguments)}}
 // ícone: para quem não é VIP fica cinza depois de usar o de hoje
 setInterval(()=>{try{const b=document.getElementById('rtvtp');if(!b||(typeof vipOn==='function'&&vipOn()))return;b.title='Teleporte grátis (1 por dia)';b.style.filter=G.tpFree===tpfHoje()?'grayscale(.8)':''}catch(e){}},1000);
+
+// ---------- v401 (Nilson 13/12: "entrou dentro da barraca da feira e não consegue mais sair") ----------
+// Pousar voando só num lugar ligado ao resto do mapa (nada de cantinho fechado dentro de barraca/cerca), e quem já ficou
+// preso num cantinho fechado é levado sozinho para o lugar livre mais perto.
+var RGNC={m:-1,c:new Map()};
+function rgnLivre(x,y){try{return x>=0&&y>=0&&x<W&&y<H&&T[y]&&T[y][x]!=null&&!SOLID.has(T[y][x])&&(!dk(x,y)||dk(x,y)=='tapete')}catch(e){return false}}
+function rgnTam(x,y,lim){try{if(RGNC.m!==cur){RGNC.m=cur;RGNC.c.clear()}const k=y*W+x;if(RGNC.c.has(k)&&RGNC.c.get(k)>=lim)return RGNC.c.get(k);
+ if(!rgnLivre(x,y))return 0;const vis=new Set([k]),q=[[x,y]];while(q.length&&vis.size<lim){const[a,b]=q.shift();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b+dy,nk=ny*W+nx;
+  if(nx<0||ny<0||nx>=W||ny>=H||vis.has(nk))continue;if(!rgnLivre(nx,ny)&&!mnWater(nx,ny))continue;vis.add(nk);q.push([nx,ny])}}const n=vis.size;RGNC.c.set(k,n);return n}catch(e){return lim}}
+{const _lo=mnLandOk;mnLandOk=function(x,y){return _lo.apply(this,arguments)&&rgnTam(x,y,40)>=40}}
+setInterval(()=>{try{if(mode!=='walk'||G.mt||!M[cur]||W*H<900)return;if(typeof P.end==='number'&&performance.now()<P.end)return;
+ if(rgnTam(P.x,P.y,40)>=12)return;let best=null,bd=1e9;for(let r=1;r<=12&&!best;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=P.x+dx,y=P.y+dy;
+  if(x<0||y<0||x>=W||y>=H||!mnFreeAt(x,y)||mnWater(x,y))continue;const d=dx*dx+dy*dy;if(d<bd&&rgnTam(x,y,40)>=40){bd=d;best=[x,y]}}
+ if(!best)return;P.x=P.px=P.fx=best[0];P.y=P.py=P.fy=best[1];try{if(typeof FWo==='object'&&FWo){FWo.x=FWo.px=FWo.fx=P.x;FWo.y=FWo.py=FWo.fy=P.y}}catch(e){}try{save()}catch(e){}toast('🧭 Você estava preso num cantinho fechado e foi levado para fora.')}catch(e){}},2000);
 
 
 // ===== Kaimon GT · TESTE — FASE 12: Arena em tempo real (30/11/2026) =====
