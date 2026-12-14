@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=402; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=403; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -36493,5 +36493,40 @@ async function anTok(){if(ANMP.tok&&Date.now()-ANMP.t<45*60000)return ANMP.tok;l
  try{return anConv()&&!MP.off&&!(typeof KSES==='object'&&KSES.fora)&&webOn()&&webOnline()&&document.visibilityState!=='hidden'&&typeof mode!=='undefined'&&mode!=='title'&&G&&G.nick&&!document.getElementById('ttl')}catch(e){return false}}}
 // virou conta de verdade com a conexão anônima aberta: refaz com a conta
 setInterval(()=>{try{if(MP.ws&&MP.st===2&&ANMP.uid&&webAcc()&&typeof mpDesliga==='function'){ANMP.uid='';ANMP.tok='';mpDesliga()}}catch(e){}},5000);
+
+
+// ============================================================================
+// v403 (Nilson 14/12: "jogo tem que abrir no low, com tudo no mínimo no mobile; identificar se é mobile e ser mais leve")
+// Modo de desempenho "Mínimo" (PERF260.modo='min'):
+//  • celular abre nele sozinho (a não ser que o jogador tenha escolhido outro em ⚙️ → Desempenho);
+//  • 30 quadros por segundo no máximo (metade do trabalho da placa de vídeo e da bateria);
+//  • nomes e textos por cima do mapa na resolução normal da tela (sem 1,5×/2×);
+//  • sem luz suave por cima da tela, sem flocos de neve caindo e chuva só com o tom azul (sem as gotas).
+// ============================================================================
+var PMIN={on:false,ult:0};
+(function(){try{const v=localStorage.getItem('kgt_perf');if(v==='min')PERF260.modo='min';
+ else if(PERF260.cel&&!localStorage.getItem('kgt_pmin403')){PERF260.modo='min';localStorage.setItem('kgt_perf','min')}
+ localStorage.setItem('kgt_pmin403','1')}catch(e){}})(); // celular entra no Mínimo uma vez; depois vale o que o jogador escolher
+function pminOn(){return PERF260.modo==='min'}
+{const _l=perf260Leve;perf260Leve=function(){if(pminOn())return true;return _l.apply(this,arguments)}}
+{const _s=perf260Set;perf260Set=function(v){const r=_s.apply(this,arguments);PMIN.on=pminOn();return r}}
+PERF260.leve=perf260Leve();PMIN.on=pminOn();
+{const _d=perf260Dpr;perf260Dpr=function(){if(PMIN.on)return 1;return _d.apply(this,arguments)}}
+// 30 quadros por segundo no máximo para o laço principal do jogo
+(function(){const raf0=window.requestAnimationFrame.bind(window);let ult=0;
+ window.requestAnimationFrame=function(cb){if(PMIN.on&&typeof loop==='function'&&cb===loop){const w=t=>{if(t-ult<31){raf0(w);return}ult=t;cb(t)};return raf0(w)}return raf0(cb)}})();
+// sem luz suave por cima da tela
+(function(){try{const _fr=g.fillRect;g.fillRect=function(x,y,w,h){if(PMIN.on&&g.globalCompositeOperation==='soft-light'&&x<=0&&y<=0&&w>=g.canvas.width*.4)return;return _fr.apply(g,arguments)}}catch(e){}})();
+// sem flocos e sem gotas
+{const _s=wxSnow;wxSnow=function(){if(PMIN.on)return;return _s.apply(this,arguments)}}
+{const _r=rain;rain=function(t,cw,ch){if(PMIN.on){g.fillStyle='rgba(30,45,80,.1)';g.fillRect(0,0,cw,ch);return}return _r.apply(this,arguments)}}
+// botão "Mínimo" em ⚙️ → Desempenho
+if(typeof cfgR==='function'){const _cf=cfgR;cfgR=function(){const r=_cf.apply(this,arguments);try{const u=document.getElementById('ui');const L=u&&u.querySelector('.cfr.p260');if(!L||L.querySelector('.pmin'))return r;
+ const b=document.createElement('span');b.className='pmin';b.innerHTML=btn((pminOn()?'✔ ':'')+'Mínimo',"perf260Set('min')");L.appendChild(b);
+ if(pminOn())[...L.querySelectorAll('button')].forEach(x=>{if(/^✔ (Auto|Leve)/.test(x.textContent))x.textContent=x.textContent.replace('✔ ','')});
+ const s=[...u.querySelectorAll('.cfr.p260 small')].pop();if(s)s.innerHTML='Mínimo = o mais rápido (celular começa nele): 30 quadros, sem neve caindo e sem luz suave. Leve = luz mais simples. Agora: <b>'+(pminOn()?'mínimo':PERF260.leve?'leve':'bonito')+'</b>'}catch(e){}return r}}
+// sem desfoque de sombra nos efeitos dos golpes (shadowBlur é das coisas mais pesadas para a placa do celular)
+(function(){try{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');if(!d||!d.set)return;
+ Object.defineProperty(P,'shadowBlur',{configurable:true,enumerable:d.enumerable,get:d.get,set(v){d.set.call(this,PMIN.on?0:v)}})}catch(e){}})();
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
