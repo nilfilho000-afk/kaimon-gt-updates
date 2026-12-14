@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=401; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=402; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -36429,7 +36429,8 @@ function rtComboTick(){try{if(!RTBX.combo||!BRT.on||mode!=='walk')return;const m
 setInterval(rtComboTick,250);
 // ---------- botões (Provocar, Combo, Analisador) ----------
 (function(){const st=document.createElement('style');st.textContent=
- '#rtbx{position:fixed;right:calc(env(safe-area-inset-right,0px) + 104px);bottom:calc(env(safe-area-inset-bottom,0px) + 50px);z-index:6;display:none;flex-direction:row;gap:6px}'+
+ '#rtbx{position:fixed;left:0;top:0;z-index:6;display:none;flex-direction:row;gap:6px}'+ // v402: a fileira anda junto com a barra de golpes (em cima dela, ou embaixo se a barra estiver no alto); antes cobria os botões do menu no celular
+
  '#rtbx button{width:42px;height:42px;border-radius:50%;border:2px solid #ffd23a;background:#1a2238e8;color:#fff;font:900 19px system-ui;position:relative;box-shadow:0 2px 8px #0008;cursor:pointer;padding:0}'+
  '#rtbx button.on{background:#2f7a3a;border-color:#7aff9a}#rtbx button small{position:absolute;inset:auto 0 -2px 0;font:800 9px system-ui;color:#ffe;text-shadow:0 1px 2px #000}'+
  '#rtbx button i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#000a var(--p,0%),transparent 0);pointer-events:none}'+
@@ -36440,7 +36441,7 @@ setInterval(rtComboTick,250);
  document.head.appendChild(st)})();
 function rtBxBotoes(){try{let d=document.getElementById('rtbx');const rb=document.getElementById('rtbar'),vis=BRT.on&&mode==='walk'&&!!rb&&getComputedStyle(rb).display!=='none'&&rb.getBoundingClientRect().height>0&&!!rtMe();
  if(!d){d=document.createElement('div');d.id='rtbx';d.innerHTML='<button id="rtbxP" title="Provocar (Q)" onpointerdown="event.stopPropagation();rtProvocar()">📣<i></i><small>Q</small></button><button id="rtbxC" title="Combo automático (X)" onpointerdown="event.stopPropagation();rtCombo()">🔁<small>X</small></button><button id="rtbxA" title="Analisador de hunt (J)" onpointerdown="event.stopPropagation();rtBxAbre()">📊<small>J</small></button>';document.body.appendChild(d)}
- d.style.display=vis?'flex':'none';if(!vis)return;const t=rtNow(),p=RTBX.prov>t?Math.round((RTBX.prov-t)/80):0;document.querySelector('#rtbxP i').style.setProperty('--p',Math.min(100,p)+'%');
+ d.style.display=vis?'flex':'none';if(!vis)return;{const r=rb.getBoundingClientRect(),h=d.offsetHeight||42;d.style.left=Math.round(r.left)+'px';d.style.top=Math.round(r.top>h+70?r.top-h-6:r.bottom+6)+'px'}const t=rtNow(),p=RTBX.prov>t?Math.round((RTBX.prov-t)/80):0;document.querySelector('#rtbxP i').style.setProperty('--p',Math.min(100,p)+'%');
  document.getElementById('rtbxC').classList.toggle('on',!!RTBX.combo);document.getElementById('rtbxA').classList.toggle('on',!!RTBX.painel)}catch(e){}}
 setInterval(rtBxBotoes,300);
 // ---------- analisador de hunt + bestiário ----------
@@ -36472,5 +36473,25 @@ setInterval(()=>{try{const t=G.mt;if(!t||mode==='battle')return;const m=mnMonstr
  if(t.k==='surf'&&mnWater(P.x,P.y)){const o=mnBest('surf');if(o&&o!==m&&o.hp>0){mnOn('surf',o,1);toast('😵 '+esc(m.nm||m.n)+' desmaiou! '+esc(o.nm||o.n)+' assumiu o surf.')}return}
  if(t.k==='fly'){if(!t._dsm){t._dsm=1;try{mnLand()}catch(e){}}return}
  mnOff(1);toast('😵 '+esc(m.nm||m.n)+' desmaiou e não aguenta mais ser montaria. Cure ele no Centro de Cura.');try{hud()}catch(e){}}catch(e){}},500);
+
+
+// ============================================================================
+// v402 (Nilson 13/12: "2 players online no mesmo mundo e não aparecem um pro outro"): o CONVIDADO (jogando sem conta)
+// nunca entrava no mundo compartilhado, porque a conexão usa o login da conta. Agora, no Esmeralda, o convidado ganha
+// um login anônimo do Firebase só para isso (ver e ser visto, chat ao vivo). Não vale para salvar na nuvem, banco etc.
+// Quando ele cria a conta de verdade, a conexão é refeita com a conta.
+// ============================================================================
+var ANMP={ativo:0,tok:'',t:0,uid:''};
+function anConv(){try{const a=accCur();return!!(a&&!a.fb)}catch(e){return false}}
+async function anTok(){if(ANMP.tok&&Date.now()-ANMP.t<45*60000)return ANMP.tok;let d=null;try{d=JSON.parse(localStorage.getItem('kgtAnonEsm')||'null')}catch(e){}
+ if(d&&d.rt){try{const r=await fbRefresh(d.rt);if(r&&r.idToken){if(r.rt&&r.rt!==d.rt){d.rt=r.rt;localStorage.setItem('kgtAnonEsm',JSON.stringify(d))}ANMP.tok=r.idToken;ANMP.t=Date.now();ANMP.uid=d.uid;return r.idToken}}catch(e){}}
+ const j=await fbPost(fbIdt('accounts:signUp'),{returnSecureToken:true});if(!j||!j.idToken)throw new Error('sem login anônimo');
+ try{localStorage.setItem('kgtAnonEsm',JSON.stringify({uid:j.localId,rt:j.refreshToken}))}catch(e){}ANMP.tok=j.idToken;ANMP.t=Date.now();ANMP.uid=j.localId;return j.idToken}
+{const _wt=webTok;webTok=function(a){if(!a&&ANMP.ativo&&anConv())return anTok();return _wt.apply(this,arguments)}}
+{const _l=mpLiga;mpLiga=function(){const g=!webAcc()&&anConv();ANMP.ativo=g?1:0;try{return _l.apply(this,arguments)}finally{ANMP.ativo=0}}}
+{const _q=mpQuer;mpQuer=function(){if(_q.apply(this,arguments))return true;
+ try{return anConv()&&!MP.off&&!(typeof KSES==='object'&&KSES.fora)&&webOn()&&webOnline()&&document.visibilityState!=='hidden'&&typeof mode!=='undefined'&&mode!=='title'&&G&&G.nick&&!document.getElementById('ttl')}catch(e){return false}}}
+// virou conta de verdade com a conexão anônima aberta: refaz com a conta
+setInterval(()=>{try{if(MP.ws&&MP.st===2&&ANMP.uid&&webAcc()&&typeof mpDesliga==='function'){ANMP.uid='';ANMP.tok='';mpDesliga()}}catch(e){}},5000);
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
