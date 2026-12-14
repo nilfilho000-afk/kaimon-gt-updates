@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=399; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=400; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34575,6 +34575,11 @@ function rtCorre(w){const n=performance.now();if(!w||!fw().length)return;if(BRT.
  if(!b||bd>=Math.hypot(FWo.x-w.x,FWo.y-w.y))return;FWo.fx=FWo.px;FWo.fy=FWo.py;FWo.x=b[0];FWo.y=b[1];FWo.mt=n;FWo.mdur=200}
 // v394 (Nilson 12/12): com um alvo marcado, o Kaimon fica na briga e para de seguir o treinador
 // (volta a seguir quando o alvo morre, some ou fica a mais de RTBAS.leash quadradinhos de você; montado ele sempre segue)
+// v400 (Nilson 13/12, vídeo do Cowboy): voando ou surfando não dá mais para bater nos selvagens (eles não alcançavam você
+// e dava para matar tudo sem levar dano). Montado no chão, ao atacar você desce da montaria sozinho.
+var RTMTAV=0;
+function rtMontadoBloqueia(){try{const t=G.mt;if(!t)return false;if(t.k==='ride'){mnOff(1);return false}
+ const n=Date.now();if(n-RTMTAV>2500){RTMTAV=n;toast(t.k==='fly'?'🪽 Pouse para lutar: voando seu Kaimon não ataca.':'🌊 Saia da água para lutar: surfando seu Kaimon não ataca.')}return true}catch(e){return false}}
 function folPresa(){try{const w=BRT.alvo;return!!(BRT.on&&w&&w.hp>0&&!w._rtm&&wild.includes(w)&&!G.mt&&fw().length&&Math.max(Math.abs(w.x-P.x),Math.abs(w.y-P.y))<=RTBAS.leash)}catch(e){return false}}
 function rtPos(){try{if(fw().length)return[FWo.px,FWo.py]}catch(e){}return[P.px,P.py]}
 function rtDist(a,b){return Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))}
@@ -34661,6 +34666,7 @@ function rtTick(t){if(cur!==BRT.map){BRT.map=cur;BRT.alvo=null;BRT.eng.clear();B
  // v387 (Nilson 08/12): ao escolher o alvo, o seu Kaimon CORRE até ele (até 7 tiles de você) para atacar.
  // v389 (Nilson 08/12: "o atack basico o kaimon tem que atacar sozinho"): o Ataque Básico sai SOZINHO enquanto houver alvo e ele
  // estiver colado no monstro, de 1,6 em 1,6 s (pouco dano). Os outros golpes continuam nos botões. O botão do básico mostra a recarga.
+ if(me&&BRT.alvo&&G.mt&&rtMontadoBloqueia())BRT.alvo=null;
  if(me&&BRT.alvo){try{rtCorre(BRT.alvo)}catch(e){}
   const kb=me.id+':'+RTBAS.n;if(t>=(BRT.cd[kb]||0)&&!(BRT.parado>performance.now())&&rtDist(pm,[BRT.alvo.px,BRT.alvo.py])<=RTBAS.alc){BRT.cd[kb]=t+RTBAS.cd;try{rtAcerta(me,BRT.alvo,RTBAS.n,RTBAS.fat)}catch(e){}try{rtBarra()}catch(e){}}}
  // selvagens em briga: chegam perto e atacam o seu Kaimon (ou você, se não houver Kaimon)
@@ -34964,7 +34970,7 @@ RH2.push(function(cx,cy,t){try{if(!BRT.on)return;
  RG.restore()}catch(e){}});
 // ---------- usar golpe (com área) ----------
 function rtNaArea(cx0,cy0,r){return wild.filter(e=>e.hp>0&&!e._rtm&&Math.hypot(e.px-cx0,(e.py-cy0)*1.15)<=r+.3)}
-rtGolpe=function(i){const me=rtMe();if(!me||mode!=='walk')return;const mv=me.mv[i];if(!mv)return;const k=me.id+':'+mv.n,t=rtNow();
+rtGolpe=function(i){const me=rtMe();if(!me||mode!=='walk')return;if(rtMontadoBloqueia())return;const mv=me.mv[i];if(!mv)return;const k=me.id+':'+mv.n,t=rtNow();
  const bas=mv.n==='Ataque Básico';if((BRT.cd[k]||0)>t||(!bas&&(BRT.gcd||0)>t))return;
  if(MV[mv.n]&&MV[mv.n][1]==='st'){BRT.cd[k]=t+rtCd(mv.n);BRT.gcd=t+RTBAL.gcd;try{rtgUsaApoio(me,mv.n)}catch(e){}rtBarra();return}
  const ar=rtArea(me,mv.n),w=BRT.alvo,pm=rtPos();
@@ -36388,7 +36394,7 @@ function rtBxFlush(){const f=RTBX.fila;RTBX.fila=null;if(!f)return;
   clearTimeout(F.tm);F.tm=setTimeout(rtBxFlush,BRT.eng.size?3000:600);if(F.n===1)F.txt1=msg1;rtBxPainel()}catch(e){}
  return r}}
 // ---------- provocar ----------
-function rtProvocar(){if(!BRT.on||mode!=='walk')return;const me=rtMe();if(!me){toast('Nenhum Kaimon pode lutar agora.');return}const t=rtNow();
+function rtProvocar(){if(!BRT.on||mode!=='walk')return;if(rtMontadoBloqueia())return;const me=rtMe();if(!me){toast('Nenhum Kaimon pode lutar agora.');return}const t=rtNow();
  if(t<RTBX.prov){toast('📣 Provocar volta em '+Math.ceil((RTBX.prov-t)/1000)+' s.');return}
  const L=wild.filter(e=>e.hp>0&&!e._rtm&&!e._rtPvP&&Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=6&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y)));
  if(!L.length){toast('📣 Nenhum selvagem perto para provocar.');return}
