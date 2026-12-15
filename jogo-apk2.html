@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=404; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=405; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -36582,5 +36582,24 @@ setInterval(kclBarra,400);
 // barra da profissão: só quando ganha EXP
 setInterval(()=>{try{if(!KLIMPO.on)return;const o=document.getElementById('ofbar');if(!o)return;const t=o.textContent;if(KLIMPO.of&&t!==KLIMPO.of)KLIMPO.ofT=Date.now();KLIMPO.of=t;
  document.body.classList.toggle('kclof',Date.now()-KLIMPO.ofT<20000)}catch(e){}},1000);
+
+
+// ============================================================================
+// v405 (Nilson 15/12, vídeo do Cowboy no PC: o retrato dos Kaimons do time aparecia só o hexágono branco, sem o bicho)
+// O retrato é feito uma vez e guardado; se ele foi feito antes de o desenho do Kaimon ficar pronto, o branco ficava
+// para sempre. Agora o jogo refaz os retratos alguns segundos depois de abrir, quando volta para a aba e a cada troca
+// de mapa, e confere se o retrato ficou vazio (refaz até 3 vezes).
+// ============================================================================
+var RETR={n:0};
+function retrLimpa(){try{if(typeof PB2!=='undefined'&&PB2)for(const k in PB2)delete PB2[k];if(typeof PBC!=='undefined'&&PBC)for(const k in PBC)delete PBC[k];
+ if(typeof PBCA!=='undefined'&&PBCA)for(const k in PBCA)delete PBCA[k];if(typeof PB2A!=='undefined'&&PB2A)for(const k in PB2A)delete PB2A[k];if(typeof AU==='object'&&AU&&AU.pb)AU.pb={}}catch(e){}
+ try{hud()}catch(e){}}
+function retrVazio(src){return new Promise(r=>{try{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,48,48);
+ const d=x.getImageData(14,14,20,20).data;const S=new Set();for(let i=0;i<d.length;i+=4)S.add((d[i]>>5)<<6|(d[i+1]>>5)<<3|(d[i+2]>>5));r(S.size<6)}catch(e){r(false)}};im.onerror=()=>r(false);im.src=src}catch(e){r(false)}})}
+async function retrConfere(){try{if(RETR.n>=3||!G||!G.party||!G.party.length)return;let vazio=false;for(const m of G.party.slice(0,6)){if(await retrVazio(pbi(m.n,adS(m)))){vazio=true;break}}
+ if(vazio){RETR.n++;retrLimpa();setTimeout(retrConfere,4000)}}catch(e){}}
+[3000,12000,40000].forEach(t=>setTimeout(()=>{retrLimpa();retrConfere()},t));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{RETR.n=0;retrLimpa()},800)});
+{let ult=-1;setInterval(()=>{try{if(typeof cur!=='undefined'&&cur!==ult){const a=ult;ult=cur;if(a!==-1){RETR.n=0;retrConfere()}}}catch(e){}},2000)}
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
