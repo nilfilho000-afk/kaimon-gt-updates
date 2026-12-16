@@ -4885,7 +4885,7 @@ PR['Cristal Supremo']=7500;
 for(const k in AGR)delete AGR[k];MONS.forEach(n=>{if(MSTAGE[n]==2)AGR[n]=1});
 delete HUM34.chansey;LBL.chansey='Capivinha';
 })();
-function mon(n,lvl){let k=n;for(let g=0;g<2;g++){const e=SP[k]&&SP[k].ev;if(e&&lvl>=e[1]&&SP[e[0]])k=e[0];else break}return mon0(SP[k]?k:n,lvl)}
+function mon(n,lvl){if(lvl>100)lvl=100; /* v409: nenhum Kaimon passa do Nv 100 (selvagem incluso) */let k=n;for(let g=0;g<2;g++){const e=SP[k]&&SP[k].ev;if(e&&lvl>=e[1]&&SP[e[0]])k=e[0];else break}return mon0(SP[k]?k:n,lvl)}
 var ZP=(()=>{const S3=ROSTER.map(L=>L.n[2]),cave=S3.map(n=>[n,['Mapinguaçu','Vulcatu','Botencanto'].includes(n)?3:2]).concat([['Boitatá',.5]]);
 return{
 'Trilha do Ipê':{sp:[['Saúvinha',14],['Tevizinho',6],['Cutiqui',6],['Querinho',6],['Lumilarva',6],['Faiscamico',6],['Ouricinho',6],['Vasinho',6],['Tirica',6],['Jarinha',6],['Pirarinho',6]]},
@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=409; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=410; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -33737,7 +33737,7 @@ amCav('vulc_lab',{key:'am_vulc_lab',nm:'Labirinto de Magma',gn:'Fornalha',city:'
  obj(P,tenta,T2){let k=0;for(let y=1;y<31;y+=2)for(let x=1;x<41;x+=2)if(T2[y][x]===81&&((x*7+y*13)%23)===0&&!(x===1&&y===1)&&!(x===39&&y===27)){P(k++%3?'am_tocha':'am_cristal',x,y,1,1,{livre:1})}}});
 M[AMM.vulc_lab].cav=Object.assign({},AMVC,{escuro:'rgba(16,4,4,.74)',tom:'rgba(90,20,0,.10)'});
 amCav('vulc_4',{key:'am_vulc_4',nm:'Fornalha · Andar -4',gn:'Fornalha',city:'Fornalha',W:50,H:38,
- z:{sp:[['Magmatu',6],['Guarabrasa',6],['Vulcatu',3],['Guaraqueima',3],['Tucanarco',2],['Lamparino',4],['Lampiasma',2],['Teiú',4],['Teiuaçu',2]].filter(a=>typeof SP!=='object'||SP[a[0]]),cap:11,b:[3,3,46,34],l:[95,110]},
+ z:{sp:[['Magmatu',6],['Guarabrasa',6],['Vulcatu',3],['Guaraqueima',3],['Tucanarco',2],['Lamparino',4],['Lampiasma',2],['Teiú',4],['Teiuaçu',2]].filter(a=>typeof SP!=='object'||SP[a[0]]),cap:11,b:[3,3,46,34],l:[95,100]},
  lbls:[['CAVERNA DAS BRASAS (-4)',25,1.8],['↑ Labirinto',5.5,3.4]],
  sg:{'8,6':'CAVERNA DAS BRASAS — monstros de fogo soltos. Quem desce, desce por conta própria.'},
  N:[{n:'am_mineiro',x:9,y:8,d:2,nm:'Minerador Tição',fn:()=>ok('<b>Minerador Tição:</b> Você passou pelo labirinto! Pouca gente passa. Aqui embaixo os Kaimons de fogo nascem direto da lava. Cuidado: eles não gostam de visita.')}],
@@ -34210,14 +34210,14 @@ function amwChao(i){try{const m=M[i];if(!m||m.T||typeof m.gen!=='function'||!m.W
 // ===== Amanara · Grutas das serras: Andar -1 e Andar -2 (mesmo sistema dos morros de Pindorama e Ybyporã) =====
 // Amanara não tinha morro com andares de caça. As três rotas de serra ganham uma boca de gruta no paredão do norte:
 //  • Campo das Cinzas (pé do vulcão) · Subida da Serra (caminho de Vila Garoa) · Escadaria do Vento (caminho do Mirante)
-//  • Andar -1 (Nv 96–104): só as evoluções finais daquela serra, em bando. No fundo, a escada desce.
-//  • Andar -2 (Nv 102–110): mais fundo, maior e com mais monstros.
+//  • Andar -1 (Nv 92–97): só as evoluções finais daquela serra, em bando. No fundo, a escada desce.
+//  • Andar -2 (Nv 96–100): mais fundo, maior e com mais monstros.
 // A boca, a plaquinha ("quem mora lá embaixo" + Descer agora), os olhos no escuro e a faixa de aviso são os mesmos dos outros morros.
 (function(){if(typeof MORRO_B1==='undefined'||typeof mb1Caves!=='function'||typeof MB1_BOCA==='undefined')return;
  const L=[
-  {k:'am_r3',am:1,olho:'#ff8a3a',nm:'Campo das Cinzas',e:[14,3],g0:53,sp:[['Teiuaçu',4],['Escorpirei',3],['Emaraça',3],['Carcaraio',2],['Ouromaço',2]],l1:[96,104],l2:[102,110],agua:0},
-  {k:'am_r4',am:1,olho:'#bfe8ff',nm:'Subida da Serra',e:[18,3],g0:0,sp:[['Geadaço',4],['Urubu-rei',3],['Ouromaço',3],['Campanário',3]],l1:[96,104],l2:[102,110],agua:0},
-  {k:'am_r5',am:1,olho:'#fff08a',nm:'Escadaria do Vento',e:[32,3],g0:0,sp:[['Cumulodraco',4],['Carcaraio',3],['Mamangrainha',3],['Urubu-rei',2]],l1:[96,104],l2:[102,110],agua:0}];
+  {k:'am_r3',am:1,olho:'#ff8a3a',nm:'Campo das Cinzas',e:[14,3],g0:53,sp:[['Teiuaçu',4],['Escorpirei',3],['Emaraça',3],['Carcaraio',2],['Ouromaço',2]],l1:[92,97],l2:[96,100],agua:0},
+  {k:'am_r4',am:1,olho:'#bfe8ff',nm:'Subida da Serra',e:[18,3],g0:0,sp:[['Geadaço',4],['Urubu-rei',3],['Ouromaço',3],['Campanário',3]],l1:[92,97],l2:[96,100],agua:0},
+  {k:'am_r5',am:1,olho:'#fff08a',nm:'Escadaria do Vento',e:[32,3],g0:0,sp:[['Cumulodraco',4],['Carcaraio',3],['Mamangrainha',3],['Urubu-rei',2]],l1:[92,97],l2:[96,100],agua:0}];
  let novo=0;
  for(const B of L){const i=KI[B.k];if(i==null||!M[i]||KI[B.k+'_b1']!=null||MORRO_B1.some(q=>q.k===B.k))continue;const m=M[i],ex=B.e[0],ey=B.e[1];
   MORRO_B1.push(B);mb1Caves(B,[i,ex,ey]);novo=1;
@@ -34230,6 +34230,159 @@ function amwChao(i){try{const m=M[i];if(!m||m.T||typeof m.gen!=='function'||!m.W
     T[ey][ex+2]=MB1_PLACA;
     m.lbls=(m.lbls||[]).filter(q=>q[0]!=='⬇ Andar -1').concat([['⬇ Andar -1',ex+.5,ey-3.2]])}catch(e){console.error('grutas de Amanara',e)}return r}}
  if(novo)try{kresolve()}catch(e){console.error(e)}
+})();
+
+
+// ---- amanara/mapa_zzzzzlargo.js
+// ===== Amanara · o continente fica LARGO (v409, Nilson 16/12: "aumenta o terceiro continente, ele tá só uma linha reta") =====
+// Antes Amanara era uma fila só: Porto → Trilha → Copaíba → Estrada → Bumbá → Cinzas → Fornalha → Serra → Garoa → Escadaria → Mirante.
+// Agora ganha duas faixas de caça novas, uma de cada lado da estrada principal:
+//  • LESTE (10 mapas): do Manguezal da Maré (ao lado do Porto) até o Penhasco do Vento (ao lado da Escadaria).
+//  • OESTE (6 mapas): da Praia dos Naufrágios (ao lado do Porto) até o Cinzeiro Velho (ao lado do Campo das Cinzas).
+// Cada mapa novo liga com o vizinho da estrada principal (saída do lado) e com os de cima e de baixo da mesma faixa,
+// então dá para andar em zigue-zague e voar (VIP) para os lados. Níveis seguem a subida do continente (Nv 84 → 97), nunca passam de 100.
+var AMLG=[
+ // leste
+ {id:'l1',nm:'Manguezal da Maré',c:3,r:10,masm:[42,16],viz:'am_porto',l:[84,88],agua:1,clima:'rain',sp:'agua'},
+ {id:'l2',nm:'Igapó do Aguaceiro',c:3,r:9,viz:'am_r1',l:[85,89],agua:1,clima:'rain',sp:'agua+mata'},
+ {id:'l3',nm:'Bosque das Copaíbas',c:3,r:8,viz:'am_copas',l:[86,90],clima:'rain',sp:'mata'},
+ {id:'l4',nm:'Várzea das Fitas',c:3,r:7,viz:'am_r2',l:[87,91],agua:1,clima:'clear',sp:'mata+agua'},
+ {id:'l5',nm:'Terreiro do Boi',c:3,r:6,viz:'am_bumba',l:[88,92],clima:'clear',sp:'mata+cinza'},
+ {id:'l6',nm:'Chapada das Cinzas',c:3,r:5,viz:'am_r3',l:[89,93],rocha:1,clima:'clear',sp:'cinza'},
+ {id:'l7',nm:'Encosta da Fornalha',c:3,r:4,viz:'am_vulc_0',l:[90,94],rocha:1,clima:'clear',sp:'fogo+cinza'},
+ {id:'l8',nm:'Mata Nebulosa',c:3,r:3,viz:'am_r4',l:[91,95],clima:'fog',sp:'serra+mata'},
+ {id:'l9',nm:'Cafezal da Garoa',c:3,r:2,viz:'am_gar_t',l:[92,96],clima:'fog',sp:'serra'},
+ {id:'l10',nm:'Penhasco do Vento',c:3,r:1,viz:'am_r5',l:[93,97],rocha:1,clima:'clear',sp:'vento'},
+ // oeste
+ {id:'o1',nm:'Praia dos Naufrágios',c:1,r:10,viz:'am_porto',l:[84,88],agua:1,clima:'rain',sp:'agua'},
+ {id:'o2',nm:'Brejo da Chuva',c:1,r:9,viz:'am_r1',l:[85,89],agua:1,clima:'rain',sp:'agua+breu'},
+ {id:'o3',nm:'Clareira dos Cogumelos',c:1,r:8,viz:'am_copas',l:[86,90],clima:'rain',sp:'mata'},
+ {id:'o4',nm:'Campina das Fitas',c:1,r:7,viz:'am_r2',l:[87,91],clima:'clear',sp:'mata'},
+ {id:'o5',nm:'Roça do Bumbá',c:1,r:6,masm:[14,16],viz:'am_bumba',l:[88,92],clima:'clear',sp:'mata+cinza'},
+ {id:'o6',nm:'Cinzeiro Velho',c:1,r:5,masm:[14,16],viz:'am_r3',l:[89,93],rocha:1,clima:'fog',sp:'breu+cinza'}];
+var AMLGSP={
+ agua:['Baiaquinho','Baiacu','Guaiazinho','Guaiamum','Tartaruguinha','Tartamar','Cururinho','Cururu','Caçãozinho','Caçandente','Baiacuspinho','Guaiamurro'],
+ mata:['Bumbinha','Bumbá','Berimbinho','Berimbau','Jataizinha','Mamangava','Quatizinho','Quatira','Louvinha','Louvadeus','Brotélia','Bromélia','Cogulume','Cogubrilho'],
+ cinza:['Calanguinho','Teiú','Escorpim','Escorpeão','Eminha','Emacorre','Carcarinho','Pepitinha','Teiuaçu'],
+ fogo:['Magmatu','Guarabrasa','Vulcatu','Guaraqueima','Lamparino','Lampiasma'],
+ serra:['Granizinho','Saraiva','Urubinho','Urubu','Pepitinha','Pepitão','Sininho','Badalo','Geadaço','Ouromaço'],
+ vento:['Nimbinho','Nimbodrago','Carcarinho','Carcará','Jataizinha','Mamangava','Urubu','Carcaraio'],
+ breu:['Gatuno','Gatumbra','Morceguinho','Morcegrito','Palhinha','Espantalho','Cochilo','Pesadelo','Pavinho','Lamparino']};
+(function(){if(typeof amCav!=='function'||typeof AMW==='undefined'||KI.am_lg_l1!=null)return;
+ const LW=56,LH=56,CX=LW>>1,CY=LH>>1;
+ for(const R of AMLG){
+  const nomes=[...new Set(R.sp.split('+').flatMap(k=>AMLGSP[k]||[]))].filter(n=>typeof SP==='object'&&SP[n]);
+  const st=n=>(typeof MSTAGE==='object'&&MSTAGE[n])|0,lv={};for(const n of nomes)lv[n]=st(n)===0?[36,39]:st(n)===1?[64,69]:R.l;
+  const N=!!AMLG.find(q=>q.c===R.c&&q.r===R.r-1),S=!!AMLG.find(q=>q.c===R.c&&q.r===R.r+1),leste=R.c>2;
+  R.N=N;R.S=S;R.lad=leste?'O':'L'; // lado do mapa novo que encosta na estrada principal
+  const tr=R.rocha?101:R.agua?81:53,base=R.rocha?53:0;R.tr=tr;
+  amCav('lg_'+R.id,{key:'am_lg_'+R.id,nm:R.nm,gn:R.nm,city:R.nm,W:LW,H:LH,base,cru:1,
+   z:{sp:nomes.map(n=>[n,st(n)===0?1:st(n)===1?2:5]),cap:22,b:[3,3,LW-4,LH-4],l:lv},
+   lbls:[[R.nm.toUpperCase(),CX,1.4]],sg:{[(CX+3)+','+(CY+3)]:R.nm+' — caçada Nv '+R.l[0]+'–'+R.l[1]+'.'},N:[],
+   gen(m){kframe(2);if(R.rocha)for(let y=0;y<LH;y++)for(let x=0;x<LW;x++)if(kg(x,y)===7)ks(x,y,82);
+    let s=0;for(const ch of R.id)s=s*31+ch.charCodeAt(0);s=s%233280;const rn=()=>(s=(s*9301+49297)%233280)/233280;
+    if(R.agua){for(let k=0;k<5;k++)kblob(8+rn()*(LW-16),8+rn()*(LH-16),3+rn()*4,2.5+rn()*3,2,null,.35)}
+    if(R.rocha){for(let k=0;k<7;k++)kblob(6+rn()*(LW-12),6+rn()*(LH-12),1.5+rn()*2.5,1.2+rn()*2,82,null,.4)}
+    // trilhas: do centro até cada saída (a do lado da estrada principal sempre existe)
+    const P=[];if(N)P.push([[CX,3],[CX,CY]]);if(S)P.push([[CX,CY],[CX,LH-4]]);
+    if(leste)P.push([[3,CY],[CX,CY]]);else P.push([[CX,CY],[LW-4,CY]]);
+    for(const p of P)kpath(p,tr,2);kblob(CX,CY,3.4,2.6,tr,null,.2);
+    for(let k=0;k<40;k++){const x=4+rn()*(LW-8),y=4+rn()*(LH-8);if(Math.abs(x-CX)<3||Math.abs(y-CY)<3)continue;kblob(x,y,2.5+rn()*3.5,2+rn()*3,1,u=>u!==tr&&u!==2&&u!==82,.25)}
+    for(let k=0;k<14;k++){const x=5+rn()*(LW-10),y=5+rn()*(LH-10);if(Math.abs(x-CX)<4||Math.abs(y-CY)<4)continue;kblob(x,y,1.2+rn()*1.6,1+rn()*1.4,R.rocha?82:7,u=>u===0||u===53,.3)}
+    ks(CX+3,CY+3,60);
+    // boca de masmorra (mapa_zzzzzzmasmorra.js liga o portal): pedra em volta, buraco e trilha até o centro
+    if(R.masm){const[mx,my]=R.masm;kblob(mx,my-2,3.4,2.6,R.rocha?82:87,null,.2);kr(mx-1,my-1,mx+1,my,R.rocha?82:87);ks(mx,my,85);kpath([[CX,CY],[mx,CY]],tr,2);kpath([[mx,CY],[mx,my+1]],tr,1);ks(mx,my+1,tr)}
+    // garante a passagem (2 de largura) de cada saída até a beirada de dentro da moldura
+    if(N)kr(CX,0,CX+1,4,tr);if(S)kr(CX,LH-5,CX+1,LH-1,tr);if(leste)kr(0,CY,4,CY+1,tr);else kr(LW-5,CY,LW-1,CY+1,tr)},
+   obj(Pp,tenta){const C=[base];for(let k=0;k<26;k++){const x=4+((k*11+R.id.length*7)%(LW-8)),y=4+((k*17+R.c*5)%(LH-8));if(Math.abs(x-CX)<4||Math.abs(y-CY)<4)continue;
+     tenta(['pedra','tronco','am_flores','cogumelos','pedra'][k%5],x,y,1,1,C,k%5===2?{livre:1}:{})}
+    tenta('fogueira',CX-3,CY-2,1,1,[tr],{});tenta('banco',CX-5,CY-1,2,1,[tr],{})}});
+  M[KI['am_lg_'+R.id]].cav={clima:R.clima,T:18};
+  AMW.L['am_lg_'+R.id]=[R.c,R.r]}
+ AMW.P=null;AMW.GAP=26; // mais espaço entre os mapas no mapa grande: com 3 colunas os nomes encavalavam
+ try{kresolve()}catch(e){console.error(e)}
+ // estradas da faixa do meio ganham uma trilha até a beirada do lado (para a saída ficar no caminho e não no meio do mato)
+ for(const k of['am_r1','am_r2','am_r3','am_r4','am_r5']){const i=KI[k],m=M[i];if(i==null||!m||m._lgCorte)continue;m._lgCorte=1;const g0=m.gen,W0=m.W,H0=m.H;
+  const temL=AMLG.some(q=>q.viz===k&&q.c>2),temO=AMLG.some(q=>q.viz===k&&q.c<2);
+  m.gen=function(mm){const r=g0.apply(this,arguments);try{const RR=(typeof AMROTAS!=='undefined'?AMROTAS:[]).find(q=>'am_'+q.id===mm.key),tr=RR?RR.tr:101,yL=Math.round(H0*.7),yO=Math.round(H0*.34);
+   if(temL){let x0=W0-1;for(let x=W0-3;x>2;x--)if(T[yL][x]===tr){x0=x;break}kr(x0,yL,W0-1,yL+1,tr)}
+   if(temO){let x1=0;for(let x=2;x<W0-3;x++)if(T[yO][x]===tr){x1=x;break}kr(0,yO,x1,yO+1,tr)}}catch(e){console.error('lg corte',e)}return r};
+  try{if(typeof AMT==='object')delete AMT[k]}catch(e){}}
+ // portais
+ const liga=(ka,pa,kb,pb)=>{const A=M[KI[ka]],B=M[KI[kb]];A.p=A.p||{};B.p=B.p||{};for(const[x,y]of pa.cel)A.p[x+','+y]=[KI[kb],pb.chega[0],pb.chega[1]];for(const[x,y]of pb.cel)B.p[x+','+y]=[KI[ka],pa.chega[0],pa.chega[1]]};
+ const sai=(key,txt,x,y)=>{(AMSAI[key]=AMSAI[key]||[]).push([x,y,txt])};
+ const nm=k=>{const m=M[KI[k]];return(m&&(m.gn||m.nm))||k};
+ for(const R of AMLG){const k='am_lg_'+R.id;
+  try{// lado da estrada principal
+   const lesteDoMeio=R.c>2,lmeu=lesteDoMeio?{cel:[[3,CY],[3,CY+1]],chega:[5,CY]}:{cel:[[LW-4,CY],[LW-4,CY+1]],chega:[LW-6,CY]};
+   const A=amSaida(R.viz,lesteDoMeio?'L':'O');if(!A){console.error('lg sem saída',R.viz);continue}
+   const M0=M[KI[R.viz]];M0.p[A.p[0]+','+A.p[1]]=[KI[k],lmeu.chega[0],lmeu.chega[1]];
+   const mm=M[KI[k]];for(const[x,y]of lmeu.cel)mm.p[x+','+y]=[KI[R.viz],A.a[0],A.a[1]];
+   sai(R.viz,R.nm,A.p[0],A.p[1]);sai(k,nm(R.viz),lmeu.cel[0][0],lmeu.cel[0][1]);
+   // vizinho de cima (mesma faixa)
+   const up=AMLG.find(q=>q.c===R.c&&q.r===R.r-1);
+   if(up){const ku='am_lg_'+up.id;liga(k,{cel:[[CX,3],[CX+1,3]],chega:[CX,5]},ku,{cel:[[CX,LH-4],[CX+1,LH-4]],chega:[CX,LH-6]});sai(k,up.nm,CX,3);sai(ku,R.nm,CX,LH-4)}
+  }catch(e){console.error('lg liga',R.id,e)}}
+})();
+
+
+// ---- amanara/mapa_zzzzzzmasmorra.js
+// ===== Amanara · MASMORRAS (v410, Nilson 16/12: "faz só umas masmorras") =====
+// Três masmorras de caverna (mesmo tipo do Morro dos Cristais / Caverna das Lendas de Pindorama: lá dentro não tem céu,
+// tem treinadores no caminho, itens no chão e escada para descer). No último andar mora o CHEFE (um treinador forte).
+//  • Gruta do Mangue Afogado — boca no Manguezal da Maré (leste, ao lado do Porto) · 2 andares · Nv 86–90 · chefe Nv 92–94
+//  • Mina Velha do Bumbá     — boca na Roça do Bumbá (oeste, ao lado do Arraial)   · 3 andares · Nv 88–93 · chefe Nv 95–96
+//  • Catacumba de Breu       — boca no Cinzeiro Velho (oeste, ao lado das Cinzas)   · 3 andares · Nv 92–97 · chefe Nv 98–100
+// Prêmios: só dinheiro do jogo e itens comuns (cristais, reanimador, tônico). Nada de KMC.
+var AMDG=[
+ {id:'mangue',nm:'Gruta do Mangue Afogado',boca:'am_lg_l1',bx:42,by:16,n:2,l:[86,90],agua:1,sp:['agua','breu'],
+  chefe:['fisher','Pescador Assombrado',[92,94],'agua',12000,'Ninguém sai do mangue sem pagar o pedágio da maré!','A maré... virou contra mim.'],
+  tr:[['swim','Mergulhadora Iara','agua'],['fisher','Pescador Caetano','agua'],['camper','Catador Zeca','breu']]},
+ {id:'mina',nm:'Mina Velha do Bumbá',boca:'am_lg_o5',bx:14,by:16,n:3,l:[88,93],sp:['cinza','fogo'],
+  chefe:['hiker','Capataz Zé Pólvora',[95,96],'fogo',16000,'Essa mina é minha desde o tempo do boi-bumbá!','Tá bom, tá bom... a mina é de quem desce.'],
+  tr:[['hiker','Mineiro Tonho','cinza'],['biker','Carreteiro Dito','fogo'],['camper','Garimpeira Rosa','cinza'],['hiker','Mineiro Bastião','fogo']]},
+ {id:'breu',nm:'Catacumba de Breu',boca:'am_lg_o6',bx:14,by:16,n:3,l:[92,97],sp:['breu','serra'],
+  chefe:['medium','Guardião das Almas',[98,100],'breu',22000,'As almas de Breu não dormem. Nem eu.','...Pode passar. As almas gostaram de você.'],
+  tr:[['medium','Rezadeira Dita','breu'],['gent','Coveiro Anselmo','breu'],['acef','Vigia Noturna','serra'],['ace','Sentinela Bento','breu']]}];
+(function(){if(typeof kdef!=='function'||typeof AMLGSP==='undefined'||KI.am_dg_mangue_1!=null)return;
+ const DW=44,DH=32,st=n=>(typeof MSTAGE==='object'&&MSTAGE[n])|0,fin=n=>!(SP[n]&&SP[n].ev);
+ for(const D of AMDG){
+  const nomes=[...new Set(D.sp.flatMap(k=>AMLGSP[k]||[]))].filter(n=>typeof SP==='object'&&SP[n]);
+  const finais=nomes.filter(fin);const lv={};for(const n of nomes)lv[n]=st(n)===0?[36,39]:st(n)===1?[64,69]:D.l;
+  const time=(k,l0,l1,q)=>{const L=(AMLGSP[k]||[]).filter(n=>SP[n]&&fin(n));const t=[];for(let i=0;i<q;i++)t.push([L[(i*3+D.id.length)%L.length],l0+((i*(l1-l0+1))/q|0)]);return t};
+  // planta de cada andar: 6 salões ligados em fila; sobe no 1º salão, desce no último
+  const plantas=[];
+  for(let f=1;f<=D.n;f++){let s=0;for(const ch of D.id+f)s=s*31+ch.charCodeAt(0);s=s%233280;const rn=()=>(s=(s*9301+49297)%233280)/233280;
+   const C=[];const SL=[[[7,7],[20,6],[34,8],[34,22],[21,24],[8,22]],[[6,24],[8,9],[21,15],[35,7],[36,23],[22,26]],[[22,5],[8,11],[9,25],[22,18],[36,26],[35,9]],[[36,6],[22,9],[7,7],[10,24],[24,25],[37,20]]];
+   const sl=SL[(AMDG.indexOf(D)+f)%SL.length];const ord=f%2?sl:sl.slice().reverse();
+   for(const[x,y]of ord)C.push([x+Math.round(rn()*4-2),y+Math.round(rn()*2-1),3.2+rn()*1.6,2.4+rn()*1.0]);
+   const up=[C[0][0],Math.round(C[0][1]-C[0][3])+1],dn=[C[5][0],Math.round(C[5][1]-C[5][3])+1];plantas.push({C,up,dn,rn})}
+  for(let f=1;f<=D.n;f++){const P0=plantas[f-1],key='am_dg_'+D.id+'_'+f,ult=f===D.n;
+   const p={};
+   p[P0.up[0]+','+P0.up[1]]=f===1?[D.boca,D.bx,D.by+1]:['am_dg_'+D.id+'_'+(f-1),plantas[f-2].dn[0],plantas[f-2].dn[1]+1];
+   if(!ult)p[P0.dn[0]+','+P0.dn[1]]=['am_dg_'+D.id+'_'+(f+1),plantas[f].up[0],plantas[f].up[1]+1];
+   const N=[];const trs=D.tr.slice((f-1)*2,(f-1)*2+2);
+   trs.forEach((t,j)=>{const c=P0.C[2+j*2]||P0.C[2];const l0=D.l[0]+f,l1=D.l[1]+f-1;N.push(ktr(t[0],Math.round(c[0])+1,Math.round(c[1]),2,t[1],time(t[2],l0,l1,3),3000+f*800,'Você entrou na '+D.nm+'? Então batalha comigo!','Tá, pode passar.'))});
+   if(ult){const c=P0.C[5],B=D.chefe;N.push(ktr(B[0],Math.round(c[0])+2,Math.round(c[1])+1,2,'👑 '+B[1],time(B[3],B[2][0],B[2][1],6),B[4],B[5],B[6]))}
+   kdef(key,{nm:D.nm+(D.n>1?' · Andar '+f:''),gn:D.nm,W:DW,H:DH,in:1,dg:1,base:82,bt:'cave',par:[D.boca,D.bx,D.by+1],
+    z:{sp:nomes.map(n=>[n,st(n)===0?1:st(n)===1?2:5]),cap:10,b:[1,1,DW-2,DH-2],l:lv},p,N,
+    lbls:[[D.nm.toUpperCase()+(D.n>1?' · '+f+'/'+D.n:''),DW/2,1.2]],
+    gen(m){const C=P0.C;for(const[x,y,rx,ry]of C)kblob(x,y,rx,ry,81);
+     for(let i=0;i<C.length-1;i++)kcarve([[C[i][0],C[i][1]],[C[i+1][0],C[i+1][1]]],1.5);
+     kcarve([[C[1][0],C[1][1]],[C[4][0],C[4][1]]],1.2); // um atalho no meio, para não ser só uma fila
+     if(D.agua)for(const i of[1,3,4])kblob(C[i][0]+1.5,C[i][1]+.8,1.8,1.1,2,u=>u===81,.3);
+     const sobe=P0.up,desce=P0.dn;kexit(sobe[0],sobe[1]);kr(sobe[0],sobe[1]+1,sobe[0],sobe[1]+2,81);
+     if(!ult){ks(desce[0],desce[1],86);ks(desce[0],desce[1]-1,82);ks(desce[0]-1,desce[1],82);ks(desce[0]+1,desce[1],82);kr(desce[0],desce[1]+1,desce[0],desce[1]+2,81)}
+     kcavedec(9,4);
+     const it=[['Cristal Super',3],['Tônico',2],['Cristal Ultra',2],['Reanimador',1]];
+     kitem(m,Math.round(C[1][0])-2,Math.round(C[1][1])+1,it[(f-1)%4][0],it[(f-1)%4][1]);kitem(m,Math.round(C[3][0])+2,Math.round(C[3][1])-1,it[f%4][0],it[f%4][1]);
+     if(ult)kitem(m,Math.round(C[5][0])-2,Math.round(C[5][1])+1,'Cristal Ultra',5)}})}}
+ try{kresolve()}catch(e){console.error(e)}
+ // portal da boca (lá fora) e o nome em cima dela
+ for(const D of AMDG){try{const m=M[KI[D.boca]],f1='am_dg_'+D.id+'_1';if(!m)continue;m.p=m.p||{};const up=M[KI[f1]];
+  let ux=0,uy=0;for(const k in up.p){const v=up.p[k];if(v&&v[0]===KI[D.boca]){[ux,uy]=k.split(',').map(Number)}}
+  m.p[D.bx+','+D.by]=[KI[f1],ux,uy+1];m.lbls=(m.lbls||[]).concat([['⛏ '+D.nm,D.bx+.5,D.by-3.4]]);
+ }catch(e){console.error('masmorra boca',D.id,e)}}
 })();
 
 
