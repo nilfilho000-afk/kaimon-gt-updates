@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=410; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=411; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -36794,5 +36794,25 @@ function retrSprRefaz(n){try{if(typeof SVH==='object'&&SVH)for(const k in SVH)if
 if(typeof pbiCrop==='function'){const _pc=pbiCrop;pbiCrop=function(n,s){try{if(retrSprVazio(n,s))retrSprRefaz(n)}catch(e){}return _pc.apply(this,arguments)}}
 {const _rc=retrConfere;retrConfere=async function(){try{if(G&&G.party&&RETR.n<3){let v=false;for(const m of G.party.slice(0,6))if(m&&retrSprVazio(m.n,!!m.sh)){v=true;retrSprRefaz(m.n)}
  if(v){RETR.n++;retrLimpa();setTimeout(retrConfere,4000);return}}}catch(e){}return _rc.apply(this,arguments)}}
+
+
+// ============================================================================
+// v411 (Nilson 16/12, vídeo da troca travada em "Salvando na nuvem e enviando…")
+// A causa: antes da v410 as grutas de Amanara davam selvagem até Nv 110. Quem capturou um desses (o Cowboy pegou um Nv 107)
+// ficou com o save RECUSADO pela nuvem ("monstro acima do nível máximo": o servidor só aceita até Nv 100). Desde então
+// nada dele subia para a nuvem, e a troca precisa do save novo na nuvem — por isso ficava "salvando" e não ia.
+// Conserto: qualquer Kaimon do jogador acima do Nv 100 vira Nv 100 (refaz os atributos) e o save é mandado de novo na hora.
+// O Kaimon continua com o jogador; só o nível desce para o máximo do jogo.
+// ============================================================================
+function nv100Conserta(){let n=0;try{if(typeof G!=='object'||!G)return 0;const vis=new Set();
+ const anda=(v,p)=>{if(!v||typeof v!=='object'||p>12||vis.has(v))return;vis.add(v);
+  if(Array.isArray(v)){if(v.length&&typeof v[0]!=='object'&&typeof v[v.length-1]!=='object')return;for(const x of v)anda(x,p+1);return}
+  if(typeof v.n==='string'&&typeof v.lvl==='number'){if(v.lvl>100){v.lvl=100;try{stats(v)}catch(e){}if(!(v.hp<=v.max))v.hp=v.max;n++}return}
+  for(const k in v){if(k==='fog')continue;anda(v[k],p+1)}};
+ anda(G,0);
+ if(n){try{save()}catch(e){}try{if(typeof SAV==='object'&&SAV){SAV.rec=0;SAV.recT=0}}catch(e){}try{CLOUD.dirty=1;setTimeout(()=>{try{cloudPush(1)}catch(e){}},1500)}catch(e){}
+  try{hud()}catch(e){}try{toast('☁️ '+n+' Kaimon'+(n>1?'s estavam':' estava')+' acima do Nv 100 (bug das grutas) e '+(n>1?'voltaram':'voltou')+' para o Nv 100. Agora o seu progresso volta a salvar na nuvem.')}catch(e){}}
+ }catch(e){console.error('nv100',e)}return n}
+setTimeout(nv100Conserta,2500);setInterval(nv100Conserta,60000);
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
