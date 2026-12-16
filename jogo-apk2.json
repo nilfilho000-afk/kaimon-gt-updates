@@ -1,7 +1,7 @@
 {
- "v": 408,
+ "v": 409,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "Correção nas Ilhas: alvo não some mais",
- "sha": "47a34923be1fb16a7767215cf9466666f939a3a2188cb32d205a62846e2109d3",
- "sig": "c601qdXQjmWoYUnvY8PfIRfDAL4CR/PbJF89P8YlUS472SpNquC2AMzTUyl4OUp1ivldn+6AXs/qeofKDqFBrQ=="
+ "notas": "Mapa de Amanara mostra as rotas; retrato do Kaimon não fica mais vazio",
+ "sha": "3992cd51377b7567102eb6e27b0a14c44f7eb99ab9103de471f7fa12163866b4",
+ "sig": "ca5zJ1YnNqeY8HDJw+l+kinkx3XNRe2fp/7s3PNBnrEsWM88C103SZ5LdJ9jT/PJIhkz9+dXbHraNMjGssl6MQ=="
 }

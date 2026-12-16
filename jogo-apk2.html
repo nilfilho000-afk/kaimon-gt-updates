@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=408; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=409; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34197,6 +34197,13 @@ if(typeof ybwTab==='function'){const _t=ybwTab;ybwTab=function(t){if(AMW.on){ybw
 // abrir o mapa grande estando em Amanara já mostra a aba Amanara
 {const _op=mzOpen;mzOpen=function(v){const r=_op.apply(this,arguments);try{if(v===1&&amwEh(cur))amwTab()}catch(e){}return r}}
 // os nomes de cada lugar vêm do desenho normal do mapa grande (mzWLabels), que já escreve o nome de cada mapa da lista GW
+// v409: as rotas de Amanara (Trilha do Aguaceiro, Estrada das Fitas...) só ganham o chão (m.T) quando você entra nelas, e o jogo
+// apaga o chão dos mapas que ficaram para trás. O mapa grande pulava todo mapa sem chão: Amanara aparecia só com os nomes.
+// Agora, antes de desenhar, ele monta o chão (só os tiles, sem pintar a tela do mapa) de cada lugar já explorado que estiver sem.
+function amwChao(i){try{const m=M[i];if(!m||m.T||typeof m.gen!=='function'||!m.W||!m.H)return;const sv=[T,W,H,KSD],sd0=sd;
+ try{W=m.W;H=m.H;T=Array.from({length:H},()=>Array(W).fill(m.base||0));KSD=m.seed;sd=m.seed*13+5;const n0=m.N?m.N.slice():null;m.gen(m);if(n0)m.N=n0;m.T=T}
+ finally{sd=sd0;[T,W,H,KSD]=sv}}catch(e){console.error('amwChao',i,e)}}
+{const _b1=mzBase1;mzBase1=function(){try{for(const a of GW){const f=G.fog&&G.fog[a[0]];if(f&&f.some(Boolean))amwChao(a[0])}}catch(e){}return _b1.apply(this,arguments)}}
 
 
 // ---- amanara/mapa_zzzzgrutas.js
@@ -36619,5 +36626,20 @@ async function retrConfere(){try{if(RETR.n>=3||!G||!G.party||!G.party.length)ret
 [3000,12000,40000].forEach(t=>setTimeout(()=>{retrLimpa();retrConfere()},t));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{RETR.n=0;retrLimpa()},800)});
 {let ult=-1;setInterval(()=>{try{if(typeof cur!=='undefined'&&cur!==ult){const a=ult;ult=cur;if(a!==-1){RETR.n=0;retrConfere()}}}catch(e){}},2000)}
+// ============================================================================
+// v409 (Nilson 16/12: "tem kaimon bugando o ícone com o quadrado ainda")
+// A causa de verdade: o desenho de cada Kaimon fica guardado numa tela (SVH). Quando o PC/celular perde a memória de
+// vídeo (placa integrada, aba em segundo plano), essas telas ficam em branco, mas continuam guardadas. O retrato era
+// refeito em cima de uma tela vazia e saía só o hexágono. O conserto do v405 limpava o retrato, mas não a tela do bicho.
+// Agora: antes de montar o retrato, confere se a tela do Kaimon está vazia; se estiver, joga fora e desenha de novo.
+// Só mexe em desenho: não toca em save, time nem box.
+// ============================================================================
+function retrSprVazio(n,s){try{const im=getVH(n,0,0,s,2);if(!im||!im.width||!im.getContext)return false;
+ const d=im.getContext('2d').getImageData(0,0,im.width,im.height).data;let k=0;for(let i=3;i<d.length;i+=16)if(d[i]>40&&++k>8)return false;return true}catch(e){return false}}
+function retrSprRefaz(n){try{if(typeof SVH==='object'&&SVH)for(const k in SVH)if(k.indexOf(n)===0){const c=SVH[k];delete SVH[k];try{if(typeof FGM!=='undefined'&&FGM)FGM.delete(c)}catch(e){}}
+ if(typeof PBC==='object'&&PBC){delete PBC[n];delete PBC[n+'s']}}catch(e){}}
+if(typeof pbiCrop==='function'){const _pc=pbiCrop;pbiCrop=function(n,s){try{if(retrSprVazio(n,s))retrSprRefaz(n)}catch(e){}return _pc.apply(this,arguments)}}
+{const _rc=retrConfere;retrConfere=async function(){try{if(G&&G.party&&RETR.n<3){let v=false;for(const m of G.party.slice(0,6))if(m&&retrSprVazio(m.n,!!m.sh)){v=true;retrSprRefaz(m.n)}
+ if(v){RETR.n++;retrLimpa();setTimeout(retrConfere,4000);return}}}catch(e){}return _rc.apply(this,arguments)}}
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
