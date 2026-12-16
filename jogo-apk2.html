@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=405; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=406; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -36069,6 +36069,15 @@ setInterval(()=>{try{if(mode!=='walk'||G.mt||!M[cur]||W*H<900)return;if(typeof P
  if(rgnTam(P.x,P.y,40)>=12)return;let best=null,bd=1e9;for(let r=1;r<=12&&!best;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=P.x+dx,y=P.y+dy;
   if(x<0||y<0||x>=W||y>=H||!mnFreeAt(x,y)||mnWater(x,y))continue;const d=dx*dx+dy*dy;if(d<bd&&rgnTam(x,y,40)>=40){bd=d;best=[x,y]}}
  if(!best)return;P.x=P.px=P.fx=best[0];P.y=P.py=P.fy=best[1];try{if(typeof FWo==='object'&&FWo){FWo.x=FWo.px=FWo.fx=P.x;FWo.y=FWo.py=FWo.fy=P.y}}catch(e){}try{save()}catch(e){}toast('🧭 Você estava preso num cantinho fechado e foi levado para fora.')}catch(e){}},2000);
+
+// ---------- v406 (Nilson 15/12: "agora ele não está conseguindo passar nenhum mapa voando") ----------
+// Voando, encostar na beirada do mapa por 0,6 s já leva para o mapa vizinho, mesmo andando pelo clique/toque
+// (antes só passava se a seta estivesse apertada para o lado da beirada).
+{let t0=0,pos='';setInterval(()=>{try{if(typeof mnFly!=='function'||!mnFly()||mode!=='walk'||!M[cur]||M[cur].in)return;
+ const d=P.x<=0?3:P.x>=W-1?1:P.y<=0?0:P.y>=H-1?2:-1;if(d<0){t0=0;return}const k=cur+':'+P.x+','+P.y;
+ if(k!==pos){pos=k;t0=performance.now();return}if(performance.now()-t0<600)return;t0=performance.now()+3000;
+ const v=rtvViz(cur,P.x,P.y,d);if(!v){toast('🦅 Não tem mapa voando para esse lado. Tente outra beirada ou a estrada.');return}
+ setMap(v[0],v[1],v[2]);P.d=d;try{toast('🦅 Voando para <b>'+esc((typeof GN!=='undefined'&&GN[v[0]])||NM[v[0]]||'')+'</b>')}catch(e){}}catch(e){}},200)}
 
 
 // ===== Kaimon GT · TESTE — FASE 12: Arena em tempo real (30/11/2026) =====
