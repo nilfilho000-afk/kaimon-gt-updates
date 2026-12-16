@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=411; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=412; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34721,7 +34721,10 @@ const RTCOR={normal:'#e8e0d0',fire:'#ff7a2a',water:'#3a9aff',grass:'#4ac04a',ele
 const RTBAL={gcd:2500,cdBase:5000,cdPw:50,autoCd:2000,autoF:.25,selvCd:3500,selvF:1,xpF:.75,trF:.75,alcS:6,alcP:2};
 const RTAUTO=RTBAL.autoCd,RTALC=RTBAL.alcS;
 function rtNow(){return performance.now()}
-function rtMe(){try{let m=(G.party||[]).find(p=>G.fol&&p.id===G.fol&&p.hp>0&&usable(p));if(m)return m;m=active();if(!m)return null;
+// v412 (Nilson 16/12): dá para INVOCAR Kaimon de qualquer nível (treinador Nv 10 com Kaimon Nv 100), mas ele não usa golpes
+// acima do limite (treinador +10). Antes o jogo trocava sozinho o invocado por outro Kaimon; agora ele continua seguindo e só não luta.
+function rtAcimaDoLimite(){try{const f=(G.party||[]).find(p=>G.fol&&p.id===G.fol&&p.hp>0);return f&&!usable(f)?f:null}catch(e){return null}}
+function rtMe(){try{if(rtAcimaDoLimite())return null;let m=(G.party||[]).find(p=>G.fol&&p.id===G.fol&&p.hp>0&&usable(p));if(m)return m;m=active();if(!m)return null;
  m.id=m.id||(Math.random()*1e9|0)+1;G.fol=m.id;FWo.x=FWo.px=P.x;FWo.y=FWo.py=P.y;FWo.mt=null;return m}catch(e){return null}}
 // o Kaimon sai do cristal e fica ao lado do treinador (do lado do alvo)
 function rtPoeLado(w){try{if(fw().length&&!(FWo.x===P.x&&FWo.y===P.y))return;const op=[[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>[P.x+a,P.y+b]).filter(([x,y])=>free(x,y));
@@ -34757,7 +34760,7 @@ function rtDano(a,d,mv,fat){const m=MV[mv];if(!m)return null;const sa=abOf(a);co
 function rtNum(x,y,txt,c){FT.push({x:x*16+8,y:y*16-6,t:txt,l:1.3,c})}
 function rtTiro(de,para,tipo,fis){BRT.proj.push({x0:de[0],y0:de[1],x1:para[0],y1:para[1],t0:rtNow(),d:fis?180:320,c:RTCOR[tipo]||'#fff',fis})}
 // ---------- mirar ----------
-function rtAlvo(w){if(!w||!wild.includes(w))return;const me=rtMe();if(!me){toast('Nenhum Kaimon pode lutar agora. Cure o time no Centro de Cura.');return}
+function rtAlvo(w){if(!w||!wild.includes(w))return;const me=rtMe();if(!me){const ac=rtAcimaDoLimite();if(ac){toast('🔒 '+esc(ac.n)+' (Nv '+ac.lvl+') pode te seguir, mas só usa golpes com treinador Nv '+Math.max(0,(ac.lvl|0)-10)+'+ (você é Nv '+(G.t.l|0)+'). Chame outro Kaimon para lutar.');return}toast('Nenhum Kaimon pode lutar agora. Cure o time no Centro de Cura.');return}
  BRT.alvo=w;rtPoeLado(w);BRT.eng.add(w);w.t=rtNow()+999999;try{play('select')}catch(e){}rtBarra()}
 // v387: apertar de novo troca para o próximo mais perto (não fica preso no mesmo); só monstros do seu andar/faixa
 function rtProximo(quieto){const p=[P.x,P.y];const L=wild.filter(e=>e.hp>0&&!e._rtm&&rtDist([e.x,e.y],p)<=8&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))).sort((a,b)=>rtDist([a.x,a.y],p)-rtDist([b.x,b.y],p));
@@ -36814,5 +36817,49 @@ function nv100Conserta(){let n=0;try{if(typeof G!=='object'||!G)return 0;const v
   try{hud()}catch(e){}try{toast('☁️ '+n+' Kaimon'+(n>1?'s estavam':' estava')+' acima do Nv 100 (bug das grutas) e '+(n>1?'voltaram':'voltou')+' para o Nv 100. Agora o seu progresso volta a salvar na nuvem.')}catch(e){}}
  }catch(e){console.error('nv100',e)}return n}
 setTimeout(nv100Conserta,2500);setInterval(nv100Conserta,60000);
+
+
+// ============================================================================
+// v412 (Nilson 16/12: "tem 1 player caçando e só ele vê os bichos que ele ataca. O server tem que gerar o mesmo mob pra todo mundo")
+// Os selvagens JÁ são os mesmos para todo mundo: cada jogo calcula o mesmo monstro na mesma vaga do mapa (mesma espécie,
+// nível e caminho, pela hora do servidor). O que não era dividido era a LUTA: quando alguém atacava, o monstro corria atrás
+// dele e perdia vida só na tela dele; para os outros ele continuava passeando cheio de vida no lugar de sempre.
+// Agora quem está lutando manda pelo servidor do mundo (mensagem 'wf'), umas 4 vezes por segundo, onde está cada monstro
+// da luta e quanto de vida ele tem. Os outros jogadores do mapa veem o monstro no mesmo lugar, a barra de vida descendo e,
+// quando ele cai, ele some para todos (isso já existia: mensagem 'w'). Se dois jogadores batem no mesmo monstro, vale a
+// menor vida (os dois ajudam a derrubar).
+// ============================================================================
+var MPL={ult:new Map(),meus:new Map(),t:0,rx:0,tx:0};
+function mplLutaLocal(e){try{if(!e)return false;if(typeof BRT!=='undefined'&&BRT&&(BRT.alvo===e||(BRT.eng&&BRT.eng.has(e))))return true;if(typeof B!=='undefined'&&B&&B.w===e)return true;
+ return !!(e._ct&&performance.now()-(e._ctT||0)<1500)}catch(x){return false}}
+function mplRemoto(e){return!!(e&&e._mpT&&performance.now()-e._mpT<2500&&!mplLutaLocal(e))}
+// quem vai mandar: monstros com sid que estão na minha luta (ou machucados por mim agora há pouco)
+function mplManda(){try{if(typeof MP==='undefined'||!MP.ws||MP.ws.readyState!==1||typeof svOn!=='function'||!svOn()||mode==='title')return;const now=performance.now(),L=[];
+ for(const e of wild){if(!e||!e.sid||e._fo)continue;if(mplLutaLocal(e))e._mplMeu=now;const meu=e._mplMeu&&now-e._mplMeu<3000;if(!meu)continue;
+  const h=e.max>0?Math.max(0,Math.min(1000,Math.round(e.hp/e.max*1000))):1000,x=e.x|0,y=e.y|0,k=e.sid,u=MPL.ult.get(k);
+  MPL.meus.set(k,[x,y,now]);
+  if(u&&u[0]===x&&u[1]===y&&u[2]===h&&now-u[3]<1500)continue;MPL.ult.set(k,[x,y,h,now]);L.push([k,x,y,h]);if(L.length>=8)break}
+ // monstro da minha luta que sumiu do mapa (morreu ou foi capturado): avisa todo mundo na hora
+ const vivos=new Set();for(const e of wild)if(e&&e.sid&&!(e.hp<=0))vivos.add(e.sid);
+ for(const[k,v]of MPL.meus){if(vivos.has(k))continue;MPL.meus.delete(k);if(now-v[2]>10000||k.split(':')[0]!==String(cur)||(typeof svVale==='function'&&!svVale(k)))continue; // saí do mapa ou a vaga acabou: não é morte
+ if(L.length<8)L.push([k,v[0],v[1],0]);try{if(typeof SLV!=='undefined'&&SLV.tk)SLV.tk.add(k);mpManda({t:'w',k})}catch(x){}}
+ if(L.length&&mpManda({t:'wf',L}))MPL.tx++;if(MPL.ult.size>300)MPL.ult.clear()}catch(e){}}
+setInterval(mplManda,250);
+// quem tirou vida de um monstro agora fica "dono" da notícia por 3 s (para avisar a queda certinha)
+if(typeof rtDano==='function'){const _d=rtDano;rtDano=function(a,d){const r=_d.apply(this,arguments);try{if(d&&d.sid&&wild.includes(d))d._mplMeu=performance.now()}catch(e){}return r}}
+// svCaca (selvagem bravo correndo atrás de mim) marca quando está caçando
+if(typeof svCaca==='function'){const _c=svCaca;svCaca=function(e){const r=_c.apply(this,arguments);try{if(r&&e){e._ct=e._ct||1;e._ctT=performance.now()}}catch(x){}return r}}
+// enquanto outro jogador está lutando com ele, o monstro segue o que vem do servidor (não passeia sozinho)
+if(typeof svAnda==='function'){const _a=svAnda;svAnda=function(e){if(mplRemoto(e))return;return _a.apply(this,arguments)}}
+// recebe
+function mplRecebe(L,id){const now=performance.now();for(const it of L){if(!Array.isArray(it)||it.length<4)continue;const[k,x,y,h]=it;if(typeof k!=='string')continue;
+ const e=wild.find(q=>q&&q.sid===k);if(!e)continue;MPL.rx++;
+ if(h<=0){if(!mplLutaLocal(e)){e.hp=0;e._fo=e._fo||now}continue}
+ const hp=Math.max(1,Math.round((e.max||1)*h/1000));
+ if(mplLutaLocal(e)){if(hp<e.hp)e.hp=hp;continue} // eu também estou lutando: a posição é minha, a vida é a menor
+ e.hp=hp;e._mpT=now;e._mpQ=id||'';
+ if(e.x!==x||e.y!==y){const dist=Math.abs(e.x-x)+Math.abs(e.y-y);if(dist>3||e.px==null){e.x=e.px=e.fx=x;e.y=e.py=e.fy=y;e.mt=null}
+  else{e.fx=e.px!=null?e.px:e.x;e.fy=e.py!=null?e.py:e.y;e.d=Math.abs(x-e.x)>Math.abs(y-e.y)?(x>e.x?1:3):(y>e.y?2:0);e.x=x;e.y=y;e.mt=now;e.mdur=240;e._lin=1}}}}
+{const _mr=mpRecebe;mpRecebe=function(q){try{if(q&&q.t==='wf'&&Array.isArray(q.L)){mplRecebe(q.L,q.id);return}}catch(e){}return _mr.apply(this,arguments)}}
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
