@@ -6499,7 +6499,7 @@ m.lbls=m.lbls||[];m.lbls.push(['Morro ↑',st[0]+1,st[1]-1.4])}
 BPOST.splice(Math.max(0,BPOST.indexOf(fxReach)),0,rfRoute);
 RH0.push(function(cx,cy,t){const m=M[cur];if(!m||!m.rfWF||!m.rfWF.length)return;const cw=VW*16,ch=VH*16;g.fillStyle='rgba(240,250,255,.75)';
 for(const[x,y]of m.rfWF){const X=x*16-cx,Y=y*16-cy;if(X<-16||Y<-16||X>cw||Y>ch)continue;for(let i=0;i<3;i++){const yy=((t/28+i*5.3+x*3.7)%16);g.fillRect(X+3+i*4.2,Y+yy,1,3.5)}}});
-function rfTierOk(w,x,y){try{const m=M[cur];if(!m||!m.tiers||!w)return true;let tr=w.tier;if(tr==null){if(!(w.x>=0&&w.y>=0&&w.x<W&&w.y<H))return true;tr=m.fxb?m.fxb[w.y*W+w.x]:rfE(w.x,w.y)}if(m.fxb)return x>=0&&y>=0&&x<W&&y<H&&m.fxb[y*W+x]===tr;return rfE(x,y)===tr}catch(e){return true}}
+function rfTierOk(w,x,y){try{const m=M[cur];if(!m||!m.tiers||!w)return true;if(m.tiers[0]&&m.tiers[0].reg)return true; /* v408: na Ilha os 'tiers' são regiões (gelo, vulcão...), não andares: não trava */let tr=w.tier;if(tr==null){if(!(w.x>=0&&w.y>=0&&w.x<W&&w.y<H))return true;tr=m.fxb?m.fxb[w.y*W+w.x]:rfE(w.x,w.y)}if(m.fxb)return x>=0&&y>=0&&x<W&&y<H&&m.fxb[y*W+x]===tr;return rfE(x,y)===tr}catch(e){return true}}
 const RFFX={
 yb_serra:{de:[[12,65]],cut:[.42,.75],fx:[['Rasguinha','Lobatinho'],['Rasgamortalha','Lobuivo','Tucambico','Harpião','Curupira'],['Lobisomem','Matinteira']]},
 rth_lua2:{de:[[0,39]],cut:[.34,.67],fx:[['Rasguinha','Lobatinho'],['Rasgamortalha','Lobuivo','Tucambico','Harpião','Curupira'],['Lobisomem','Matinteira']]},
@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=407; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=408; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
