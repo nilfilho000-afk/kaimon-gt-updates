@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=406; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=407; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -36006,6 +36006,15 @@ function rtvViz(i,x,y,d){const m=M[i],c=rtvCont(i);if(!m||!c)return null;
   for(const[j,qx,qy]of G0){if(j===i)continue;const q=M[j];if(!q||q.in||q.dg||rtvCont(j)!==c)continue;const qw=q.Wg||q.W,qh=q.Hg||q.H;
    if(px>=qx&&px<qx+qw&&py>=qy&&py<qy+qh){const lx=Math.floor((px-qx)/qw*q.W),ly=Math.floor((py-qy)/qh*q.H);
     return[j,Math.max(1,Math.min(q.W-2,d===1?1:d===3?q.W-2:lx)),Math.max(1,Math.min(q.H-2,d===2?1:d===0?q.H-2:ly))]}}}
+ // v407 (Nilson 15/12: "passar por todas as cidades que têm cidade/hunt do lado"): se a linha reta não acha nada, procura
+ // o mapa mais perto naquele lado cuja faixa encosta na faixa deste mapa (mesmo desalinhado), e entra no ponto mais perto.
+ const mw=m.Wg||m.W,mh=m.Hg||m.H,hor=d===1||d===3,a0=hor?g[2]:g[1],a1=a0+(hor?mh:mw),TOL=150;let best=null,bd=1e9;
+ for(const[j,qx,qy]of G0){if(j===i)continue;const q=M[j];if(!q||q.in||q.dg||rtvCont(j)!==c)continue;const qw=q.Wg||q.W,qh=q.Hg||q.H;
+  const b0=hor?qy:qx,b1=b0+(hor?qh:qw);if(b1<a0-TOL||b0>a1+TOL)continue;
+  const dist=d===1?qx-(g[1]+mw):d===3?g[1]-(qx+qw):d===2?qy-(g[2]+mh):g[2]-(qy+qh);if(dist<-4||dist>RTV.alc)continue;
+  const pp=hor?gy:gx,cl=Math.max(b0+.5,Math.min(b1-.5,pp)),fora=Math.abs(cl-pp),sc=Math.max(0,dist)+fora*.5;if(sc<bd){bd=sc;best=[j,qx,qy,qw,qh,cl]}}
+ if(best){const[j,qx,qy,qw,qh,cl]=best,q=M[j];const lx=hor?(d===1?1:q.W-2):Math.floor((cl-qx)/qw*q.W),ly=hor?Math.floor((cl-qy)/qh*q.H):(d===2?1:q.H-2);
+  return[j,Math.max(1,Math.min(q.W-2,lx)),Math.max(1,Math.min(q.H-2,ly))]}
  return null}
 function rtvVoo(){try{if(typeof mnFly!=='function'||!mnFly())return false;const m=M[cur];if(!m||m.in)return false;
  const bx=P.x==0?3:P.x==W-1?1:-1,by=P.y==0?0:P.y==H-1?2:-1;if(bx<0&&by<0)return false;
