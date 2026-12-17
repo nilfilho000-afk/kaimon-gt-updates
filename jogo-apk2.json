@@ -1,7 +1,7 @@
 {
- "v": 417,
+ "v": 418,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "Nv 100 agora leva semanas",
- "sha": "d9ab588bcf2e7d286826c4a6719237a2aced4a1c130afad988007c0d281cdfc1",
- "sig": "pS334fCTgbZe3jSfIwF0As37PEysfn7BLn6KWzjmX3VeEOH9/5qlo0n6rLWB2OD8Qb0lEMYWBMSrN9wZIgOv+w=="
+ "notas": "Jogo mais liso no celular: chão desenhado aos poucos, sprites preparados antes, sem sombra do sol no modo Mínimo.",
+ "sha": "3b85a011882c3283b618f0dd1d7f716eefcdb9e1909cce0b3de79041245d8757",
+ "sig": "FKvINNsIr+GLyU1bx0c+HP55NecHX2dETwgjyNw4X8K1PEe9UI3PsT4AFYmjm6hZgTmLJ5kIzbZ9/ZQCfXzLlA=="
 }

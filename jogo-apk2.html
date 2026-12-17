@@ -9281,7 +9281,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=417; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=418; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -36900,5 +36900,66 @@ addEventListener('keydown',ev=>{if(KWIKI.on&&ev.key==='Escape'){wikiFecha();ev.s
 // botão no mapa grande
 setInterval(()=>{try{const t=document.querySelector('#mzap .mztools');if(!t||document.getElementById('mzwiki'))return;const b=document.createElement('button');b.id='mzwiki';b.title='Ver este lugar na wiki';
  b.setAttribute('aria-label','Ver este lugar na wiki');b.textContent='📖';b.onclick=ev=>{ev.stopPropagation();wikiAbre()};t.appendChild(b)}catch(e){}},1000);
+
+
+// ============================================================================
+// v418 (Nilson 17/12: "jogo ainda tá lagado, deixa o jogo mais liso" / "rodando meio travado")
+// Medição (celular simulado, processador 4× mais lento, Mata das Copaíbas com 25 selvagens, andando):
+//  • 15% do tempo: desenhar sprites NOVOS no meio do jogo (cada espécie × direção × passo). Cada um custa de 10 a 40 ms
+//    no celular — é o "tranco" quando aparece monstro novo ou ele vira para outro lado.
+//  • 18%: sombras do sol (das árvores e de cada Kaimon/pessoa, desenhadas de novo todo quadro).
+// No modo Mínimo (o do celular):
+//  1) sem as sombras do sol (as sombrinhas redondas embaixo de cada um continuam);
+//  2) os sprites dos monstros do mapa são feitos ANTES, nos momentos livres do celular (requestIdleCallback),
+//     assim que você entra no mapa — e durante o jogo o orçamento por quadro cai de 6 ms para 3 ms;
+// Fora do modo Mínimo só a parte 2 (fazer os sprites antes) vale.
+// ============================================================================
+var LISO={q:[],ult:-1,t:0,nk:0};
+// 1) sombras do sol
+if(typeof sunShadows==='function'){const _s=sunShadows;sunShadows=function(){if(typeof PMIN!=='undefined'&&PMIN.on)return;return _s.apply(this,arguments)}}
+if(typeof entShadows==='function'){const _e=entShadows;entShadows=function(){if(typeof PMIN!=='undefined'&&PMIN.on)return;return _e.apply(this,arguments)}}
+// 2) sprites feitos antes
+function lisoFila(){try{if(typeof pxQ!=='function'||!M[cur])return;const m=M[cur],nomes=new Set();
+ const z=m.z;if(z&&z.sp)for(const q of z.sp)nomes.add(q[0]);if(m.tiers)for(const t of m.tiers)for(const q of t.sp||[])nomes.add(q[0]);
+ for(const e of (typeof wild!=='undefined'?wild:[]))if(e&&e.n)nomes.add(e.n);for(const p of (G.party||[]))if(p&&p.n)nomes.add(p.n);
+ for(const n of nomes){if(!CF[n]||CF[n].p!=='mon')continue;for(const v of[0,1,2])for(const f of[0,1,3])LISO.q.push([n,v,f,false])}}catch(e){}}
+function lisoTrabalha(dl){try{let n=0;while(LISO.q.length&&n<40){const tr=dl&&dl.timeRemaining?dl.timeRemaining():8;if(tr<6&&!(dl&&dl.didTimeout&&n<2))break;
+  const[a,b,c,d]=LISO.q.shift();const k=a+b+'_'+c+sK(d);if(PXM[k])continue;PXM[k]=pxMapSprite(a,b,c,d);try{PXQS.delete(k)}catch(e){}n++}}catch(e){}
+ if(LISO.q.length)lisoAgenda()}
+function lisoAgenda(){try{if(window.requestIdleCallback)requestIdleCallback(lisoTrabalha,{timeout:1500});else setTimeout(()=>lisoTrabalha(null),60)}catch(e){}}
+setInterval(()=>{try{if(cur!==LISO.ult&&typeof mode!=='undefined'&&mode!=='title'){LISO.ult=cur;LISO.q.length=0;lisoFila();lisoAgenda()}}catch(e){}},700);
+// orçamento por quadro menor no Mínimo (o resto sai nos momentos livres)
+if(typeof RH0!=='undefined')RH0.push(function(){try{if(typeof PMIN!=='undefined'&&PMIN.on&&PXBUD>3)PXBUD=3}catch(e){}});
+// 3) chão em fatias. O chão é desenhado em blocos de 12×12 quadrados. Cada bloco novo custava de 300 a 500 ms
+//    no celular simulado, e era feito de uma vez só no quadro em que você chegava perto: era o "tranco" ao andar.
+//    Agora o bloco da frente é desenhado aos pouquinhos (alguns quadrados por quadro e nos momentos livres),
+//    na mesma ordem de antes, então o desenho final é idêntico. Se você chegar antes de terminar, ele termina na hora.
+var KCJ=null;
+function kchJobNovo(o,i,j){const m=o.m,x0=i*KCS,y0=j*KCS,x1=Math.min(m.W,x0+KCS)-1,y1=Math.min(m.H,y0+KCS)-1,c=document.createElement('canvas');
+ c.width=(x1-x0+1)*32;c.height=(y1-y0+1)*32;const x=c.getContext('2d');x.setTransform(2,0,0,2,-x0*32,-y0*32);x.imageSmoothingEnabled=false;
+ return{o,ch:o.ch,m,i,j,k:i+','+j,c,x,fg:null,x0,y0,y:Math.max(0,y0-KCM),ye:Math.min(m.H-1,y1+KCB),xa:Math.max(0,x0-KCM),xb:Math.min(m.W-1,x1+KCM),xx:-1,
+  sd:((m.seed||7)*7+1+i*131+j*977)|0,fim:0,erro:0}}
+function kchJobPasso(J,ms){if(J.fim)return;const sv=[T,mg,W,H,CITYR,FB,GTH,KSD,KFG],sd0=sd,rv=(typeof RVPM!=='undefined')?RVPM:null,m=J.m,t0=performance.now();
+ try{if(typeof RVPM!=='undefined')RVPM=m;T=m.T;W=m.W;H=m.H;mg=J.x;CITYR=m.cityr!=null?m.cityr:-1;FB=m.fb||15;GTH=m.gth||null;KSD=m.seed||0;sd=J.sd;
+  KFG=()=>{if(!J.fg){const f=document.createElement('canvas');f.width=J.c.width;f.height=J.c.height;f.x=f.getContext('2d');f.x.setTransform(2,0,0,2,-J.x0*32,-J.y0*32);f.x.imageSmoothingEnabled=false;J.fg=f}return J.fg.x};
+  if(J.xx<0)J.xx=J.xa;
+  while(J.y<=J.ye){tile(T[J.y][J.xx],J.xx,J.y);if(++J.xx>J.xb){J.xx=J.xa;J.y++}if(performance.now()-t0>ms)break}
+  if(J.y>J.ye){mg.font='bold 8px sans-serif';mg.textAlign='center';if(m.deco)m.deco();(m.embs||[]).forEach(a=>kemb(...a));mg.font='bold 8px sans-serif';mg.textAlign='center';(m.lbls||[]).forEach(a=>lbl(...a));J.fim=1}}
+ catch(e){J.erro=1;J.fim=1}
+ finally{J.sd=sd;sd=sd0;[T,mg,W,H,CITYR,FB,GTH,KSD,KFG]=sv;if(typeof RVPM!=='undefined')RVPM=rv}}
+function kchJobEntrega(J){if(KCJ===J)KCJ=null;const o=J.o,r={c:J.c,f:J.fg};
+ if(J.erro||o.dead||o.ch!==J.ch||o.ch[J.k]){kchSolta(r);return null}
+ try{if(typeof arvfTemArvore==='function'){const p=arvfTemArvore(J.m,J.i,J.j);if(p&&p[1]>=2&&!arvfCopaOk(r.f,p)){kchSolta(r);return null}}}catch(e){}
+ r.t=performance.now();o.ch[J.k]=r;KCQ.push([o,J.k]);kchTrim();return r}
+{const _g=KCh.prototype.get;KCh.prototype.get=function(i,j,mk){if(mk&&KCJ&&KCJ.o===this&&KCJ.k===i+','+j&&!this.ch[KCJ.k]){const J=KCJ;kchJobPasso(J,1e9);kchJobEntrega(J)}return _g.apply(this,arguments)}}
+{const _iv=KCh.prototype.inval;KCh.prototype.inval=function(){if(KCJ&&KCJ.o===this){kchSolta({c:KCJ.c,f:KCJ.fg});KCJ=null}return _iv.apply(this,arguments)}}
+function kchJobAnda(ms){const J=KCJ;if(!J)return;if(J.o!==MC||J.o.dead||J.o.ch!==J.ch){kchSolta({c:J.c,f:J.fg});KCJ=null;return}kchJobPasso(J,ms);if(J.fim)kchJobEntrega(J)}
+kPre=function(cx,cy,cw,ch,t){if(!(MC instanceof KCh))return;
+ if(!KCJ){if(t<KPT)return;const S=KCS*16,mg2=S*1.5,dx=(typeof P!=='undefined'&&P.px!=null)?DX[P.d|0]||0:0,dy=(typeof P!=='undefined')?DY[P.d|0]||0:0;
+  const a=Math.floor((cx-mg2)/S),b=Math.floor((cy-mg2)/S),c2=Math.floor((cx+cw+mg2)/S),d=Math.floor((cy+ch+mg2)/S),mx=cx+cw/2+dx*S,my=cy+ch/2+dy*S;
+  let best=null,bd=1e9;for(let j=Math.max(0,b);j<=d;j++)for(let i=Math.max(0,a);i<=c2;i++){if(i*KCS>=W||j*KCS>=H||MC.ch[i+','+j])continue;const dd=Math.abs((i+.5)*S-mx)+Math.abs((j+.5)*S-my);if(dd<bd){bd=dd;best=[i,j]}}
+  if(!best){KPT=t+250;return}KCJ=kchJobNovo(MC,best[0],best[1]);lisoChao()}
+ kchJobAnda((typeof PMIN!=='undefined'&&PMIN.on)?6:8)};
+function lisoChao(){try{if(window.requestIdleCallback)requestIdleCallback(function(dl){try{while(KCJ&&dl.timeRemaining()>3)kchJobAnda(Math.max(1,dl.timeRemaining()-2))}catch(e){}if(KCJ)lisoChao()},{timeout:400})}catch(e){}}
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
