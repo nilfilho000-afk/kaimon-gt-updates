@@ -9278,7 +9278,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=413; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=414; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34268,10 +34268,13 @@ var AMLGSP={
  serra:['Granizinho','Saraiva','Urubinho','Urubu','Pepitinha','Pepitão','Sininho','Badalo','Geadaço','Ouromaço'],
  vento:['Nimbinho','Nimbodrago','Carcarinho','Carcará','Jataizinha','Mamangava','Urubu','Carcaraio'],
  breu:['Gatuno','Gatumbra','Morceguinho','Morcegrito','Palhinha','Espantalho','Cochilo','Pesadelo','Pavinho','Lamparino']};
+// v414: a lista de cada mapa ganha a família inteira (as formas finais estavam faltando em algumas listas, e aí o mapa
+// ficava só com Nv 64–69 numa área de Nv 86–90)
+function amlgCadeia(n){const o=[n];let c=n,g=0;while(typeof SP==='object'&&SP[c]&&SP[c].ev&&g<3){c=SP[c].ev[0];o.push(c);g++}return o}
 (function(){if(typeof amCav!=='function'||typeof AMW==='undefined'||KI.am_lg_l1!=null)return;
  const LW=56,LH=56,CX=LW>>1,CY=LH>>1;
  for(const R of AMLG){
-  const nomes=[...new Set(R.sp.split('+').flatMap(k=>AMLGSP[k]||[]))].filter(n=>typeof SP==='object'&&SP[n]);
+  const nomes=[...new Set(R.sp.split('+').flatMap(k=>AMLGSP[k]||[]).flatMap(amlgCadeia))].filter(n=>typeof SP==='object'&&SP[n]);
   const st=n=>(typeof MSTAGE==='object'&&MSTAGE[n])|0,lv={};for(const n of nomes)lv[n]=st(n)===0?[36,39]:st(n)===1?[64,69]:R.l;
   const N=!!AMLG.find(q=>q.c===R.c&&q.r===R.r-1),S=!!AMLG.find(q=>q.c===R.c&&q.r===R.r+1),leste=R.c>2;
   R.N=N;R.S=S;R.lad=leste?'O':'L'; // lado do mapa novo que encosta na estrada principal
@@ -34347,7 +34350,7 @@ var AMDG=[
 (function(){if(typeof kdef!=='function'||typeof AMLGSP==='undefined'||KI.am_dg_mangue_1!=null)return;
  const DW=44,DH=32,st=n=>(typeof MSTAGE==='object'&&MSTAGE[n])|0,fin=n=>!(SP[n]&&SP[n].ev);
  for(const D of AMDG){
-  const nomes=[...new Set(D.sp.flatMap(k=>AMLGSP[k]||[]))].filter(n=>typeof SP==='object'&&SP[n]);
+  const nomes=[...new Set(D.sp.flatMap(k=>AMLGSP[k]||[]).flatMap(amlgCadeia))].filter(n=>typeof SP==='object'&&SP[n]);
   const finais=nomes.filter(fin);const lv={};for(const n of nomes)lv[n]=st(n)===0?[36,39]:st(n)===1?[64,69]:D.l;
   const time=(k,l0,l1,q)=>{const L=(AMLGSP[k]||[]).filter(n=>SP[n]&&fin(n));const t=[];for(let i=0;i<q;i++)t.push([L[(i*3+D.id.length)%L.length],l0+((i*(l1-l0+1))/q|0)]);return t};
   // planta de cada andar: 6 salões ligados em fila; sobe no 1º salão, desce no último
@@ -36861,5 +36864,32 @@ function mplRecebe(L,id){const now=performance.now();for(const it of L){if(!Arra
  if(e.x!==x||e.y!==y){const dist=Math.abs(e.x-x)+Math.abs(e.y-y);if(dist>3||e.px==null){e.x=e.px=e.fx=x;e.y=e.py=e.fy=y;e.mt=null}
   else{e.fx=e.px!=null?e.px:e.x;e.fy=e.py!=null?e.py:e.y;e.d=Math.abs(x-e.x)>Math.abs(y-e.y)?(x>e.x?1:3):(y>e.y?2:0);e.x=x;e.y=y;e.mt=now;e.mdur=240;e._lin=1}}}}
 {const _mr=mpRecebe;mpRecebe=function(q){try{if(q&&q.t==='wf'&&Array.isArray(q.L)){mplRecebe(q.L,q.id);return}}catch(e){}return _mr.apply(this,arguments)}}
+
+
+// ============================================================================
+// v414 (Nilson 16/12: ideia E da wiki, "faz tudo") — botão 📖 Wiki dentro do jogo.
+// No mapa grande (tecla M) aparece o botão 📖 na barra de ferramentas: ele abre a wiki por cima do jogo já no
+// Mapa-múndi clicável, no lugar onde você está (nível, monstros, recursos e masmorras daquele mapa).
+// Dentro de caverna/masmorra abre o mapa de fora por onde se entra. Fecha no ✕ ou no Esc; o jogo volta de onde estava.
+// ============================================================================
+var KWIKI={url:'https://kaimongt.com.br/wiki',on:0,m0:null};
+function wikiChave(){try{let i=cur,k=0;while(k<6){const m=M[i];if(!m)return null;if(!m.in&&!m.dg&&(m.key||'')&&!/^(rth_b3|am_dg_)/.test(m.key)&&(GW.some(q=>q[0]===i)||(typeof AMW!=='undefined'&&AMW.L&&AMW.L[m.key])))return m.key;
+  const pa=m.par;let j=null;if(pa&&typeof pa[0]==='number')j=pa[0];else if(pa&&typeof pa[0]==='string')j=KI[pa[0]];
+  if(j==null){for(const v of Object.values(m.p||{})){const q=v&&v[0];if(typeof q==='number'&&M[q]&&!M[q].in&&!M[q].dg){j=q;break}}}
+  if(j==null)return null;i=j;k++}}catch(e){}return null}
+function wikiAbre(hash){try{if(KWIKI.on)return;const h=hash||('#'+(wikiChave()?'mz-'+wikiChave():'mundi'));
+ try{if(typeof mzClose==='function'&&typeof MZ!=='undefined'&&MZ.on)mzClose()}catch(e){}
+ KWIKI.m0=typeof mode!=='undefined'?mode:'walk';try{mode='pc'}catch(e){}KWIKI.on=1;
+ const d=document.createElement('div');d.id='kgwiki';d.setAttribute('role','dialog');d.setAttribute('aria-label','Wiki Kaimon GT');
+ d.style.cssText='position:fixed;inset:0;z-index:99990;background:#0b0f1a;display:flex;flex-direction:column';
+ d.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#141a2e;color:#f4c850;font:700 15px system-ui,sans-serif"><span style="flex:1">📖 Wiki Kaimon GT</span>'
+  +'<button id="kgwikix" aria-label="Fechar a wiki" style="border:0;background:#2a3350;color:#fff;font-size:18px;width:38px;height:34px;border-radius:8px;cursor:pointer">✕</button></div>'
+  +'<iframe src="'+KWIKI.url+h+'" title="Wiki Kaimon GT" referrerpolicy="no-referrer" style="flex:1;width:100%;border:0;background:#fff"></iframe>';
+ document.body.appendChild(d);document.getElementById('kgwikix').onclick=wikiFecha}catch(e){console.error('wiki',e);wikiFecha()}}
+function wikiFecha(){const d=document.getElementById('kgwiki');if(d)d.remove();if(KWIKI.on){try{if(mode==='pc')mode=KWIKI.m0==='pc'?'walk':(KWIKI.m0||'walk')}catch(e){}}KWIKI.on=0}
+addEventListener('keydown',ev=>{if(KWIKI.on&&ev.key==='Escape'){wikiFecha();ev.stopPropagation();ev.preventDefault()}},true);
+// botão no mapa grande
+setInterval(()=>{try{const t=document.querySelector('#mzap .mztools');if(!t||document.getElementById('mzwiki'))return;const b=document.createElement('button');b.id='mzwiki';b.title='Ver este lugar na wiki';
+ b.setAttribute('aria-label','Ver este lugar na wiki');b.textContent='📖';b.onclick=ev=>{ev.stopPropagation();wikiAbre()};t.appendChild(b)}catch(e){}},1000);
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
