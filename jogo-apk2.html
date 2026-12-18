@@ -9281,7 +9281,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=420; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=421; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -28206,7 +28206,8 @@ RC288.checa=checa;
 setTimeout(checa,800);setInterval(checa,30000);
 lanEstado=function(){const a=lanAgora();
 if(evAtivo())return{k:'ev',txt:'🎉 Evento do recomeço · +50% EXP · +10% shiny · '+lanDur(LAN.ev.fim-a)};
-if(LAN.t&&a<LAN.t)return{k:'cd',txt:'⏳ O jogo recomeça em '+lanDur(LAN.t-a)};
+if(LAN.t&&a<LAN.t)return{k:'cd',txt:'⏳ O jogo recomeça em '+lanDur(LAN.t-a)+' · XP dos Kaimons ×4'};
+if(lanBeta())return{k:'beta',txt:'🚀 Beta: XP dos Kaimons ×4 até o lançamento'};
 return null};
 const OBG=`<p>🙏 <b>Obrigado a todo mundo que jogou o teste do Kaimon GT!</b> Ainda não deu para colocar o jogo na Play Store. Vamos trabalhar em melhorias para conseguir colocar ainda este ano.</p>`;
 const PRES=`<p>🎁 <b>Presente de quem já tinha conta</b> (1 vez, até o fim do mês do recomeço):<br>🎟️ <b>Passe Kaimon de 30 dias</b> (com VIP)<br>👕 <b>1 roupa de lançamento</b> (você escolhe entre duas)<br>◈ Os <b>Kaimon Coins que você comprou</b> voltam inteiros pelo Banco Kaimon</p>`;
@@ -34796,7 +34797,9 @@ function rtMorre(w,me){if(w._rtm)return;w._rtm=1;BRT.eng.delete(w);if(BRT.alvo==
  // próximo alvo: quem ainda está brigando com você
  for(const e of BRT.eng)if(e.hp>0&&wild.includes(e)){BRT.alvo=e;break}rtBarra()}
 // EXP sem a tela de batalha (sobe de nível, aprende golpe e evolui direto, com aviso)
-function rtGanha(m,x){try{if(G.party&&G.party.some(p=>p&&p.sh)&&x>0)x=Math.round(x*1.25)}catch(e){}
+// v421 (Nilson 17/12): sem bônus de XP por shiny no time; boost de XP do beta (×4) enquanto lanBeta() (desliga sozinho na data do lançamento/reset)
+var XPBETA=4;
+function rtGanha(m,x){try{if(x>0&&XPBETA>1&&(typeof lanBeta!=='function'||lanBeta()))x=Math.round(x*XPBETA)}catch(e){}
  m.xp+=x;let txt='+'+x+' EXP';while(m.lvl<100&&m.xp>=(m.lvl+1)**3){m.lvl++;const o=m.max;stats(m);m.hp+=m.max-o;learn(m);txt+=' · '+m.n+' Nv '+m.lvl;try{play('lvl')}catch(e){}
   const ev=SP[m.n].ev;if(ev&&!m.sh&&m.lvl>=ev[1]&&G.t.l>=40){const de=m.n;m.n=ev[0];dxm(m.n,2);const o2=m.max;stats(m);m.hp+=m.max-o2;learn(m);txt+=' · '+de+' evoluiu para '+m.n+'!'}}
  return txt}
