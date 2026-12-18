@@ -9281,7 +9281,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=421; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=422; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -13616,24 +13616,52 @@ sunP=function(){const m=M[cur];if(!m||m.in||m.dg)return null;const h=hrs(),S=sun
 if(h>S.rise&&h<S.set){const p=solPos(h),elg=Math.max(1.5,p.el*180/Math.PI),ct=1/Math.tan(elg*Math.PI/180),L=Math.max(.35,Math.min(2.4,ct*.9));
 const dx=-Math.sin(p.az),dy=Math.cos(p.az);return{sx:dx*1.15,sy:dy*.74,a:.27*Math.min(1,elg/9),L,el:elg,az:p.az*180/Math.PI}}
 return{sx:.3,sy:.5,L:.7,a:.07}};
-var SLV={E:240000,STEP:640,FD:700,tk:new Set(),fail:new Set(),seen:new Map()};
+var SLV={EP:540000,DS:5000,RESP:6,RAIO:6,STEP:640,FD:700,tk:new Set(),fail:new Set(),seen:new Map(),morte:new Map(),pts:{},fila:[],ft:0};
 function svNow(){return Date.now()+((typeof GCL!=='undefined'&&GCL.skew)||0)}
 function svHash(s){let h=2166136261>>>0;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0}
 function svRng(a){return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function svOn(){try{return!window.KGT_SELV_LOCAL&&M[cur]&&M[cur].z&&M[cur].z.cap>0}catch(e){return false}}
 function svCap(){return Math.max(1,(M[cur].z.cap|0)||1)}
-function svFase(s){return(svHash(cur+'/'+s)%1000)/1000*SLV.E}
-function svWin(s){return Math.floor((svNow()+svFase(s))/SLV.E)}
-function svW0(s,cap,w){return w*SLV.E-svFase(s)}
-function svVale(k){const p=k.split(':');return p.length===3&&+p[0]===cur&&svWin(+p[1])===+p[2]}
-{const _sp=spawn;spawn=function(){if(!svOn())return _sp.apply(this,arguments);
-const cap=svCap(),occ=new Set(wild.filter(e=>e.sid).map(e=>e.sl));let nf=0;
-for(let s=0;s<cap;s++){if(occ.has(s))continue;const w=svWin(s,cap),key=cur+':'+s+':'+w;if(SLV.tk.has(key)||SLV.fail.has(key))continue;
-const real=wild,z=M[cur].z,must=z.must,mr=Math.random,oc=occAt,px=P.x,py=P.y;let e=null;
-wild=[];if(must)z.must=0;Math.random=svRng(svHash(key));occAt=()=>false;P.x=P.y=-9999;
-try{SLV.cs=s;_sp.apply(this,arguments);e=wild[wild.length-1]||null}catch(x){}finally{SLV.cs=null;wild=real;if(must)z.must=must;Math.random=mr;occAt=oc;P.x=px;P.y=py}
-if(e){real.push(e);Object.assign(e,{sid:key,sl:s,_w0:svW0(s,cap,w),_k:0,t:1e15,hx:e.x,hy:e.y,_fi:performance.now()});if(!(e.r>0))e.r=3;svAnda(e,svNow(),1);if(++nf>=4)return;continue}
-SLV.fail.add(key)}}}
+function svFase(s){return(svHash(cur+'/'+s)%1000)/1000*SLV.EP}
+// chave do monstro vivo da vaga s ('mapa:vaga:N'); null = morreu e está esperando os 30 s para nascer de novo.
+// N >= 1e8: nasceu depois de uma morte (N = bloco de 5 s em que nasceu); N menor: troca dos 9 minutos.
+function svChave(s,now){now=now||svNow();const d=SLV.morte.get(cur+':'+s);
+if(d!=null){const b=d+SLV.RESP,t0=b*SLV.DS;if(now<t0)return null;if(now-t0<SLV.EP)return cur+':'+s+':'+b}
+return cur+':'+s+':'+Math.floor((now+svFase(s))/SLV.EP)}
+function svW0(s,n){return n>=1e8?n*SLV.DS:n*SLV.EP-svFase(s)}
+function svVale(k){const p=String(k).split(':');return p.length===3&&+p[0]===cur&&svChave(+p[1])===String(k)}
+function svMorte(mk,D){const o=SLV.morte.get(mk);if(o==null||D>o)SLV.morte.set(mk,D);if(SLV.morte.size>5000)SLV.morte.clear()}
+// o monstro 'k' morreu aqui (capturado/derrotado): marca e avisa o servidor (1 aviso a cada 1,6 s, o limite dele)
+function svMorreu(k){try{k=String(k);if(SLV.tk.has(k))return;SLV.tk.add(k);const p=k.split(':');if(p.length!==3)return;const D=Math.floor(svNow()/SLV.DS);
+svMorte(p[0]+':'+p[1],D);SLV.fila.push(p[0]+':'+p[1]+':'+D);svFila()}catch(e){}}
+function svFila(){if(SLV.ft||!SLV.fila.length)return;const k=SLV.fila.shift();try{mpManda({t:'w',k})}catch(e){}SLV.ft=setTimeout(()=>{SLV.ft=0;svFila()},1600)}
+// chegou aviso do servidor (morte de alguém): 'mapa:vaga:D' com D >= 1e8
+function svRecebe(k){k=String(k);SLV.tk.add(k);const p=k.split(':');if(p.length!==3||!(+p[2]>=1e8))return;svMorte(p[0]+':'+p[1],+p[2]);
+if(+p[0]!==cur)return;const s=+p[1];for(const e of wild)if(e&&e.sid&&e.sl===s&&e.sid!==svChave(s))SLV.tk.add(e.sid)}
+{const _sp=spawn;
+// roda o sorteio original sem depender do que cada jogo tem na tela (lista vazia, ninguém ocupando, jogador longe)
+// f = {n, tier}: força a espécie (e a faixa) do ponto
+const sorteia=(args,s,seed,f)=>{const real=wild,m=M[cur],z=m.z,must=z.must,mr=Math.random,oc=occAt,px=P.x,py=P.y,tiers=m.tiers,zsp=z.sp;let e=null;
+wild=[];if(must)z.must=0;Math.random=svRng(svHash(seed));occAt=()=>false;P.x=P.y=-9999;
+try{if(f){SLV.cs=null;if(tiers){const t=tiers.find(q=>q.L===f.tier)||tiers[0];m.tiers=[Object.assign({},t,{sp:[[f.n,1]],cap:999,fl:0})]}else z.sp=[[f.n,1]]}else SLV.cs=s;
+_sp.apply(this,args);e=wild[wild.length-1]||null}catch(x){e=null}
+finally{SLV.cs=null;wild=real;if(must)z.must=must;Math.random=mr;occAt=oc;P.x=px;P.y=py;m.tiers=tiers;z.sp=zsp}
+return e}; // (a espécie pode sair evoluída/pré-evoluída conforme o nível sorteado: mesma família)
+// os pontos fixos do mapa: espécie e lugar de cada vaga (afastados uns dos outros quando dá)
+const pontos=(args,cap)=>{const ck=cap+'|'+W+'x'+H;const c=SLV.pts[cur];if(c&&c.k===ck)return c.L;const L=[];
+for(let s=0;s<cap;s++){let b=null;for(let t=0;t<6;t++){const e=sorteia(args,s,cur+':'+s+':fixo'+t,null);if(!e||(typeof mbSeguro==='function'&&mbSeguro(e.x,e.y)))continue;b=e;if(L.every(q=>!q||Math.abs(q.x-e.x)+Math.abs(q.y-e.y)>=4))break}
+L.push(b?{n:b.n,x:b.x,y:b.y,tier:b.tier}:null)}
+SLV.pts[cur]={k:ck,L};return L};
+spawn=function(){if(!svOn())return _sp.apply(this,arguments);
+const args=arguments,cap=svCap(),now=svNow(),occ=new Set(wild.filter(e=>e.sid).map(e=>e.sl)),P0=pontos(args,cap);let nf=0;
+for(let s=0;s<cap;s++){if(occ.has(s))continue;const pt=P0[s];if(!pt)continue;const key=svChave(s,now);if(!key||SLV.tk.has(key)||SLV.fail.has(key))continue;
+if(SLV.seen.get(key)===cur){SLV.seen.delete(key);svMorreu(key);continue} // estava vivo e sumiu (capturado/derrotado): é morte
+const e=sorteia(args,s,key,pt);if(!e){SLV.fail.add(key);continue}
+// nasce num dos 4 quadrados do ponto (2×2) e anda por perto
+const R=svRng(svHash(key+'#nasce')),C=[[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>[pt.x+a,pt.y+b]).filter(([x,y])=>x<W&&y<H&&T[y]&&OK.has(T[y][x])&&!(typeof mbSeguro==='function'&&mbSeguro(x,y)));
+const c=C.length?C[R()*C.length|0]:[pt.x,pt.y];
+wild.push(e);Object.assign(e,{x:c[0],y:c[1],px:c[0],py:c[1],sid:key,sl:s,_w0:svW0(s,+key.split(':')[2]),_k:0,t:1e15,hx:pt.x,hy:pt.y,r:SLV.RAIO,_fi:performance.now()});
+svAnda(e,now,1);if(++nf>=4)return}}}
 function svCaca(e,now){try{if(typeof mnSafe==='function'&&mnSafe())return false;if(!(e.lvl>=40)||typeof AGR==='undefined')return false;const d=Math.abs(e.x-P.x)+Math.abs(e.y-P.y);if(d>(AGR[e.n]?11:7)||d<=1)return false;
 if(e._ct&&now<e._ct)return true;e._ct=now+(AGR[e.n]?300:450);const dd=Math.abs(P.x-e.x)>Math.abs(P.y-e.y)?(P.x>e.x?1:3):(P.y>e.y?2:0),nx=e.x+DX[dd],ny=e.y+DY[dd];
 if(nx<0||ny<0||nx>=W||ny>=H||!T[ny]||!OK.has(T[ny][nx])||!free(nx,ny))return true;e.d=dd;e.fx=e.x;e.fy=e.y;e.x=nx;e.y=ny;e.mt=performance.now();e.mdur=AGR[e.n]?280:380;return true}catch(x){return false}}
@@ -13654,10 +13682,10 @@ if(e._fo){if(e._fo&&!SLV.tk.has(e.sid)&&wildEmUso(e)){e._fo=0}else{if(e!==emB&&p
 if(chk&&(SLV.tk.has(e.sid)||(!svVale(e.sid)&&!wildEmUso(e)))&&e!==emB){e._fo=performance.now();continue}
 if(e!==emB)svAnda(e,now)}
 if(!chk)return;const vivos=new Set();for(const e of wild)if(e&&e.sid)vivos.add(e.sid);
-for(const[k,c]of SLV.seen){if(c!==cur||vivos.has(k))continue;SLV.seen.delete(k);if(!SLV.tk.has(k)&&svVale(k)){SLV.tk.add(k);try{mpManda({t:'w',k})}catch(x){}}}
+for(const[k,c]of SLV.seen){if(c!==cur||vivos.has(k))continue;SLV.seen.delete(k);if(!SLV.tk.has(k)&&svVale(k))svMorreu(k)}
 for(const k of vivos)SLV.seen.set(k,cur);
 if(SLV.tk.size>3000)SLV.tk.clear();if(SLV.fail.size>3000)SLV.fail.clear()}catch(e){}});
-{const _mr=mpRecebe;mpRecebe=function(q){try{if(q&&q.t==='w'&&q.k){SLV.tk.add(String(q.k));return}if(q&&q.t==='wl'&&Array.isArray(q.ks)){for(const k of q.ks)SLV.tk.add(String(k));return}}catch(e){}return _mr.apply(this,arguments)}}
+{const _mr=mpRecebe;mpRecebe=function(q){try{if(q&&q.t==='w'&&q.k){svRecebe(q.k);return}if(q&&q.t==='wl'&&Array.isArray(q.ks)){for(const k of q.ks)svRecebe(k);return}}catch(e){}return _mr.apply(this,arguments)}}
 function svAlfa(e){if(!e||!e.sid)return 1;const t=performance.now();if(e._fo)return Math.max(0,1-(t-e._fo)/SLV.FD);if(e._fi){const a=(t-e._fi)/SLV.FD;if(a>=1){e._fi=0;return 1}return Math.max(0,a)}return 1}
 {const _ei=entImg;entImg=function(e){const q=_ei.apply(this,arguments);try{const a=svAlfa(e);if(a<1){SLV._ga=g.globalAlpha;g.globalAlpha=SLV._ga*a}}catch(x){}return q}}
 {const _go=grassOver;grassOver=function(){try{return _go.apply(this,arguments)}finally{if(SLV._ga!=null){g.globalAlpha=SLV._ga;SLV._ga=null}}}}
@@ -25682,10 +25710,10 @@ return MB29.seg.S.has(x+','+y)}catch(e){return false}}
 function mbCap(){try{const m=M[cur],z=m&&m.z;if(!z)return 0;const ck=String(z.b)+'|'+(z.cap|0)+'|'+W+'x'+H;if(z.c29T===T&&z.c29k===ck&&M[cur].T===T)return z.c29;
 const c0=z.cap|0;let area=0;const b=z.b||[0,0,W-1,H-1];
 for(let y=Math.max(0,b[1]);y<=Math.min(H-1,b[3]);y++){const r=T[y];if(!r)continue;for(let x=Math.max(0,b[0]);x<=Math.min(W-1,b[2]);x++)if(OK.has(r[x])&&!mbSeguro(x,y))area++}
-const c=Math.max(1,Math.min(Math.round(c0*.5),Math.max(2,Math.floor(area/90))));z.c29=Math.min(c,c0||c);if(M[cur].T===T){z.c29T=T;z.c29k=ck}return z.c29}catch(e){return 1}}
+const c=Math.max(1,Math.min(Math.round(c0*.75),Math.max(2,Math.floor(area/60)))); /* v422: hunt mais cheia (era metade das vagas e 1 a cada 90 quadrados) */z.c29=Math.min(c,c0||c);if(M[cur].T===T){z.c29T=T;z.c29k=ck}return z.c29}catch(e){return 1}}
 if(typeof svCap==='function'){const _c=svCap;svCap=function(){const c=mbCap();return c>0?c:_c()}}
 {const _sp=spawn;spawn=function(){try{const c=mbCap();if(c&&wild.length>=c)return}catch(e){}const n0=wild.length;const r=_sp.apply(this,arguments);
-try{for(let i=wild.length-1;i>=n0;i--){const e=wild[i];if(e&&(mbSeguro(e.x,e.y)||mbApertado(e,i))){if(e.sid&&typeof SLV!=='undefined')SLV.fail.add(e.sid);wild.splice(i,1)}}}catch(e){}return r}}
+try{for(let i=wild.length-1;i>=n0;i--){const e=wild[i];if(e&&(mbSeguro(e.x,e.y)||(!e.sid&&mbApertado(e,i)))){if(e.sid&&typeof SLV!=='undefined')SLV.fail.add(e.sid);wild.splice(i,1)}}}catch(e){}return r}}
 function mbApertado(e,iq){let n=0;for(let k=0;k<wild.length;k++){if(k===iq)continue;const o=wild[k];if(Math.abs(o.x-e.x)<=3&&Math.abs(o.y-e.y)<=3&&++n>=2)return true}return false}
 if(typeof svTick==='function'){const _t=svTick;svTick=function(e){const ox=e.x,oy=e.y,r=_t(e);if(r&&mbSeguro(e.x,e.y)&&!mbSeguro(ox,oy)){e.x=ox;e.y=oy;e._rn=0;e._ps=1;return 0}return r}}
 if(typeof svCaca==='function')svCaca=function(e,now){try{if(typeof mnSafe==='function'&&mnSafe())return false;if(!(e.lvl>=40)||typeof AGR==='undefined')return false;
@@ -35258,7 +35286,7 @@ addEventListener('keydown',ev=>{try{if(!BRT.on||mode!=='walk'||(ev.target&&ev.ta
 //    Os passivos só brigam se você bater neles ou usar o Provocar.
 //  • Os monstros andam um passo a cada 0,48 s (v391; era 0,27 s, rápido demais) e cada um pega uma vaga ao redor dele
 //    (primeiro as 8 em volta, depois a roda de fora), em vez de fazer fila atrás.
-RTBAL.agro=4;RTBAL.solta=10;RTBAL.passo=480;RTBAL.areaF=1;RTBAL.areaN=.1;RTBAL.areaCd=2; // v396: área divide o dano (8 bichos → 59% em cada) e recarga ×2 (era ×1,35) · v395: só os agressivos puxam sozinhos (rtAgressivo, k_rt_box.js)
+RTBAL.agro=6;RTBAL.agroP=4;RTBAL.max=8;RTBAL.solta=10; /* v422 (Nilson 17/12, fechar box): bravos puxam a 6, passivos a 4; no máximo 8 em cima de você, o 9º só vem quando um morrer */ RTBAL.passo=480;RTBAL.areaF=1;RTBAL.areaN=.1;RTBAL.areaCd=2; // v396: área divide o dano (8 bichos → 59% em cada) e recarga ×2 (era ×1,35) · v395: só os agressivos puxam sozinhos (rtAgressivo, k_rt_box.js)
 // ---------- captura sem travar ----------
 (function(){const st=document.createElement('style');st.textContent=
  '#rtcap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 238px);z-index:7;background:#141a2af2;border:2px solid #b07aff;border-radius:12px;padding:6px 8px;color:#fff;font:700 12px system-ui,sans-serif;display:none;max-width:94vw;box-shadow:0 4px 14px #0008}'+
@@ -35280,8 +35308,11 @@ function rtEmpilha(){try{const bar=document.getElementById('rtbar'),al=document.
  if(d0&&d0.style.display!=='none')d0.style.bottom=Math.round(innerHeight-topo+6)+'px'}catch(e){}}
 setInterval(()=>{rtEmpilha();rtCapAtual();try{document.body.classList.toggle('rtcel',rtCel())}catch(e){}},250);
 // ---------- puxar mais fácil (troca o raio de 4 por 7 e o de soltar de 12 por 14) ----------
-setInterval(()=>{try{if(!BRT.on||mode!=='walk'||!rtMe())return;for(const e of wild){if(e.hp<=0||e._rtm||e.n==='Cortaúva'||BRT.eng.has(e))continue;
-  if((typeof rtAgressivo!=='function'||rtAgressivo(e))&&Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=RTBAL.agro&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))){BRT.eng.add(e);e.t=rtNow()+999999;if(!BRT.alvo)BRT.alvo=e}}
+function rtEngN(){let n=0;for(const e of BRT.eng)if(e.hp>0&&!e._rtm&&wild.includes(e))n++;return n}
+setInterval(()=>{try{if(!BRT.on||mode!=='walk'||!rtMe())return;let n=rtEngN();if(n>=RTBAL.max)n=RTBAL.max;
+ const L=wild.filter(e=>!(e.hp<=0||e._rtm||e.n==='Cortaúva'||e._fo||BRT.eng.has(e))).map(e=>[e,Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))]).sort((a,b)=>a[1]-b[1]);
+ for(const[e,d]of L){if(n>=RTBAL.max)break;const bravo=typeof rtAgressivo!=='function'||rtAgressivo(e);
+  if(d<=(bravo?RTBAL.agro:RTBAL.agroP)&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))){BRT.eng.add(e);e.t=rtNow()+999999;if(!BRT.alvo)BRT.alvo=e;n++}}
  for(const e of[...BRT.eng])if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))>RTBAL.solta||(typeof rfTierOk==='function'&&!rfTierOk(e,P.x,P.y))){BRT.eng.delete(e);e.t=0;if(BRT.alvo===e)BRT.alvo=null}}catch(e){}},250);
 // ---------- cercar o Kaimon: cada monstro pega uma vaga em volta dele e anda mais rápido ----------
 const RTVAGA=(()=>{const a=[];for(let r=1;r<=3;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===r)a.push([dx,dy,r]);return a})();
@@ -36603,8 +36634,8 @@ function rtBxFlush(){const f=RTBX.fila;RTBX.fila=null;if(!f)return;
 // ---------- provocar ----------
 function rtProvocar(){if(!BRT.on||mode!=='walk')return;if(rtMontadoBloqueia())return;const me=rtMe();if(!me){toast('Nenhum Kaimon pode lutar agora.');return}const t=rtNow();
  if(t<RTBX.prov){toast('📣 Provocar volta em '+Math.ceil((RTBX.prov-t)/1000)+' s.');return}
- const L=wild.filter(e=>e.hp>0&&!e._rtm&&!e._rtPvP&&Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=6&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y)));
- if(!L.length){toast('📣 Nenhum selvagem perto para provocar.');return}
+ const vagas=Math.max(0,(RTBAL.max||8)-(typeof rtEngN==='function'?rtEngN():0));const L=wild.filter(e=>e.hp>0&&!e._rtm&&!e._rtPvP&&!BRT.eng.has(e)&&Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=6&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))).sort((a,b)=>rtDist([a.x,a.y],[P.x,P.y])-rtDist([b.x,b.y],[P.x,P.y])).slice(0,vagas);
+ if(!L.length){toast(vagas?'📣 Nenhum selvagem perto para provocar.':'📣 Já tem '+(RTBAL.max||8)+' selvagens em cima de você.');return}
  RTBX.prov=t+8000;try{rtPoeLado(L[0])}catch(e){}for(const e of L){BRT.eng.add(e);e.t=rtNow()+999999}if(!BRT.alvo||!wild.includes(BRT.alvo))BRT.alvo=L.sort((a,b)=>rtDist([a.x,a.y],[P.x,P.y])-rtDist([b.x,b.y],[P.x,P.y]))[0];
  try{rtAnel(P.px,P.py,6,'punch')}catch(e){}try{rtNum(P.px,P.py-.6,'📣 '+L.length+' provocados!','#ffd23a')}catch(e){}try{play('select')}catch(e){}rtBxBotoes();rtBarra()}
 // ---------- combo automático ----------
@@ -36857,7 +36888,7 @@ function mplManda(){try{if(typeof MP==='undefined'||!MP.ws||MP.ws.readyState!==1
  // monstro da minha luta que sumiu do mapa (morreu ou foi capturado): avisa todo mundo na hora
  const vivos=new Set();for(const e of wild)if(e&&e.sid&&!(e.hp<=0))vivos.add(e.sid);
  for(const[k,v]of MPL.meus){if(vivos.has(k))continue;MPL.meus.delete(k);if(now-v[2]>10000||k.split(':')[0]!==String(cur)||(typeof svVale==='function'&&!svVale(k)))continue; // saí do mapa ou a vaga acabou: não é morte
- if(L.length<8)L.push([k,v[0],v[1],0]);try{if(typeof SLV!=='undefined'&&SLV.tk)SLV.tk.add(k);mpManda({t:'w',k})}catch(x){}}
+ if(L.length<8)L.push([k,v[0],v[1],0]);try{if(typeof svMorreu==='function')svMorreu(k);else{if(typeof SLV!=='undefined'&&SLV.tk)SLV.tk.add(k);mpManda({t:'w',k})}}catch(x){}}
  if(L.length&&mpManda({t:'wf',L}))MPL.tx++;if(MPL.ult.size>300)MPL.ult.clear()}catch(e){}}
 setInterval(mplManda,250);
 // quem tirou vida de um monstro agora fica "dono" da notícia por 3 s (para avisar a queda certinha)

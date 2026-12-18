@@ -1,7 +1,7 @@
 {
- "v": 421,
+ "v": 422,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "Boost do beta: Kaimons ganham 4x mais XP até o lançamento. Shiny no time não dá mais bônus de XP.",
- "sha": "e1e0b5f59dcac8cb54230bad621c8587c597681a48220150ec378e6dc22ad110",
- "sig": "eN/4Nm7O9Ne4NAJF3uajoxP0ms9q3HU8Ho4xEk0L1pm7QTm+fuQxpidsMD38LTLQ0d5h02mcUqTQ+9p3Tvlb4w=="
+ "notas": "Respawn fixo (30 s), hunts mais cheias e fechar box com até 8 monstros.",
+ "sha": "1007a169b6dded9374a0d07724638027cf73e854262ea58473909bfa2c32f26a",
+ "sig": "5LQHLeUfUMiMyJDj+FPuRbyaDtX2moPMn51S8hmnbPV6jNF6L/ZqzkujBAsF1+jR4wWRXgYkizbhe8hNo4P91w=="
 }
