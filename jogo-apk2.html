@@ -9281,7 +9281,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=419; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=420; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -35713,7 +35713,7 @@ function rtbF(l,a,b,l0,l1){l0=l0||20;l1=l1||50;return l<=l0?a:l>=l1?b:a+(b-a)*(l
 // v417 (Nilson 16/12: "tem que deixar mais difícil, levar umas semanas pra pegar lvl 100"): até o Nv 35 igual (começo rápido);
 // depois a EXP por abate cai forte: 45% no Nv 35 → 5% no Nv 50 → 1,4% no Nv 70 → 0,4% no Nv 90 em diante (da batalha por turno).
 // Conta (caçando sem parar, box cheia, 8 a 12 abates por minuto): do Nv 1 ao 100 umas 47 a 70 horas; só do 90 ao 100, 23 a 34 h.
-function rtbXp(l){return l<=20?1.3:l<35?1.3+(.45-1.3)*(l-20)/15:l<50?rtbF(l,.45,.05,35,50):l<70?rtbF(l,.05,.014,50,70):rtbF(l,.014,.004,70,90)}
+function rtbXp(l){return 1.3*(l<=20?1.3:l<35?1.3+(.45-1.3)*(l-20)/15:l<50?rtbF(l,.45,.05,35,50):l<70?rtbF(l,.05,.014,50,70):rtbF(l,.014,.004,70,90))} // v420: +30% (Nilson 17/12)
 function rtbAjusta(l){RTBAL2.hp=rtbF(l,1.2,1,20,45)*RTVIDA;RTBAL2.xp=rtbXp(l);RTBAL2.mo=rtbF(l,.4,.9,50,70);RTBAL2.tr=rtbF(l,.4,.9,50,70);RTBAL2.drop=rtbF(l,.35,.8,50,70);RTBAL.xpF=RTBAL2.xp;RTBAL.trF=RTBAL2.tr}
 rtbAjusta(5);
 // vida extra dos selvagens (só os comuns; chefes, lendas e treinadores ficam como estão)
