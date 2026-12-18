@@ -9281,7 +9281,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=422; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=423; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -24926,7 +24926,7 @@ MORRO_B1.push(
 const MB1_BOCA=597,MB1_PLACA=596;SOLID.add(MB1_PLACA);if(typeof MCOL==='object'){MCOL[MB1_BOCA]='#1a1418';MCOL[MB1_PLACA]='#8a7a66'}
 const mb1Aqui=()=>{const m=M[cur];return m&&MORRO_B1.find(B=>B.k===m.key)};
 // chão da boca: terra batida escura (o buraco em si é desenhado por cima, inteiro, para ficar grande e contínuo)
-var MB1G=new WeakMap();const mb1Chao=(X,Y)=>{try{if(typeof ybBase==='function'&&/^yb_/.test((M[cur]&&M[cur].key)||'')){ybBase(X,Y);return}const o=MB1G.get(T),v=o&&o[X+','+Y];hdGround(v!=null?v:gbase(X,Y),X,Y)}catch(e){}};
+var MB1G=new WeakMap();const mb1Chao=(X,Y)=>{try{if(typeof ybBase==='function'&&/^yb_/.test((M[cur]&&M[cur].key)||'')){ybBase(X,Y);return}const o=MB1G.get(T),v=o&&o[X+','+Y];const u=v!=null?v:gbase(X,Y);if(u!==MB1_BOCA&&u!==MB1_PLACA&&typeof tile==='function')tile(u,X,Y);else hdGround(u,X,Y)}catch(e){}}; // v423: o chão por baixo é desenhado igual ao do lado (no Serra do Fogo ficava um quadrado preto)
 TWX[MB1_BOCA]=function(X,Y){mb1Chao(X,Y);mg.fillStyle='rgba(28,22,18,.45)';mg.fillRect(X*16,Y*16,16,16)};
 TWX[MB1_PLACA]=function(X,Y){mb1Chao(X,Y);const x=mg,ox=X*16,oy=Y*16,R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(ox+a,oy+b,w,h)};
  R(5,13,6,2,'rgba(0,0,0,.25)');R(3,1,10,12,'#5e5244');R(4,2,8,10,'#8a7a66');R(5,3,6,8,'#a8987e');R(6,4,4,1,'#3a3128');R(7,6,2,1,'#3a3128');R(6,8,4,1,'#3a3128');R(7,9,2,1,'#3a3128');R(2,11,12,3,'#5e5244');R(3,10,2,1,'#5a9a42');R(11,10,2,1,'#5a9a42')};
@@ -24950,12 +24950,18 @@ TWI[MB1_PLACA]=function(){const B=mb1Aqui();if(!B)return;const ci=KI[B.k+'_b1'],
  <p><small><b>Andar -1:</b> só as evoluções finais, Nv ${L1[0]} a ${L1[1]}, em bando.<br><b>Andar -2:</b> desce pela escada no fundo do -1. Mais fundo e com ainda mais monstros, Nv ${L2[0]} a ${L2[1]}.<br>Venha com o time curado!</small></p>`+btn('⬇ Descer agora','closeUI();mb1Descer()')+btn('Fechar','closeUI()'))};
 function mb1Descer(){const B=mb1Aqui();if(!B)return;const ci=KI[B.k+'_b1'];if(ci==null)return;setMap(ci,40,54);const c=M[ci],x=c.big?40:20,y=c.big?54:27;P.x=P.px=P.fx=x;P.y=P.py=P.fy=y;try{hud()}catch(e){}}
 // por cima do mapa (embaixo dos personagens): o buraco, olhos piscando, névoa saindo e brilho quando você chega perto
-RH0.push(function(cx,cy,t){try{const B=mb1Aqui();if(!B)return;const ox=B.e[0]*16+8,oy=B.e[1]*16;g.save();g.translate(-cx,-cy);g.imageSmoothingEnabled=false;
- g.drawImage(mb1Boca(B),ox-34,oy-46,68,60);
- const d=Math.abs(P.x-B.e[0])+Math.abs(P.y-B.e[1]);if(d<=4){const a=.16+.1*Math.sin(t/250);const gl=g.createRadialGradient(ox,oy-12,4,ox,oy-12,34);gl.addColorStop(0,'rgba(255,240,200,0)');gl.addColorStop(.7,'rgba(255,240,200,'+a+')');gl.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=gl;g.fillRect(ox-40,oy-50,80,70)}
+// v423 (Nilson 18/12): nos 4 morros de Pindorama a boca fica encaixada no paredão (2 quadradinhos abaixo) e o paredão continua inteiro;
+// nas grutas de Ybyporã e Amanara a parte de cima do arco é desenhada de novo por cima do paredão (antes o paredão tampava o arco e a boca virava um retângulo)
+function mb1Enc(B){return!B.yb&&!/^am_/.test(B.k)}
+function mb1Pinta(B,cx,cy,t,so){const ox=B.e[0]*16+8,oy=B.e[1]*16+(mb1Enc(B)?32:0);g.save();g.translate(-cx,-cy);g.imageSmoothingEnabled=false;
+if(so){g.beginPath();g.rect(ox-40,oy-70,80,70);g.clip()}
+g.drawImage(mb1Boca(B),ox-34,oy-46,68,60);
+ const d=Math.abs(P.x-B.e[0])+Math.abs(P.y-B.e[1]);if(d<=4&&!so){const a=.16+.1*Math.sin(t/250);const gl=g.createRadialGradient(ox,oy-12,4,ox,oy-12,34);gl.addColorStop(0,'rgba(255,240,200,0)');gl.addColorStop(.7,'rgba(255,240,200,'+a+')');gl.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=gl;g.fillRect(ox-40,oy-50,80,70)}
  for(const[k,a,b]of[[0,-12,-20],[1,6,-14],[2,-3,-6],[3,13,-24],[4,-17,-9]]){const fase=((t/1000)+k*1.9)%6;if(fase<1.8&&!(fase>.8&&fase<.95)){g.fillStyle=B.olho;g.globalAlpha=Math.min(1,fase*3,(1.8-fase)*3);g.fillRect(ox+a,oy+b,1.4,1.1);g.fillRect(ox+a+3.2,oy+b,1.4,1.1);g.globalAlpha=1}}
  for(let k=0;k<4;k++){const f=((t/2800)+k/4)%1;g.fillStyle='rgba(200,200,210,'+(.16*(1-f))+')';g.beginPath();g.ellipse(ox+Math.sin(k*2+t/900)*8,oy+4-f*24,4+f*8,2+f*3,0,0,6.2832);g.fill()}
- g.restore()}catch(e){}});
+ g.restore()}
+RH0.push(function(cx,cy,t){try{const B=mb1Aqui();if(B)mb1Pinta(B,cx,cy,t,0)}catch(e){}});
+RH2.push(function(cx,cy,t){try{const B=mb1Aqui();if(B&&!mb1Enc(B))mb1Pinta(B,cx,cy,t,1)}catch(e){}});
 // chegando lá embaixo: faixa avisando
 {const _sm=setMap;setMap=function(i){const r=_sm.apply(this,arguments);try{const m=M[i],q=/_b([12])$/.exec(m&&m.key||'');const BB=q&&MORRO_B1.find(B=>m.key.startsWith(B.k+'_'));if(BB)setTimeout(()=>{try{const L=q[1]==='1'?(BB.l1||[72,84]):(BB.l2||[78,90]);ban='⬇ Andar -'+q[1]+' · Nv '+L[0]+'–'+L[1];banT=performance.now()+3200}catch(e){}},700)}catch(e){}return r}}
 function mb1Caves(B,pt){const k1=B.k+'_b1',k2=B.k+'_b2',ex=pt[1],ey=pt[2],l1=B.l1||[72,84],l2=B.l2||[78,90];
@@ -24988,13 +24994,13 @@ function mb1Caves(B,pt){const k1=B.k+'_b1',k2=B.k+'_b2',ex=pt[1],ey=pt[2],l1=B.l
   const g0=m.gen;m.gen=function(mm){const r=g0.apply(this,arguments);try{const ci=KI[k1],cb=M[ci]&&M[ci].big;mm.p=mm.p||{};
     const og={};MB1G.set(T,og);const chao=v=>SOLID.has(v)||v===MB1_BOCA||v===MB1_PLACA?S.g0:v;
     // tira árvore/pedra da frente da boca (para ela aparecer inteira)
-    for(let y=ey+1;y<=ey+5;y++)for(let x=ex-2;x<=ex+3;x++)if(T[y]&&T[y][x]!=null&&SOLID.has(T[y][x])&&mm.el&&mm.el[y*T[0].length+x]===0)T[y][x]=S.g0;
-    for(let dx=-1;dx<=2;dx++)if(T[ey]&&T[ey][ex+dx]!=null)og[(ex+dx)+','+ey]=chao(T[ey][ex+dx]);
+    for(let y=ey+1;y<=ey+5;y++)for(let x=ex-2;x<=ex+3;x++)if(T[y]&&T[y][x]!=null&&SOLID.has(T[y][x])&&mm.el&&mm.el[y*T[0].length+x]===0&&(T[y][x]!==106||Math.abs(x-ex)<=1))T[y][x]=S.g0; // v423 (Nilson 18/12): o paredão continua inteiro; só abre a passagem de 3 quadradinhos atrás da boca (o arco é desenhado por cima)
+    for(let dx=-1;dx<=1;dx++)if(T[ey]&&T[ey][ex+dx]!=null)og[(ex+dx)+','+ey]=chao(T[ey][ex+dx]);
     for(let dx=-1;dx<=1;dx++){T[ey][ex+dx]=MB1_BOCA;mm.p[(ex+dx)+','+ey]=[ci,cb?40:20,cb?54:27];if(T[ey+1]&&SOLID.has(T[ey+1][ex+dx]))T[ey+1][ex+dx]=S.g0}
-    if(T[ey]&&T[ey][ex+2]!=null)T[ey][ex+2]=MB1_PLACA;
+    if(T[ey+3]&&T[ey+3][ex+2]!=null){og[(ex+2)+','+(ey+3)]=chao(T[ey+3][ex+2]);T[ey+3][ex+2]=MB1_PLACA} // plaquinha no chão, ao lado da entrada
     // monstro de água só nasce perto da água (até 4 quadradinhos de uma poça, lago ou cachoeira)
     if(B.agua&&mm.tiers){const W2=T[0].length;for(const t of mm.tiers){const f=t.cells.filter(j=>{const x=j%W2,y=(j/W2)|0;for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++)if((T[y+dy]||[])[x+dx]===2)return true;return false});if(f.length>=25)t.cells=f}}
-    mm.lbls=(mm.lbls||[]).filter(q=>q[0]!=='⬇ Andar -1').concat([['⬇ Andar -1',ex+.5,ey-3.2]])}catch(e){console.error('grutas do morro',e)}return r};
+    mm.lbls=(mm.lbls||[]).filter(q=>q[0]!=='⬇ Andar -1').concat([['⬇ Andar -1',ex+.5,ey-1.2]])}catch(e){console.error('grutas do morro',e)}return r};
   if(m.N&&m.N[0]&&Array.isArray(m.N[0].say))m.N[0].say=['Lá em cima os monstros são mais fortes. Suba com o time preparado!','Os mais fortes de todos (a última evolução) moram nas grutas aqui no pé do morro: Andar -1 e, mais fundo, o Andar -2, que tem ainda mais deles!','Cada escada de pedra leva a um andar novo da serra.']}})();
 
 // ---- Ybyporã: as grutas são criadas antes de o mundo ser ampliado (as outras grutas, no carregamento) ----
