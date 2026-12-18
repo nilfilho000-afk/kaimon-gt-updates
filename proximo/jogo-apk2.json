@@ -1,7 +1,7 @@
 {
- "v": 426,
+ "v": 427,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "Ícones novos desenhados para os 137 golpes e animação própria em cada golpe.",
- "sha": "501d9276a592b1e2ada7aabef6e548156f9d565342c348ac2e2535cf2f464171",
- "sig": "r6Ie2WBzi79U8GH5Y9qL3YvTr5Zr7KOzaW/pZT6eIhv+dwSfxMWgERmC+peoVjOC6zfNJFlPCed9UBarEeuDXA=="
+ "notas": "Jogo mais liso no celular, golpes com recarga maior, combo automático só VIP.",
+ "sha": "7c8dca39409ece9f1e7a181ddfe32c4d0b6055d3111734b5a8e1e708dc088e00",
+ "sig": "D6UCIOiIhomYnCm5qiyHQZEMp+IMGakn+uL9HYsGpgPJ/Bu2ONaKXQUtgK59P/tbSfnVPX6ns4rlqcDGC+nbNg=="
 }
