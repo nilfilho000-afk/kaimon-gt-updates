@@ -9281,7 +9281,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=423; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=424; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34039,7 +34039,8 @@ try{kresolve()}catch(e){console.error('am kresolve',e)}
 // 3) História "A Chama e a Nuvem": 7 missões em corrente, uma por cidade, que terminam abrindo o voo para a Ilha do Céu.
 //    Recompensa: só dinheiro do jogo (💰). Nada de KMC nem item de KMC.
 var AMM=AMM||{},AMT={},AMSAI={};
-function amT(key){if(AMT[key])return AMT[key];const m=M[KI[key]];if(!m)return null;try{const r=m.mk();AMT[key]=(r&&r.T)||m.T}catch(e){console.error('amT',key,e)}return AMT[key]}
+// v424: só monta a planta (T); NÃO pinta o mapa aqui (pintar Amanara inteira na abertura era ~70% do tempo para abrir o jogo)
+function amT(key){if(AMT[key])return AMT[key];const m=M[KI[key]];if(!m)return null;const kp=kpaint;try{kpaint=function(){return null};const r=m.mk();AMT[key]=(r&&r.T)||m.T}catch(e){console.error('amT',key,e)}finally{kpaint=kp}return AMT[key]}
 function amLivre(key,x,y){const T2=amT(key),m=M[KI[key]];if(!T2||!T2[y]||T2[y][x]==null)return false;if(SOLID.has(T2[y][x]))return false;if(m.p&&m.p[x+','+y])return false;if((m.N||[]).some(e=>e.x===x&&e.y===y))return false;return true}
 function amPerto(key,x,y){for(let r=0;r<9;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===r&&amLivre(key,x+dx,y+dy))return[x+dx,y+dy];return null}
 // acha a saída de uma cidade num lado (N,S,L,O): o ponto andável mais na beirada e mais no meio
@@ -37001,5 +37002,73 @@ kPre=function(cx,cy,cw,ch,t){if(!(MC instanceof KCh))return;
   if(!best){KPT=t+250;return}KCJ=kchJobNovo(MC,best[0],best[1]);lisoChao()}
  kchJobAnda((typeof PMIN!=='undefined'&&PMIN.on)?6:8)};
 function lisoChao(){try{if(window.requestIdleCallback)requestIdleCallback(function(dl){try{while(KCJ&&dl.timeRemaining()>3)kchJobAnda(Math.max(1,dl.timeRemaining()-2))}catch(e){}if(KCJ)lisoChao()},{timeout:400})}catch(e){}}
+
+
+// ===== v424 (Nilson 18/12: "jogo pra abrir ta demorando mt... baixar algo na memoria do celular pra acelerar") =====
+// MAPA GUARDADO NO APARELHO. Os mapas grandes são desenhados em pedaços de 12×12 quadradinhos, e cada pedaço custa
+// de 0,1 a 0,5 s para desenhar no celular. Agora, depois de desenhado, o pedaço é guardado na memória do aparelho
+// (IndexedDB, como imagem PNG). Da próxima vez que você passar ali (ou abrir o jogo ali), o pedaço vem pronto.
+//  • A chave do pedaço leva o mapa, a posição, a neve, a estação, a festa e um resumo dos quadradinhos daquela área:
+//    se qualquer coisa ali mudar (árvore cortada, casa nova, neve), o pedaço é desenhado de novo, nunca fica velho.
+//  • Versão nova do jogo apaga tudo o que estava guardado (o desenho pode ter mudado).
+//  • No máximo ~120 MB; passou disso, os pedaços usados há mais tempo saem primeiro.
+//  • Enquanto o pedaço guardado é lido (alguns milissegundos), ele aparece vazio; se demorar mais de 0,6 s, é desenhado.
+var MCC={db:null,abrindo:0,mem:new Map(),pend:new Map(),miss:new Set(),tmp:[],fila:[],salvando:0,cap:120e6,n:0,on:typeof indexedDB!=='undefined'};
+function mccHash(s,h){h=h||2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0}
+function mccChave(m,i,j){try{const T0=m.T;if(!T0||!m.key)return null;const Hm=T0.length,Wm=T0[0].length,x0=i*KCS,y0=j*KCS,x1=Math.min(Wm,x0+KCS)-1,y1=Math.min(Hm,y0+KCS)-1;
+ let h=2166136261;for(let y=Math.max(0,y0-KCM);y<=Math.min(Hm-1,y1+KCB);y++){const r=T0[y];for(let x=Math.max(0,x0-KCM);x<=Math.min(Wm-1,x1+KCM);x++){h^=(r[x]|0)+1;h=Math.imul(h,16777619)>>>0}}
+ let nv='',se='',fe='';try{nv=nvSnowy()?1:0}catch(e){}try{se=seaI()}catch(e){}try{fe=festa()||''}catch(e){}
+ const lb=mccHash(JSON.stringify([m.lbls||0,m.embs||0]));
+ return m.key+'|'+i+','+j+'|'+nv+'|'+se+'|'+fe+'|'+h.toString(36)+lb.toString(36)}catch(e){return null}}
+function mccAbre(){if(MCC.db||MCC.abrindo||!MCC.on)return;MCC.abrindo=1;try{const q=indexedDB.open('kgt_mapa',1);
+ q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('ch'))d.createObjectStore('ch');if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta')};
+ q.onsuccess=()=>{const d=q.result;let v=null;try{v=localStorage.getItem('kgt_mcv')}catch(e){}
+  const pronto=()=>{MCC.db=d;mccLeFila()};
+  if(v!==String(KGT_VER)){try{const tx=d.transaction(['ch','meta'],'readwrite');tx.objectStore('ch').clear();tx.objectStore('meta').clear();tx.oncomplete=()=>{try{localStorage.setItem('kgt_mcv',String(KGT_VER))}catch(e){}pronto()};tx.onerror=pronto}catch(e){pronto()}}else pronto()};
+ q.onerror=()=>{MCC.on=false;MCC.pend.clear()}}catch(e){MCC.on=false}}
+// pede os pedaços (chaves) para a memória do aparelho
+function mccPede(L){if(!MCC.on)return;for(const k of L){if(!k||MCC.mem.has(k)||MCC.pend.has(k)||MCC.miss.has(k))continue;MCC.pend.set(k,performance.now());MCC.fila.push(k)}mccAbre();mccLeFila()}
+function mccLeFila(){if(!MCC.db||!MCC.fila.length)return;const L=MCC.fila.splice(0);try{const tx=MCC.db.transaction('ch','readonly'),st=tx.objectStore('ch');
+ for(const k of L){const q=st.get(k);q.onsuccess=()=>{const v=q.result;if(!v||!v.c){MCC.pend.delete(k);MCC.miss.add(k);return}
+   Promise.all([createImageBitmap(v.c),v.f?createImageBitmap(v.f):null]).then(([c,f])=>{MCC.pend.delete(k);MCC.mem.set(k,{c,f});mccToca(k)}).catch(()=>{MCC.pend.delete(k);MCC.miss.add(k)})};
+  q.onerror=()=>{MCC.pend.delete(k);MCC.miss.add(k)}}}catch(e){for(const k of L){MCC.pend.delete(k);MCC.miss.add(k)}}}
+function mccCanvas(b){if(!b)return null;const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d');x.drawImage(b,0,0);try{b.close&&b.close()}catch(e){}return c}
+function mccUsa(k){const e=MCC.mem.get(k);if(!e)return null;MCC.mem.delete(k);const r={c:mccCanvas(e.c),f:mccCanvas(e.f)};mccMarca(k);return r}
+function mccMarca(k){try{if(!MCC.db)return;const tx=MCC.db.transaction('meta','readwrite'),st=tx.objectStore('meta'),q=st.get(k);q.onsuccess=()=>{const v=q.result;if(v){v.t=Date.now();st.put(v,k)}}}catch(e){}}
+// chegou um pedaço que estava aparecendo vazio: pinta por cima
+function mccToca(k){for(let i=MCC.tmp.length-1;i>=0;i--){const q=MCC.tmp[i];if(q.k!==k)continue;MCC.tmp.splice(i,1);const r=q.o.ch&&q.o.ch[q.ck];if(r!==q.r)continue;const e=mccUsa(k);if(!e)continue;
+  try{r.c.getContext('2d').drawImage(e.c,0,0);if(e.f)r.f=e.f;delete r._mcc}catch(x){}}}
+// depois de desenhar: guarda (nos momentos livres, um por vez)
+function mccGuarda(k,r){if(!MCC.on||!k||!r||!r.c||r._mcc)return;MCC.miss.delete(k);const job=()=>{if(!MCC.db){setTimeout(job,1500);return}
+  try{r.c.toBlob(bc=>{if(!bc)return;const fim=bf=>{try{const tx=MCC.db.transaction(['ch','meta'],'readwrite');tx.objectStore('ch').put({c:bc,f:bf||null},k);tx.objectStore('meta').put({t:Date.now(),s:bc.size+(bf?bf.size:0)},k);tx.oncomplete=()=>{if(++MCC.n%40===0)mccLimpa()}}catch(e){}};
+   if(r.f&&r.f.toBlob)r.f.toBlob(fim,'image/png');else fim(null)},'image/png')}catch(e){}};
+ if(window.requestIdleCallback)requestIdleCallback(job,{timeout:4000});else setTimeout(job,300)}
+function mccLimpa(){try{const L=[];let tot=0;const tx=MCC.db.transaction('meta','readonly');tx.objectStore('meta').openCursor().onsuccess=ev=>{const c=ev.target.result;if(c){L.push([c.key,c.value.t||0,c.value.s||0]);tot+=c.value.s||0;c.continue();return}
+  if(tot<=MCC.cap)return;L.sort((a,b)=>a[1]-b[1]);const tx2=MCC.db.transaction(['ch','meta'],'readwrite');for(const[k,,s]of L){if(tot<=MCC.cap*.8)break;tx2.objectStore('ch').delete(k);tx2.objectStore('meta').delete(k);tot-=s}}}catch(e){}}
+// o desenho do pedaço: primeiro olha o que está guardado
+{const _p=kchPaint;kchPaint=function(m,i,j){if(!MCC.on||!m||!m.key)return _p.apply(this,arguments);const k=mccChave(m,i,j);if(!k)return _p.apply(this,arguments);
+ const e=mccUsa(k);if(e)return e;
+ const t0=MCC.pend.get(k);if(t0!=null&&performance.now()-t0<600){const x0=i*KCS,y0=j*KCS,c=document.createElement('canvas');c.width=(Math.min(m.W,x0+KCS)-x0)*32;c.height=(Math.min(m.H,y0+KCS)-y0)*32;
+  const r={c,f:null,_mcc:k};MCC.tmp.push({k,r,o:m.MC,ck:i+','+j,t:performance.now()});return r}
+ const r=_p.apply(this,arguments);mccGuarda(k,r);return r}}
+// pedaços desenhados aos poucos (k_rt_liso) também são guardados; e antes de começar um, olha a memória
+if(typeof kchJobEntrega==='function'){const _e=kchJobEntrega;kchJobEntrega=function(J){const k=J&&J.m&&!J._cache?(J._mk||mccChave(J.m,J.i,J.j)):null;const r=_e.apply(this,arguments);if(r&&k)mccGuarda(k,r);return r}}
+if(typeof kchJobNovo==='function'){const _n=kchJobNovo;kchJobNovo=function(o,i,j){try{const k=mccChave(o.m,i,j);if(k&&!MCC.miss.has(k)){const e=mccUsa(k);
+   if(e){if(!o.ch[i+','+j]){e.t=performance.now();o.ch[i+','+j]=e;KCQ.push([o,i+','+j]);kchTrim()}return{fim:1,o,ch:o.ch,m:o.m,i,j,k:i+','+j,c:e.c,fg:e.f,_pronto:1}}
+   mccPede([k])}}catch(x){}return _n.apply(this,arguments)}}
+// pedaço pedido à memória e já chegou: usa ele no lugar do desenho aos poucos
+function mccJobPronto(J){try{if(!J||J.fim)return false;const k=J._mk||(J._mk=mccChave(J.m,J.i,J.j));if(!k)return false;const e=mccUsa(k);if(!e)return false;
+ try{kchSolta({c:J.c,f:J.fg})}catch(x){}J.c=e.c;J.fg=e.f;J.y=J.ye+1;J.fim=1;J._cache=1;return true}catch(x){return false}}
+if(typeof kchJobPasso==='function'){const _ps=kchJobPasso;kchJobPasso=function(J,ms){if(J&&J._pronto)return;if(mccJobPronto(J))return;
+ if(J&&MCC.on&&ms<1e8){try{const k=J._mk||(J._mk=mccChave(J.m,J.i,J.j));if(k&&MCC.pend.has(k))return}catch(e){}}return _ps.apply(this,arguments)}}
+if(typeof kchJobAnda==='function'){const _an=kchJobAnda;kchJobAnda=function(ms){const J=KCJ;if(J&&J._pronto){KCJ=null;return}return _an.apply(this,arguments)}}
+// ao entrar num mapa (e ao abrir o jogo): pede os pedaços em volta do jogador antes do primeiro desenho
+function mccEmVolta(){try{const m=M[cur];if(!m||!m.big||!m.T)return;const ci=Math.floor(P.x/KCS),cj=Math.floor(P.y/KCS),L=[];
+ for(let j=cj-2;j<=cj+2;j++)for(let i=ci-3;i<=ci+3;i++){if(i<0||j<0||i*KCS>=m.W||j*KCS>=m.H)continue;L.push(mccChave(m,i,j))}mccPede(L)}catch(e){}}
+{const _sm=setMap;setMap=function(){const r=_sm.apply(this,arguments);mccEmVolta();return r}}
+// vigia: pedaço vazio que não chegou (não estava guardado ou demorou) é desenhado de verdade
+RH0.push(function(){if(!MCC.tmp.length)return;const a=performance.now();for(let i=MCC.tmp.length-1;i>=0;i--){const q=MCC.tmp[i];if(MCC.mem.has(q.k)){mccToca(q.k);continue}
+  if(!MCC.pend.has(q.k)||a-q.t>600){MCC.tmp.splice(i,1);try{if(q.o&&q.o.ch&&q.o.ch[q.ck]===q.r){delete q.o.ch[q.ck];MCC.pend.delete(q.k);MCC.miss.add(q.k)}}catch(e){}}}});
+mccAbre();try{mccEmVolta()}catch(e){}
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
