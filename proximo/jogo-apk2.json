@@ -1,7 +1,7 @@
 {
- "v": 427,
+ "v": 428,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "Jogo mais liso no celular, golpes com recarga maior, combo automático só VIP.",
- "sha": "7c8dca39409ece9f1e7a181ddfe32c4d0b6055d3111734b5a8e1e708dc088e00",
- "sig": "D6UCIOiIhomYnCm5qiyHQZEMp+IMGakn+uL9HYsGpgPJ/Bu2ONaKXQUtgK59P/tbSfnVPX6ns4rlqcDGC+nbNg=="
+ "notas": "EXP balanceada: monstro de nível maior sempre dá mais.",
+ "sha": "ad84cdc246daa68464809eb40e4ca080628eaf425fc1ea497cbcd03070e4e8d9",
+ "sig": "E3fabma4i8YMqeuJHd1VKEtjNS95xH4DiAmKJhTX1YK0QrdzrRj9xJPaTHwTV8+5FuxmEogQf3LV/VpRcuh7Cw=="
 }

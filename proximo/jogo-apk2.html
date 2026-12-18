@@ -9285,7 +9285,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=427; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=428; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34839,7 +34839,7 @@ function rtAcerta(me,w,mv,fat){const pm=rtPos(),fis=MV[mv]&&MV[mv][1]=='p';rtTir
   if(w.hp<=0)rtMorre(w,me)}catch(e){}},fis?180:320)}
 // ---------- monstro derrotado: prêmios e corpo no chão ----------
 function rtMorre(w,me){if(w._rtm)return;w._rtm=1;BRT.eng.delete(w);if(BRT.alvo===w)BRT.alvo=null;try{rm(w)}catch(e){}
- const msg=[];if(me&&me.hp>0){const xp=Math.max(1,Math.floor(SP[w.n].x*w.lvl/7*RTBAL.xpF));msg.push(rtGanha(me,xp))}
+ const msg=[];if(me&&me.hp>0){const xp=Math.max(1,Math.floor((typeof rtbBase==='function'?rtbBase(w.n):SP[w.n].x)*w.lvl/7*RTBAL.xpF));msg.push(rtGanha(me,xp))}
  const mo=w.lvl*8;G.money+=mo;msg.push('💰'+mo);try{for(const d of drops(w))msg.push('🎁 '+d)}catch(e){}
  try{const tm=tgain(Math.round((w.lvl*8+4)*RTBAL.trF));if(tm)msg.push(tm)}catch(e){}
  BRT.corpos.push({w,x:w.x,y:w.y,t:rtNow(),ten:0});try{hud()}catch(e){}toast('⚔️ '+w.n+' derrotado! '+msg.filter(Boolean).join(' · ')+' · toque no corpo para capturar');
@@ -35769,6 +35769,15 @@ function rtbF(l,a,b,l0,l1){l0=l0||20;l1=l1||50;return l<=l0?a:l>=l1?b:a+(b-a)*(l
 // depois a EXP por abate cai forte: 45% no Nv 35 → 5% no Nv 50 → 1,4% no Nv 70 → 0,4% no Nv 90 em diante (da batalha por turno).
 // Conta (caçando sem parar, box cheia, 8 a 12 abates por minuto): do Nv 1 ao 100 umas 47 a 70 horas; só do 90 ao 100, 23 a 34 h.
 function rtbXp(l){return 1.3*(l<=20?1.3:l<35?1.3+(.45-1.3)*(l-20)/15:l<50?rtbF(l,.45,.05,35,50):l<70?rtbF(l,.05,.014,50,70):rtbF(l,.014,.004,70,90))} // v420: +30% (Nilson 17/12)
+// v428 (Nilson 18/12: "tem monstro lvl baixo dando mais xp que monstro lvl alto! melhora o balanceamento"):
+// • a queda de EXP por nível (rtbXp) agora segue o nível do SEU Kaimon, não o do monstro — caçando monstro do seu nível,
+//   o ganho é o mesmo de antes (o tempo até o 100 não muda), mas monstro de nível maior sempre dá mais;
+// • monstro abaixo do seu nível rende menos (−6% por nível a partir de 3 abaixo, mínimo 10%) e acima rende mais (+3% por nível, até +30%);
+// • a diferença entre espécies foi achatada (base 39–320 virou ~94–196), para o nível pesar mais que a espécie.
+function rtbBase(n){const x=(SP[n]&&SP[n].x)||100;return 150*Math.pow(x/150,.35)}
+function rtbGap(d){return d>=0?1+Math.min(10,d)*.03:d>=-2?1:Math.max(.1,1+(d+2)*.06)}
+// • monstro mais de 10 níveis acima conta como se fosse 10 acima (um Kaimon fraco não pula 20 níveis de uma vez)
+function rtbXpK(lm,lme){lm=lm||1;lme=lme||lm;return rtbXp(lme)*rtbGap(lm-lme)*Math.min(lm,lme+10)/lm}
 function rtbAjusta(l){RTBAL2.hp=rtbF(l,1.2,1,20,45)*RTVIDA;RTBAL2.xp=rtbXp(l);RTBAL2.mo=rtbF(l,.4,.9,50,70);RTBAL2.tr=rtbF(l,.4,.9,50,70);RTBAL2.drop=rtbF(l,.35,.8,50,70);RTBAL.xpF=RTBAL2.xp;RTBAL.trF=RTBAL2.tr}
 rtbAjusta(5);
 // vida extra dos selvagens (só os comuns; chefes, lendas e treinadores ficam como estão)
@@ -35778,8 +35787,8 @@ function rtbVida(w){if(!w||w._rtHP||w.boss||w._rtB||w._rtT||w.onEnd)return;w._rt
 {const _s=spawn;spawn=function(){const n0=wild.length;const r=_s.apply(this,arguments);try{if(BRT.on)for(let i=n0;i<wild.length;i++)rtbVida(wild[i])}catch(e){}return r}}
 setInterval(()=>{try{if(BRT.on)for(const w of wild)rtbVida(w)}catch(e){}},1000);
 // dinheiro e itens por abate (o dinheiro sai no rtMorre do teste: Nv × 8)
-{const _m=rtMorre;rtMorre=function(w,me){if(!w||w._rtm||w._rtT||w.boss||w._rtB){try{if(w)RTBAL.xpF=rtbXp(w.lvl||1)*2}catch(e){}return _m.apply(this,arguments)} // v417: chefe e lenda valem 2× um selvagem do mesmo nível (antes ficava o valor do último abate)
- rtbAjusta(w.lvl||1);const m0=G.money;RTB_DROP=1;let r;try{r=_m.apply(this,arguments)}finally{RTB_DROP=0}
+{const _m=rtMorre;rtMorre=function(w,me){if(!w||w._rtm||w._rtT||w.boss||w._rtB){try{if(w)RTBAL.xpF=rtbXpK(w.lvl||1,me&&me.lvl)*2}catch(e){}return _m.apply(this,arguments)} // v417: chefe e lenda valem 2× um selvagem do mesmo nível (antes ficava o valor do último abate)
+ rtbAjusta(w.lvl||1);RTBAL.xpF=rtbXpK(w.lvl||1,me&&me.lvl);const m0=G.money;RTB_DROP=1;let r;try{r=_m.apply(this,arguments)}finally{RTB_DROP=0}
  try{const ganho=G.money-m0;if(ganho>0)G.money=m0+Math.max(1,Math.round(ganho*RTBAL2.mo));hud()}catch(e){}
  try{rtbEv(w,me,' selvagem desmaiou!')}catch(e){}return r}}
 var RTB_DROP=0;
@@ -36209,7 +36218,7 @@ function rttEntra(w,tr){if(!rtmMe()){ok('Seus monstros não podem lutar agora! C
 {const _f=rtmForte;rtmForte=function(w){return!!(w&&w._rtL)||_f.apply(this,arguments)}}
 // monstro do treinador caiu: EXP, próximo ou vitória
 {const _m=rtMorre;rtMorre=function(w,me){if(!(w&&w._rtT))return _m.apply(this,arguments);if(w._rtm)return;w._rtm=1;BRT.eng.delete(w);if(BRT.alvo===w)BRT.alvo=null;try{rm(w)}catch(e){const i=wild.indexOf(w);if(i>=0)wild.splice(i,1)}
- const msg=[];try{if(me&&me.hp>0)msg.push(rtGanha(me,Math.max(1,Math.floor(SP[w.n].x*w.lvl/7*(typeof rtbXp==='function'?rtbXp(w.lvl)*3:1.5)))) /* v417: treinador vale 3× um selvagem do mesmo nível */)}catch(e){}try{const tm=tgain(w.lvl*8+4);if(tm)msg.push(tm)}catch(e){}
+ const msg=[];try{if(me&&me.hp>0)msg.push(rtGanha(me,Math.max(1,Math.floor((typeof rtbBase==='function'?rtbBase(w.n):SP[w.n].x)*w.lvl/7*(typeof rtbXpK==='function'?rtbXpK(w.lvl,me.lvl)*3:1.5)))) /* v417: treinador vale 3× um selvagem do mesmo nível */)}catch(e){}try{const tm=tgain(w.lvl*8+4);if(tm)msg.push(tm)}catch(e){}
  try{rtImpacto('punch',w.px,w.py,1)}catch(e){}try{hud()}catch(e){}
  if(!RTT||RTT.w!==w)return;const tr=RTT.tr;toast('⚔️ '+esc(w.n)+' de '+esc(tr.nm)+' desmaiou! '+msg.filter(Boolean).join(' · '));
  const nx=tr.team.find(m=>m.hp>0);if(nx){RTT.w=null;rttBarra();setTimeout(()=>{try{if(RTT&&RTT.tr===tr)rttSolta(nx)}catch(e){console.error(e)}},1100);return}
