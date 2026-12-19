@@ -1,7 +1,7 @@
 {
- "v": 432,
+ "v": 433,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "Seta no shiny derrotado e barra de golpes sem sobrepor os botões.",
- "sha": "934e6d1c39caf30d4a4a10785b8997cf1aecd2e346d668e582e95ca8cd001bea",
- "sig": "qZ16DhnrDuZEc5zqDPPO1waSMOuBN9jIxfc0Z/Dq5yMkdbuTV6z0EilZSGf8+QQLDfJt3jEUe7A9TrOEKSiA8w=="
+ "notas": "EXP agora depende só do nível do monstro.",
+ "sha": "64687bebe8f8bce809e569da0f480b6e99434ac49e487b27d6ad632ef13af235",
+ "sig": "7E5ORpPl0bxxeODjJLtGm1FtQ5sI0+wAiY6xjNFpWLnlXCUcVlxf/YsIrkcs6b4r7B6/HOmamgnkGpxzkCUVVA=="
 }

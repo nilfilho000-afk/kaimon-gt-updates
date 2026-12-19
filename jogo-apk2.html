@@ -9285,7 +9285,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=432; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=433; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -35778,7 +35778,9 @@ function rtbXp(l){return 1.3*(l<=20?1.3:l<35?1.3+(.45-1.3)*(l-20)/15:l<50?rtbF(l
 //   o ganho é o mesmo de antes (o tempo até o 100 não muda), mas monstro de nível maior sempre dá mais;
 // • monstro abaixo do seu nível rende menos (−6% por nível a partir de 3 abaixo, mínimo 10%) e acima rende mais (+3% por nível, até +30%);
 // • a diferença entre espécies foi achatada (base 39–320 virou ~94–196), para o nível pesar mais que a espécie.
-function rtbBase(n){const x=(SP[n]&&SP[n].x)||100;return 150*Math.pow(x/150,.35)}
+// v433 (Nilson 19/12: "ainda tem monstro lvl mais alto dando menos xp do que lvl mais baixo"): a espécie não conta mais nada;
+// todo monstro vale a mesma base (150). Assim a EXP depende só do nível do monstro e do seu Kaimon: nível maior SEMPRE dá mais.
+function rtbBase(n){return 150}
 function rtbGap(d){return d>=0?1+Math.min(10,d)*.03:d>=-2?1:Math.max(.1,1+(d+2)*.06)}
 // • monstro mais de 10 níveis acima conta como se fosse 10 acima (um Kaimon fraco não pula 20 níveis de uma vez)
 function rtbXpK(lm,lme){lm=lm||1;lme=lme||lm;return rtbXp(lme)*rtbGap(lm-lme)*Math.min(lm,lme+10)/lm}
