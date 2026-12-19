@@ -1,7 +1,7 @@
 {
- "v": 433,
+ "v": 434,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "EXP agora depende só do nível do monstro.",
- "sha": "64687bebe8f8bce809e569da0f480b6e99434ac49e487b27d6ad632ef13af235",
- "sig": "7E5ORpPl0bxxeODjJLtGm1FtQ5sI0+wAiY6xjNFpWLnlXCUcVlxf/YsIrkcs6b4r7B6/HOmamgnkGpxzkCUVVA=="
+ "notas": "App volta a se atualizar sozinho.",
+ "sha": "bae5156dfe54d48fd5d1b4add763ef382f698c461a742911bb1226b54f24c985",
+ "sig": "0sp6cVwvm8vBWN6UHRsSr31oZ8RUcnJhPHaiAZmsc4nDTLAevRMO39uSBtW1VYWK90HbXUeRp8c83g0JRg0swA=="
 }
