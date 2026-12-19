@@ -9285,7 +9285,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=431; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=432; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34906,6 +34906,9 @@ RH2.push(function(cx,cy,t){BRT.cx=cx;BRT.cy=cy;if(!BRT.on)return;try{rtTick(t)}c
  // corpos (o monstro deitado, apagado)
  for(const c of BRT.corpos){const X=c.x*16-cx+8,Y=c.y*16-cy+12,a=Math.max(.25,1-(t-c.t)/30000);try{const im=getV(c.w.n,0,0,c.w.sh);g.globalAlpha=.75*a+.2;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(X,Y+2,10,3,0,0,6.283);g.fill();g.save();g.translate(X,Y);g.rotate(Math.PI/2);try{g.filter='grayscale(.6) brightness(.75)'}catch(e){}
    const s=26/Math.max(im.width,im.height);g.drawImage(im,-im.width*s/2,-im.height*s/2,im.width*s,im.height*s);g.restore();g.filter='none'}catch(e){}
+  // v432 (Nilson 18/12: "o Kaimon shiny, quando morre, tem que aparecer uma seta em cima mostrando"): seta dourada pulando + "✨ SHINY"
+  if(c.w&&c.w.sh){try{const yb=Y-34-Math.abs(Math.sin(t/170))*4;g.save();g.globalAlpha=1;g.fillStyle='#ffd84a';g.strokeStyle='#4a2c00';g.lineWidth=1.2;g.beginPath();g.moveTo(X,yb+9);g.lineTo(X-6.5,yb+1.5);g.lineTo(X-2.6,yb+1.5);g.lineTo(X-2.6,yb-6);g.lineTo(X+2.6,yb-6);g.lineTo(X+2.6,yb+1.5);g.lineTo(X+6.5,yb+1.5);g.closePath();g.stroke();g.fill();
+   g.font='bold 6px sans-serif';g.textAlign='center';g.lineWidth=2;g.strokeStyle='#000';g.strokeText('✨ SHINY',X,yb-9);g.fillStyle='#fff27a';g.fillText('✨ SHINY',X,yb-9);g.restore()}catch(e){}}
   g.globalAlpha=1;const cq=BRT.corpos.filter(q=>!q.ocup).sort((q1,q2)=>rtDist([P.x,P.y],[q1.x,q1.y])-rtDist([P.x,P.y],[q2.x,q2.y]))[0];if(c===cq&&rtDist([P.x,P.y],[c.x,c.y])<=3&&!c.ocup){g.font='bold 6px sans-serif';g.textAlign='center';const s='🔮 capturar';const wd=g.measureText(s).width+6;g.fillStyle='#000000b0';g.fillRect(X-wd/2,Y-20,wd,8.5);g.fillStyle='#bfe8ff';g.fillText(s,X,Y-13.5)}}
  // anel no alvo
  if(BRT.alvo&&wild.includes(BRT.alvo)){const w=BRT.alvo,X=w.px*16-cx+8,Y=w.py*16-cy+14,p=(Math.sin(t/160)+1)/2;g.strokeStyle='rgba(255,70,70,'+(.6+.4*p)+')';g.lineWidth=1.2;g.beginPath();g.ellipse(X,Y,8+p,3.2+p*.4,0,0,6.283);g.stroke()}
@@ -35351,6 +35354,7 @@ setInterval(rtCerca,90);
 var RTFX6=1;
 // v382: quem já capturou no tempo real antes da correção: com 2 ou mais monstros (time + depósito) a missão de captura conta
 RH0.push(function(){try{if(BRT._tutCap||!G||!G.party||!G.party.length||mode!=='walk')return;BRT._tutCap=1;let n=G.party.length;try{if(typeof DB==='function')for(const cx of DB())for(const q of cx||[])if(q)n++}catch(e){}if(n>=2&&typeof tutFeito==='function')tutFeito('captura')}catch(e){}});
+
 
 
 // ===== Kaimon GT · TESTE da batalha — FASE 3: animação desenhada para cada tipo de golpe e área que mexe com o mapa =====
@@ -36529,9 +36533,9 @@ setInterval(()=>{try{
 // (Configurações, Kaimondex, Som, Bolsa) e o golpe aparecia cortado ("nvestida"). Agora, se algum botão do menu estiver
 // embaixo dela, a barra sobe e fica logo acima do menu; com o menu fechado ela volta para o lugar de sempre.
 function rtBarSobe(){try{const d=document.getElementById('rtbar');if(!d)return;
- if(d.style.display==='none'||!d.classList.contains('cel')){if(d.style.bottom)d.style.bottom='';return}
+ if(!d.getClientRects().length||!d.classList.contains('cel')){ /* v432: o style.display inline fica 'none' mas o CSS do celular (display:grid!important) mostra a barra; olha se ela está mesmo na tela */if(d.style.bottom)d.style.bottom='';return}
  d.style.bottom='';const r=d.getBoundingClientRect();if(!r.height)return;let topo=Infinity;
- for(const e of document.querySelectorAll('button.ab')){const g=e.getBoundingClientRect();if(!g.width||!g.height)continue;const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||+s.opacity===0)continue;
+ for(const e of document.querySelectorAll('.ab')){ /* v432: os botões redondos deixaram de ser <button> (viraram pixel), por isso a barra não subia mais */const g=e.getBoundingClientRect();if(!g.width||!g.height)continue;const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||+s.opacity===0)continue;
   if(g.right>r.left&&g.left<r.right&&g.bottom>r.top&&g.top<r.bottom)topo=Math.min(topo,g.top)}
  if(topo<Infinity)d.style.bottom=Math.max(0,innerHeight-topo+6)+'px'}catch(e){}}
 {const _b=rtBarra;rtBarra=function(){const r=_b.apply(this,arguments);rtBarSobe();return r}}
