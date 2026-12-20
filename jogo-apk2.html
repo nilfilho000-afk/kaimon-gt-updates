@@ -2170,7 +2170,7 @@ function ttlOpen(){ttlCSS();mode='title';hd=-1;let el=$('ttl');if(!el){el=docume
 const ids=Object.keys(ACC.a).sort((a,b)=>(ACC.a[b].last||0)-(ACC.a[a].last||0));if(TTL.sel==null||!ACC.a[TTL.sel])TTL.sel=ACC.rem&&ACC.a[ACC.rem]?ACC.rem:ids[0]||null;
 TTL.look=TTL.sel&&ACC.a[TTL.sel]?ACC.a[TTL.sel].look||null:undefined;
 el.innerHTML=`<canvas class="bg" id="ttlbg"></canvas><div class="tl-left"><div class="tlogo"><img src="${typeof KLOGO=='string'?KLOGO:''}" alt="Kaimon GT"></div><div class="tsub">Uma nova jornada por Pindorama</div></div>
- <div class="tcard"><div class="ttabs"><button class="${TTL.tab==0?'on':''}" onclick="TTL.tab=0;TTL.v=0;ttlOpen()">Entrar</button><button class="${TTL.tab==1?'on':''}" onclick="TTL.tab=1;TTL.v=0;ttlOpen()">Criar conta</button></div><div id="tbody">${TTL.tab==0?ttlLogin(ids):ttlNew()}</div></div><div class="tver">v436 · ${fbOn()?'contas com e-mail':'contas salvas neste aparelho'}</div>`;
+ <div class="tcard"><div class="ttabs"><button class="${TTL.tab==0?'on':''}" onclick="TTL.tab=0;TTL.v=0;ttlOpen()">Entrar</button><button class="${TTL.tab==1?'on':''}" onclick="TTL.tab=1;TTL.v=0;ttlOpen()">Criar conta</button></div><div id="tbody">${TTL.tab==0?ttlLogin(ids):ttlNew()}</div></div><div class="tver">v437 · ${fbOn()?'contas com e-mail':'contas salvas neste aparelho'}</div>`;
 if(TTL.stop)TTL.stop();TTL.stop=ttlBg($('ttlbg'));const p=$('tpw');if(p)setTimeout(()=>{try{p.focus()}catch(e){}},50)}
 function ttlLogin(ids){if(fbOn())return fbLoginView(ids);if(!ids.length)return`<p style="margin:4px 2px 10px;color:#c8d2ee;font-size:14px">Nenhuma conta neste aparelho ainda.</p><button class="tgo" onclick="TTL.tab=1;ttlOpen()">Criar minha conta ▶</button>`;
 const a=TTL.sel&&ACC.a[TTL.sel];
@@ -9309,7 +9309,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=436; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=437; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -35834,7 +35834,7 @@ function rtbBase(n){return 240}
 function rtbGap(d){return d>=0?1+Math.min(10,d)*.03:d>=-5?1:Math.max(.2,1+(d+5)*.04)} // abaixo: igual até 5 níveis, depois −4% por nível, mínimo 20%
 // • monstro mais de 10 níveis acima conta como se fosse 10 acima (um Kaimon fraco não pula 20 níveis de uma vez)
 function rtbXpK(lm,lme){lm=lm||1;lme=lme||lm;return rtbXp(lme)*rtbGap(lm-lme)*Math.min(lm,lme+10)/lm}
-function rtbAjusta(l){RTBAL2.hp=rtbF(l,1.2,1,20,45)*RTVIDA;RTBAL2.xp=rtbXp(l);RTBAL2.mo=rtbF(l,.4,.9,50,70);RTBAL2.tr=rtbF(l,.4,.9,50,70);RTBAL2.drop=rtbF(l,.35,.8,50,70);RTBAL.xpF=RTBAL2.xp;RTBAL.trF=RTBAL2.tr}
+function rtbAjusta(l){RTBAL2.hp=rtbF(l,1.2,1,20,45)*RTVIDA;RTBAL2.xp=rtbXp(l);RTBAL2.mo=.4; /* v437 (Nilson 20/12: "pode nerfar o ouro"): 40% em todos os níveis (antes subia até 90% do Nv 50 ao 70 e upar um Kaimon até o 100 rendia uns 5 milhões) */RTBAL2.tr=rtbF(l,.4,.9,50,70);RTBAL2.drop=rtbF(l,.35,.8,50,70);RTBAL.xpF=RTBAL2.xp;RTBAL.trF=RTBAL2.tr}
 rtbAjusta(5);
 // vida extra dos selvagens (só os comuns; chefes, lendas e treinadores ficam como estão)
 // v384 (Nilson 08/12: "pode subir a vida"): golpes mais fortes (v380) e mais monstros (v381/v382) deixaram a caçada rápida:
