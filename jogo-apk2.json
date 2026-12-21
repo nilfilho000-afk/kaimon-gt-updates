@@ -1,7 +1,7 @@
 {
- "v": 439,
+ "v": 440,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "Poção dentro da caixa de golpes, com tecla configurável.",
- "sha": "f04646eb90721ade75aaf9bf86c02409196722b05d24e019d6657d1d399b9d26",
- "sig": "8QBc7VscZyzcx316okl/B7VMTWJ79hybRqbNjrSM3/Ht1KWGX1yxlg3alCPO/7yQwJg5OOsViFQyUYGmiNNaRg=="
+ "notas": "Kaimon só pega alvo sozinho com o combo ligado; montado não é mais derrubado.",
+ "sha": "e610c316178bc2a133a5362f40ae72eabc588f97176d981b495b668965e4b725",
+ "sig": "8HLChR5aM5qqbDIuW4EJJ8QXNLDU08HYwpcEr8kJ3kLHpbkf+LlpO87YWrzvTYU1dD1aJzAREjUXMF2fkEDSgg=="
 }

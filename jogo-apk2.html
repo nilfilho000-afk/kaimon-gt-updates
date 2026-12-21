@@ -2170,7 +2170,7 @@ function ttlOpen(){ttlCSS();mode='title';hd=-1;let el=$('ttl');if(!el){el=docume
 const ids=Object.keys(ACC.a).sort((a,b)=>(ACC.a[b].last||0)-(ACC.a[a].last||0));if(TTL.sel==null||!ACC.a[TTL.sel])TTL.sel=ACC.rem&&ACC.a[ACC.rem]?ACC.rem:ids[0]||null;
 TTL.look=TTL.sel&&ACC.a[TTL.sel]?ACC.a[TTL.sel].look||null:undefined;
 el.innerHTML=`<canvas class="bg" id="ttlbg"></canvas><div class="tl-left"><div class="tlogo"><img src="${typeof KLOGO=='string'?KLOGO:''}" alt="Kaimon GT"></div><div class="tsub">Uma nova jornada por Pindorama</div></div>
- <div class="tcard"><div class="ttabs"><button class="${TTL.tab==0?'on':''}" onclick="TTL.tab=0;TTL.v=0;ttlOpen()">Entrar</button><button class="${TTL.tab==1?'on':''}" onclick="TTL.tab=1;TTL.v=0;ttlOpen()">Criar conta</button></div><div id="tbody">${TTL.tab==0?ttlLogin(ids):ttlNew()}</div></div><div class="tver">v439 · ${fbOn()?'contas com e-mail':'contas salvas neste aparelho'}</div>`;
+ <div class="tcard"><div class="ttabs"><button class="${TTL.tab==0?'on':''}" onclick="TTL.tab=0;TTL.v=0;ttlOpen()">Entrar</button><button class="${TTL.tab==1?'on':''}" onclick="TTL.tab=1;TTL.v=0;ttlOpen()">Criar conta</button></div><div id="tbody">${TTL.tab==0?ttlLogin(ids):ttlNew()}</div></div><div class="tver">v440 · ${fbOn()?'contas com e-mail':'contas salvas neste aparelho'}</div>`;
 if(TTL.stop)TTL.stop();TTL.stop=ttlBg($('ttlbg'));const p=$('tpw');if(p)setTimeout(()=>{try{p.focus()}catch(e){}},50)}
 function ttlLogin(ids){if(fbOn())return fbLoginView(ids);if(!ids.length)return`<p style="margin:4px 2px 10px;color:#c8d2ee;font-size:14px">Nenhuma conta neste aparelho ainda.</p><button class="tgo" onclick="TTL.tab=1;ttlOpen()">Criar minha conta ▶</button>`;
 const a=TTL.sel&&ACC.a[TTL.sel];
@@ -9309,7 +9309,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=439; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=440; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -34845,6 +34845,11 @@ function rtCorre(w){const n=performance.now();if(!w||!fw().length)return;if(BRT.
 // v400 (Nilson 13/12, vídeo do Cowboy): voando ou surfando não dá mais para bater nos selvagens (eles não alcançavam você
 // e dava para matar tudo sem levar dano). Montado no chão, ao atacar você desce da montaria sozinho.
 var RTMTAV=0;
+// v440 (Nilson 20/12: "tô montado no Kaimon, se algum Kaimon me targeta ele sai correndo, me tira de cima e começa a batalhar.
+// Tira o auto target do meu Kaimon, ele tá batalhando sem eu ligar o auto attack"): o seu Kaimon só pega alvo sozinho (quando um
+// selvagem parte para cima, ou quando o alvo morre e ainda há outros brigando) se o 🔁 combo automático estiver LIGADO e você
+// não estiver montado. Sem o combo, quem escolhe o alvo é você (toque no monstro, 🎯/T, 📣 provocar ou um golpe).
+function rtAutoAlvo(){try{return!G.mt&&typeof RTBX!=='undefined'&&!!RTBX.combo&&(typeof rtComboPode!=='function'||rtComboPode())}catch(e){return false}}
 function rtMontadoBloqueia(){try{const t=G.mt;if(!t)return false;if(t.k==='ride'){mnOff(1);return false}
  const n=Date.now();if(n-RTMTAV>2500){RTMTAV=n;toast(t.k==='fly'?'🪽 Pouse para lutar: voando seu Kaimon não ataca.':'🌊 Saia da água para lutar: surfando seu Kaimon não ataca.')}return true}catch(e){return false}}
 function folPresa(){try{const w=BRT.alvo;return!!(BRT.on&&w&&w.hp>0&&!w._rtm&&wild.includes(w)&&!G.mt&&fw().length&&Math.max(Math.abs(w.x-P.x),Math.abs(w.y-P.y))<=RTBAS.leash)}catch(e){return false}}
@@ -34892,7 +34897,7 @@ function rtMorre(w,me){if(w._rtm)return;w._rtm=1;BRT.eng.delete(w);if(BRT.alvo==
  try{const tm=tgain(Math.round((w.lvl*8+4)*RTBAL.trF));if(tm)msg.push(tm)}catch(e){}
  BRT.corpos.push({w,x:w.x,y:w.y,t:rtNow(),ten:0});try{hud()}catch(e){}toast('⚔️ '+w.n+' derrotado! '+msg.filter(Boolean).join(' · ')+' · toque no corpo para capturar');
  // próximo alvo: quem ainda está brigando com você
- for(const e of BRT.eng)if(e.hp>0&&wild.includes(e)){BRT.alvo=e;break}rtBarra()}
+ if(rtAutoAlvo())for(const e of BRT.eng)if(e.hp>0&&wild.includes(e)){BRT.alvo=e;break}rtBarra()}
 // EXP sem a tela de batalha (sobe de nível, aprende golpe e evolui direto, com aviso)
 // v421 (Nilson 17/12): sem bônus de XP por shiny no time; boost de XP do beta (×4) enquanto lanBeta() (desliga sozinho na data do lançamento/reset)
 var XPBETA=4;
@@ -35385,7 +35390,7 @@ function rtEngN(){let n=0;for(const e of BRT.eng)if(e.hp>0&&!e._rtm&&wild.includ
 setInterval(()=>{try{if(!BRT.on||mode!=='walk'||!rtMe())return;let n=rtEngN();if(n>=RTBAL.max)n=RTBAL.max;
  const L=wild.filter(e=>!(e.hp<=0||e._rtm||e.n==='Cortaúva'||e._fo||BRT.eng.has(e))).map(e=>[e,Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))]).sort((a,b)=>a[1]-b[1]);
  for(const[e,d]of L){if(n>=RTBAL.max)break;const bravo=typeof rtAgressivo!=='function'||rtAgressivo(e);
-  if(d<=(bravo?RTBAL.agro:RTBAL.agroP)&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))){BRT.eng.add(e);e.t=rtNow()+999999;if(!BRT.alvo)BRT.alvo=e;n++}}
+  if(d<=(bravo?RTBAL.agro:RTBAL.agroP)&&(typeof rfTierOk!=='function'||rfTierOk(e,P.x,P.y))){BRT.eng.add(e);e.t=rtNow()+999999;if(!BRT.alvo&&rtAutoAlvo())BRT.alvo=e;n++}}
  for(const e of[...BRT.eng])if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))>RTBAL.solta||(typeof rfTierOk==='function'&&!rfTierOk(e,P.x,P.y))){BRT.eng.delete(e);e.t=0;if(BRT.alvo===e)BRT.alvo=null}}catch(e){}},250);
 // ---------- cercar o Kaimon: cada monstro pega uma vaga em volta dele e anda mais rápido ----------
 const RTVAGA=(()=>{const a=[];for(let r=1;r<=3;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===r)a.push([dx,dy,r]);return a})();
@@ -36775,7 +36780,7 @@ function rtProvocar(){if(!BRT.on||mode!=='walk')return;if(rtMontadoBloqueia())re
 // v427 (Nilson 18/12: "desativa o auto atck, deixa só pra VIP"): o combo automático é só para VIP (e GOD).
 function rtComboPode(){try{return typeof vipOn==='function'&&(vipOn()||(typeof godOn==='function'&&godOn()))}catch(e){return false}}
 function rtCombo(on){const q=on==null?(RTBX.combo?0:1):on?1:0;if(q&&!rtComboPode()){RTBX.combo=0;try{localStorage.setItem('kgtCombo','0')}catch(e){}toast('🔁 Combo automático é só para VIP 👑.');rtBxBotoes();return}RTBX.combo=q;try{localStorage.setItem('kgtCombo',RTBX.combo?'1':'0')}catch(e){}toast(RTBX.combo?'🔁 Combo automático LIGADO: seu Kaimon solta os golpes sozinho.':'🔁 Combo automático desligado.');rtBxBotoes()}
-function rtComboTick(){try{if(!RTBX.combo||!BRT.on||mode!=='walk')return;if(!rtComboPode()){RTBX.combo=0;rtBxBotoes();return}const me=rtMe();if(!me)return;const t=rtNow();
+function rtComboTick(){try{if(!RTBX.combo||!BRT.on||mode!=='walk'||G.mt)return; /* v440: montado, o combo não age (não derruba você da montaria) */if(!rtComboPode()){RTBX.combo=0;rtBxBotoes();return}const me=rtMe();if(!me)return;const t=rtNow();
  if(typeof RTM!=='undefined'&&RTM.sono>t)return;
  const w=BRT.alvo&&wild.includes(BRT.alvo)&&BRT.alvo.hp>0?BRT.alvo:null;if(!w&&!BRT.eng.size)return;
  const cfg=typeof rtCbCfg==='function'?rtCbCfg(me):null; // v438: ordem dos golpes e poção escolhidas pelo jogador, por Kaimon (k_rt_arrasta.js)
