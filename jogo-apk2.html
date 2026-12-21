@@ -2170,7 +2170,7 @@ function ttlOpen(){ttlCSS();mode='title';hd=-1;let el=$('ttl');if(!el){el=docume
 const ids=Object.keys(ACC.a).sort((a,b)=>(ACC.a[b].last||0)-(ACC.a[a].last||0));if(TTL.sel==null||!ACC.a[TTL.sel])TTL.sel=ACC.rem&&ACC.a[ACC.rem]?ACC.rem:ids[0]||null;
 TTL.look=TTL.sel&&ACC.a[TTL.sel]?ACC.a[TTL.sel].look||null:undefined;
 el.innerHTML=`<canvas class="bg" id="ttlbg"></canvas><div class="tl-left"><div class="tlogo"><img src="${typeof KLOGO=='string'?KLOGO:''}" alt="Kaimon GT"></div><div class="tsub">Uma nova jornada por Pindorama</div></div>
- <div class="tcard"><div class="ttabs"><button class="${TTL.tab==0?'on':''}" onclick="TTL.tab=0;TTL.v=0;ttlOpen()">Entrar</button><button class="${TTL.tab==1?'on':''}" onclick="TTL.tab=1;TTL.v=0;ttlOpen()">Criar conta</button></div><div id="tbody">${TTL.tab==0?ttlLogin(ids):ttlNew()}</div></div><div class="tver">v438 · ${fbOn()?'contas com e-mail':'contas salvas neste aparelho'}</div>`;
+ <div class="tcard"><div class="ttabs"><button class="${TTL.tab==0?'on':''}" onclick="TTL.tab=0;TTL.v=0;ttlOpen()">Entrar</button><button class="${TTL.tab==1?'on':''}" onclick="TTL.tab=1;TTL.v=0;ttlOpen()">Criar conta</button></div><div id="tbody">${TTL.tab==0?ttlLogin(ids):ttlNew()}</div></div><div class="tver">v439 · ${fbOn()?'contas com e-mail':'contas salvas neste aparelho'}</div>`;
 if(TTL.stop)TTL.stop();TTL.stop=ttlBg($('ttlbg'));const p=$('tpw');if(p)setTimeout(()=>{try{p.focus()}catch(e){}},50)}
 function ttlLogin(ids){if(fbOn())return fbLoginView(ids);if(!ids.length)return`<p style="margin:4px 2px 10px;color:#c8d2ee;font-size:14px">Nenhuma conta neste aparelho ainda.</p><button class="tgo" onclick="TTL.tab=1;ttlOpen()">Criar minha conta ▶</button>`;
 const a=TTL.sel&&ACC.a[TTL.sel];
@@ -9309,7 +9309,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=438; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=439; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -35339,6 +35339,7 @@ rtBarra=function(){try{let d=document.getElementById('rtbar');const me=BRT.on&&m
   DIN.push([p,seg?(seg>=10?String(Math.ceil(seg)):seg.toFixed(1)):'']);
   return`<button class="rtb${fora?' off':''}" style="--c:${RTCOR[m[0]]||'#fff'}" onpointerdown="event.stopPropagation();rtGolpe(${i});rtDica(event,'${dica.replace(/'/g,'’')}')" onpointerup="rtDicaSai()" onpointerleave="rtDicaSai()" title="${dica}"><b>${i<9?i+1:i===9?0:''}</b>${ar?`<u>◎ ${ar==='self'?'ao redor':'área'}</u>`:''}<img src="${rtIcone(v.n)}" alt=""><span class="nm">${esc(v.n)}</span><s>${sup?'apoio':m[2]} · ${(rtCd(v.n)/1000).toFixed(1)}s</s><i></i><em></em></button>`}).join('');
  for(let j=L.length;j<10;j++){const q=prox[j-L.length];html+=`<button class="rtb lk" style="--c:#667"><span class="nm">🔒 ${q?'Nv '+q[0]:'—'}</span></button>`}
+ if(typeof rtPotHtml==='function')html+=rtPotHtml(); // v439: a poção é um ícone da caixa (k_rt_zvida.js)
  html+=`<button class="rtx" title="Mirar no mais perto (T)" onpointerdown="event.stopPropagation();rtProximo()">🎯</button>`;
  // v389 (Nilson 08/12: "a barra de skill tá piscando sem parar"): a recarga mudava o HTML a cada quadro e a barra inteira era
  // refeita (as imagens piscavam). Agora a barra só é refeita quando muda golpe/alvo; a recarga atualiza só a sombra e o número.
@@ -36598,7 +36599,7 @@ setInterval(rtBarSobe,400);addEventListener('resize',()=>setTimeout(rtBarSobe,50
 // Pedido do Nilson: "tem que aparecer a barra de hp nos kaimons q a gente enfrenta e um jeito mais facil de usar os pot de cura".
 //  • Vida: embaixo de cada selvagem que está lutando com você (o alvo e os que puxaram briga) e do seu Kaimon aparece uma
 //    barra grande com a vida em números. A barrinha fina de sempre, embaixo do nome, continua.
-//  • Poção: botão 🧪 ao lado da barra de golpes (tecla H no PC). Um toque cura o Kaimon que está lutando:
+//  • Poção: ícone 🧪 dentro da caixa de golpes (tecla H no PC, pode trocar). Um toque cura o Kaimon que está lutando:
 //    Tônico (30% da vida, no mínimo 20) quando falta pouco, Tônico Máximo quando falta mais da metade (ou quando só tiver ele).
 //    Se o Kaimon que te segue desmaiou, o mesmo botão usa um Reanimador. Sem abrir a mochila e sem parar de lutar.
 function rtvCor(p){return p>.5?'#4cd964':p>.25?'#ffcc33':'#ff4a3a'}
@@ -36622,17 +36623,30 @@ function rtPocao(){try{if(!BRT.on||mode!=='walk')return;const ag=Date.now();if(a
  if(!rtPotQtd())return toast('Você não tem Tônico. Compre no Centro de Cura ou na loja.');
  let n;if(G.healmax>0&&(!(G.heal>0)||falta>me.max*.5)){G.healmax--;me.hp=me.max;n='Tônico Máximo'}else{G.heal--;me.hp=Math.min(me.max,me.hp+rtTonico(me));n='Tônico'}
  RTPOT.t=ag+1500;try{play('heal')}catch(e){}try{rtNum(FWo.px,FWo.py-1,'+'+(me.hp-(me.max-falta)),'#4cd964')}catch(e){}toast('🧪 '+n+': '+me.n+' '+me.hp+'/'+me.max);hud();save()}catch(e){}}
-function rtPotBotao(){try{let b=document.getElementById('rtpot');const bar=document.getElementById('rtbar');
- if(!bar||bar.style.display==='none'||!BRT.on||mode!=='walk'){if(b)b.style.display='none';return}
- if(!b){b=document.createElement('button');b.id='rtpot';b.title='Curar o Kaimon que está lutando (H)';
-  b.style.cssText='position:fixed;z-index:7;width:48px;height:48px;border-radius:50%;border:3px solid #7a4a10;background:radial-gradient(circle at 35% 30%,#ffe9a0,#e8b13a 60%,#b07818);box-shadow:0 2px 6px #0008;font-size:24px;line-height:1;padding:0;color:#fff;touch-action:manipulation';
-  b.addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefault();rtPocao()});document.body.appendChild(b)}
- const f=(G.party||[]).find(p=>G.fol&&p.id===G.fol),morto=f&&f.hp<=0,q=morto?(G.rev||0):rtPotQtd();
- const h=(morto?'💖':'🧪')+`<b style="position:absolute;right:-4px;bottom:-4px;min-width:18px;height:18px;border-radius:9px;background:${q?'#2a7a3a':'#7a2a2a'};font:800 11px/18px system-ui;padding:0 4px;box-sizing:border-box">${q}</b>`;
- if(b._h!==h){b._h=h;b.innerHTML=h}b.style.opacity=q?'1':'.55';
- const r=bar.getBoundingClientRect();b.style.display='block';b.style.left=(r.left<60?Math.min(innerWidth-52,r.right+8):r.left-56)+'px';b.style.top=Math.max(4,r.bottom-48)+'px'}catch(e){}}
-setInterval(rtPotBotao,250);
-addEventListener('keydown',ev=>{try{if(!BRT.on||mode!=='walk'||(ev.target&&ev.target.tagName==='INPUT'))return;if(ev.key==='h'||ev.key==='H'){rtPocao();ev.stopPropagation();ev.preventDefault()}}catch(e){}},true);
+// v439 (Nilson 20/12: "isso também, mas tem que dar pra colocar hotkey na pot"): a poção deixou de ser um botão solto ao lado
+// da barra e virou um ícone DENTRO da caixa dos golpes (vai junto quando a caixa é arrastada). A tecla dela é escolhida pelo
+// jogador (⚙ do combo ou Configurações > Controles); o padrão continua H. O ícone é montado no rtBarra (k_rt_fx.js).
+// teclas que o jogo já usa para andar, agir, golpes, montaria e botões do tempo real (algumas ele pega antes de todo mundo)
+const RTPOT_OCUP=['1','2','3','4','5','6','7','8','9','0','q','x','j','t','w','a','s','d','e','r','f','v','z','arrowup','arrowdown','arrowleft','arrowright','enter',' ','tab'];
+function rtPotTecla(){try{const k=localStorage.getItem('kgtPotKey');if(k)return k}catch(e){}return 'h'}
+function rtPotTeclaNome(){const k=rtPotTecla();return k.length===1?k.toUpperCase():k.charAt(0).toUpperCase()+k.slice(1)}
+function rtPotHtml(){const f=(G.party||[]).find(p=>G.fol&&p.id===G.fol),morto=f&&f.hp<=0,q=morto?(G.rev||0):rtPotQtd(),tk=rtPotTeclaNome();
+ return`<button class="rtb pt${q?'':' off'}" style="--c:#e8b13a" onpointerdown="event.stopPropagation();event.preventDefault();rtPocao()" title="${morto?'Reanimar o Kaimon que desmaiou':'Curar o Kaimon que está lutando'} (${esc(tk)})"><b>${esc(tk)}</b><span class="pe">${morto?'💖':'🧪'}</span><span class="nm">${morto?'Reanimador':'Poção'}</span><s>× ${q}</s><strong style="background:${q?'#2a7a3a':'#7a2a2a'}">${q}</strong></button>`}
+(function(){const st=document.createElement('style');st.textContent=
+ '#rtbar .rtb.pt{background:radial-gradient(circle at 35% 30%,#5a4416,#2a2010 70%)}#rtbar .rtb.pt .pe{position:absolute;left:0;right:0;top:8px;font-size:30px;line-height:1;z-index:1}'+
+ '#rtbar .rtb.pt strong{position:absolute;right:2px;top:2px;min-width:17px;height:17px;border-radius:9px;font:800 11px/17px system-ui;padding:0 4px;box-sizing:border-box;color:#fff;z-index:3}'+
+ '#rtbar.cel .rtb.pt .pe{top:7px;font-size:24px}#rtbar.cel .rtb.pt strong{right:1px;top:1px;min-width:15px;height:15px;font-size:10px;line-height:15px;padding:0 3px}';
+ document.head.appendChild(st)})();
+// escolher a tecla: o próximo toque no teclado vira a tecla da poção (Esc cancela)
+function rtPotTeclaMuda(feito){try{if(RTPOT.pega)return;RTPOT.pega=1;toast('⌨️ Aperte a tecla que vai usar a poção (Esc cancela).');
+ const h=ev=>{ev.stopImmediatePropagation();ev.preventDefault();const k=(ev.key||'').toLowerCase();if(['shift','control','alt','meta','capslock'].includes(k))return;
+  removeEventListener('keydown',h,true);removeEventListener('keyup',h,true);RTPOT.pega=0;
+  if(k==='escape')toast('Tecla da poção continua '+rtPotTeclaNome()+'.');
+  else if(RTPOT_OCUP.includes(k))toast('Essa tecla já é usada pelo jogo. A poção continua em '+rtPotTeclaNome()+'.');
+  else{try{localStorage.setItem('kgtPotKey',k)}catch(e){}toast('🧪 Poção agora na tecla '+rtPotTeclaNome()+'.');try{RTBK='';rtBarra()}catch(e){}}
+  try{if(feito)feito()}catch(e){}};
+ addEventListener('keydown',h,true);addEventListener('keyup',h,true)}catch(e){RTPOT.pega=0}} // keyup: pega também a tecla que o jogo engole no keydown
+addEventListener('keydown',ev=>{try{if(RTPOT.pega||!BRT.on||mode!=='walk'||(ev.target&&/INPUT|TEXTAREA/.test(ev.target.tagName))||ev.ctrlKey||ev.altKey||ev.metaKey)return;if((ev.key||'').toLowerCase()===rtPotTecla()){rtPocao();ev.stopPropagation();ev.preventDefault()}}catch(e){}},true);
 // v376 (06/12): no Esmeralda o Tônico cura 30% da vida do Kaimon (no mínimo 20), pelo botão 🧪 e pela mochila.
 // Pedido do Nilson ("faz"): com +20 fixo, em Kaimon de nível alto a poção quase não fazia diferença.
 function rtTonico(p){return Math.max(20,Math.round(p.max*.3))}
@@ -36901,10 +36915,10 @@ try{KLIMPO.on=!!(typeof PERF260==='object'&&PERF260.cel)}catch(e){}
  'body.kcl:not(.kclr) #hud .hc.hr .hrow{margin:0}'+
  'body.kcl:not(.kclr) #clk2>:nth-child(n+3),body.kcl:not(.kclr) #hud .hc.hr .hrow:not(#clk2)>:not(img:first-child):not(b:nth-child(2)){display:none!important}'+
  'body.kcl #mm{width:80px!important;height:80px!important}'+
- 'body.kcl #rtbar.cel{grid-template-columns:repeat(6,42px)}body.kcl #rtbar.cel .rtb.lk{display:none!important}'+
+ 'body.kcl #rtbar.cel{grid-template-columns:repeat(7,42px)}body.kcl #rtbar.cel .rtb.lk{display:none!important}'+
  'body.kcl:not(.kclx) #rtbar.cel .rtb.kx{display:none!important}'+
  'body.kcl #rtbar .kmore{font:900 20px system-ui;color:#fff;justify-content:center;align-items:center}'+
- 'body.kcl:not(.kclx) #rtbx,body.kcl:not(.kclx) #rtpot{display:none!important}'+
+ 'body.kcl:not(.kclx) #rtbx{display:none!important}'+ /* v439: a poção agora é um ícone da caixa e fica sempre à vista */
  'body.kcl #hudtg,body.kcl.hudmin #hudtg{right:calc(env(safe-area-inset-right,0px) + 30px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important;top:auto!important;font-size:20px}'+
  'body.kcl.hudmin #zeachar,body.kcl.hudmin #lojatop{display:none!important}'+
  'body.kcl #pg265{display:none!important}body.kcl:not(.kclof) #ofbar{display:none!important}';
@@ -36924,8 +36938,8 @@ if(typeof usoChips==='function'){const _uc=usoChips;usoChips=function(){return _
 // relógio: tocar abre/fecha
 document.addEventListener('pointerdown',ev=>{try{if(!KLIMPO.on)return;const h=ev.target.closest&&ev.target.closest('#hud .hc.hr');if(h&&!ev.target.closest('.kphud')){kclTog('kclr')}}catch(e){}},true);
 // barra de golpes: uma fileira + "⋯"
-function kclBarra(){try{if(!KLIMPO.on)return;const d=document.getElementById('rtbar');if(!d)return;const B=[...d.querySelectorAll('.rtb:not(.lk):not(.kmore)')];
- B.forEach((b,i)=>b.classList.toggle('kx',i>=5));let m=d.querySelector('.kmore');const precisa=B.length>5||document.getElementById('rtbx')||document.getElementById('rtpot');
+function kclBarra(){try{if(!KLIMPO.on)return;const d=document.getElementById('rtbar');if(!d)return;const B=[...d.querySelectorAll('.rtb:not(.lk):not(.kmore):not(.pt)')];
+ B.forEach((b,i)=>b.classList.toggle('kx',i>=5));let m=d.querySelector('.kmore');const precisa=B.length>5||document.getElementById('rtbx');
  if(!precisa){if(m)m.remove();return}
  if(!m){m=document.createElement('button');m.className='rtb kmore';m.onpointerdown=e=>{e.stopPropagation();kclTog('kclx')};d.appendChild(m)}else if(m!==d.lastElementChild)d.appendChild(m);
  const t=document.body.classList.contains('kclx')?'‹':'⋯';if(m.textContent!==t)m.textContent=t}catch(e){}}
@@ -37381,6 +37395,7 @@ function rtCbDesenha(){try{let d=document.getElementById('rtcb');const me=RTCB.a
   return`<div class="ln${fora?' fora':''}"><b>${fora?'·':pos}</b>${ic?`<img src="${ic}">`:''}<span style="color:${RTCOR[m[0]]||'#fff'}">${esc(n)}</span><button class="q" ${i?'':'disabled'} onclick="rtCbMexe(${i},-1)">▲</button><button class="q" ${i<L.length-1?'':'disabled'} onclick="rtCbMexe(${i},1)">▼</button><button class="q${fora?'':' on'}" title="Usar este golpe no combo" onclick="rtCbLiga(${i})">${fora?'✕':'✓'}</button></div>`}).join('');
  d.innerHTML=`<h4>⚙ Combo de ${esc(me.n)}<button onclick="rtCbAbre()">✕</button></h4>`+(vip?'':'<p>🔁 O combo automático é só para VIP 👑. Você pode deixar a ordem pronta.</p>')+
   `<p>${c.m?'Ordem escolhida por você: o combo solta o 1º golpe da lista que estiver pronto.':'Automático: o combo escolhe sozinho o golpe mais forte. Mude a ordem (▲▼) ou desligue um golpe (✓) para escolher você.'}</p>`+(ls||'<p>Este Kaimon ainda só tem o Ataque Básico.</p>')+
+  `<div class="ln"><span>⌨️ Tecla da poção: <b style="display:inline;color:#ffd34d">${esc(rtPotTeclaNome())}</b></span><button class="q" style="width:auto;padding:0 10px;font-size:12px" onclick="rtPotTeclaMuda(rtCbDesenha)">Trocar</button></div>`+
   `<p style="margin-bottom:2px">🧪 Tomar poção sozinho quando a vida ficar abaixo de:</p><div class="pt">${[[0,'Não'],[30,'30%'],[50,'50%'],[70,'70%']].map(([p,t])=>`<button class="${(c.pot||0)==p?'on':''}" onclick="rtCbPot(${p})">${t}</button>`).join('')}</div>`+
   (c.m?'<button class="z" onclick="rtCbAuto()">Voltar para a ordem automática</button>':'');
  d.style.display='block';rtArrPoe(d,'kgtPosCb')}catch(e){}}
@@ -37412,7 +37427,7 @@ function cfgOrgAba(i){CFGORG.aba=i;cfgOrgMostra();try{document.getElementById('u
 function cfgOrg(){try{const u=document.getElementById('ui');if(!u||u.querySelector('#cfgabas'))return;const tit=u.firstElementChild;if(!tit||!/Configurações/.test(tit.textContent))return;
  // linhas novas do tempo real, na aba Controles
  if(typeof BRT!=='undefined'&&BRT.on&&typeof rtCbAbre==='function'){const fim=[...u.querySelectorAll(':scope>.cfr')].pop();if(fim){const d=document.createElement('div');
-  d.innerHTML='<div class="cfr"><span>Andar na diagonal · combo automático</span>'+btn('⚙ Ordem dos golpes e poção','closeUI();RTCB.ab=0;rtCbAbre()')+'</div><div class="cfr"><span>Andar na diagonal · caixas na tela (golpes, hunt, combo)</span>'+btn('↺ Posição padrão','rtArrPadrao()')+'</div>';
+  d.innerHTML='<div class="cfr"><span>Andar na diagonal · combo automático</span>'+btn('⚙ Ordem dos golpes e poção','closeUI();RTCB.ab=0;rtCbAbre()')+'</div><div class="cfr"><span>Andar na diagonal · tecla da poção 🧪</span>'+btn(rtPotTeclaNome()+' · trocar','rtPotTeclaMuda(cfgR)')+'</div><div class="cfr"><span>Andar na diagonal · caixas na tela (golpes, hunt, combo)</span>'+btn('↺ Posição padrão','rtArrPadrao()')+'</div>';
   for(const r of [...d.children]){const s=r.querySelector('span');r.dataset.c=2;s.textContent=s.textContent.replace('Andar na diagonal · ','').replace(/^./,c=>c.toUpperCase());fim.after(r)}}}
  const rows=[...u.querySelectorAll(':scope>.cfr')];if(rows.length<12)return;let ant=4;
  for(const r of rows){if(r.dataset.c==null){const s=r.querySelector('span'),c=cfgOrgCat(s?s.textContent:r.textContent);r.dataset.c=ant=c>=0?c:ant}else ant=+r.dataset.c;r.dataset.d=r.style.display||''}
