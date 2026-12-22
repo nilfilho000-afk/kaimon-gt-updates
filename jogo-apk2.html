@@ -1648,20 +1648,50 @@ function evoShiny(i){const p=G.party[i],r=p&&p.sh&&evReq(p);if(!r)return;if(!evS
 function evoHint(){const p=G.party.find(evoOK);if(p)setTimeout(()=>{if(mode=='walk')toast(`⬆️ ${p.n} já pode evoluir para ${SP[p.n].ev[0]}! Abra a Bolsa → Time.`)},450)}
 async function evoAnim(m,to){if(!B||B.cur!==m)return;B.evo={a:m.n,b:to,t0:now(),d:3000};play('lvl');await wait(3000);if(B)bpart('m','star')}
 var EVA=0;
-function evoShow(from,p){const to=p.n,sh=!!p.sh,id=++EVA;
-open(`<div style="text-align:center"><canvas id="evc" width="480" height="270" style="width:min(440px,100%);height:auto;border-radius:14px;border:3px solid #3a4560;background:#0c1220;display:block;margin:0 auto"></canvas><p id="evt" style="margin:8px 0 6px">${sh?'✨ ':''}<b>${from}</b> está evoluindo...</p><div id="evb" style="visibility:hidden">${btn('OK','bag()')}</div></div>`);
-const c=$('evc');if(!c)return;const x=c.getContext('2d'),t0=now(),D=3400,A=getVH(from,0,0,sh,4),Bv=getVH(to,0,0,sh,4),pts=[];let done=0;
-const fr=t=>{if(!c.isConnected||id!==EVA)return;const q=Math.min(1,(t-t0)/D);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;
-const g=x.createRadialGradient(240,140,10,240,140,300);g.addColorStop(0,q<1?'#40548a':'#3a6a8a');g.addColorStop(1,'#0c1220');x.fillStyle=g;x.fillRect(0,0,480,270);
-x.save();x.translate(240,135);x.rotate(t/4000);x.globalCompositeOperation='lighter';const ra=.04+.07*Math.min(1,q*2);for(let i=0;i<12;i++){x.rotate(Math.PI/6);x.fillStyle='rgba(255,240,200,'+ra+')';x.beginPath();x.moveTo(0,0);x.lineTo(330,-30);x.lineTo(330,30);x.fill()}x.restore();
-x.save();x.globalCompositeOperation='lighter';const gl=x.createRadialGradient(240,135,4,240,135,120);gl.addColorStop(0,'rgba(255,250,220,'+(.75*Math.min(1,q*4)*(q>.9?Math.max(.25,(1-q)*10):1))+')');gl.addColorStop(1,'rgba(255,250,220,0)');x.fillStyle=gl;x.fillRect(120,15,240,240);x.restore();
-x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(240,222,70,13,0,0,6.3);x.fill();
-let im=A,ta=0;if(q<.15)ta=q/.15;else if(q<.85){const z=(q-.15)/.7;im=Math.sin(z*z*Math.PI*18)>=0?A:Bv;ta=1}else{im=Bv;ta=Math.max(0,1-(q-.85)/.15)}
-if(ta>0)im=tintH(im,'#ffffff',ta);const S=200,br=q>=1?1+Math.sin(t/500)*.02:1;x.drawImage(im,240-S/2,230-S*br,S,S*br);
-if(q<.92&&Math.random()<.5)pts.push({x:240+(Math.random()-.5)*190,y:250,vy:-60-Math.random()*70,l:1,c:Math.random()<.5?'#fff6b0':'#bfe8ff'});
-if(q>=1&&!done){done=1;for(let i=0;i<34;i++){const a=Math.random()*6.28,v=80+Math.random()*130;pts.push({x:240,y:130,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.3,c:i%2?'#ffe27a':'#ffffff'})}
-const e=$('evt');if(e)e.innerHTML=`${sh?'✨ ':''}<b>${from}</b> evoluiu para <b>${to}</b>!`;const b=$('evb');if(b)b.style.visibility='visible';play('catch')}
-for(let i=pts.length;i--;){const o=pts[i];o.l-=1/60;if(o.l<=0){pts.splice(i,1);continue}o.x+=(o.vx||0)/60;o.y+=o.vy/60;x.globalAlpha=Math.min(1,o.l);x.fillStyle=o.c;x.fillRect(o.x-4,o.y-1,8,2);x.fillRect(o.x-1,o.y-4,2,8)}x.globalAlpha=1;
+// v446 (Nilson 22/12: "faz o 1 e 2 e o 4 tb") — cena de evolução em tela cheia, toda pixelada:
+// o Kaimon treme e se enche de luz, desmancha em pixels que giram e se juntam na forma nova; aí vem o clarão, o rugido e o nome.
+// Tocar na tela pula para o final; depois mostra quanto cada atributo subiu.
+function evoShow(from,p,luta){const to=p.n,sh=!!p.sh,id=++EVA,old=Object.assign({},p,{n:from});try{stats(old)}catch(e){}
+const rows=[['max','❤️ Vida'],['A','⚔️ Ataque'],['D','🛡️ Defesa'],['SA','🔥 Atq. Esp.'],['SD','💧 Def. Esp.'],['S','💨 Veloc.']].map(([k,n])=>{const d=(p[k]|0)-(old[k]|0);return`<tr><td>${n}</td><td>${old[k]|0} → <b>${p[k]|0}</b></td><td style="color:${d>0?'#7aff9a':d<0?'#ff9a8a':'#aab4c8'}">${d>0?'+':''}${d}</td></tr>`}).join('');
+open(`<div style="text-align:center"><img src="${pbi(to,{sh,ad:null})}" alt="" style="width:88px;height:88px;object-fit:contain;image-rendering:pixelated"><p style="margin:4px 0">${sh?'✨ ':''}<b>${from}</b> evoluiu para <b>${to}</b>!</p><table class="evtb">${rows}</table>${btn('OK',luta?'closeUI()':'bag()')}</div>`);
+let d=$('evx');if(d)d.remove();d=document.createElement('div');d.id='evx';d.innerHTML='<canvas></canvas><div class="n"></div><div class="s"></div>';
+if(!$('evxst')){const s=document.createElement('style');s.id='evxst';s.textContent='#evx{position:fixed;inset:0;z-index:9400;background:#05070f;overflow:hidden;opacity:0;transition:opacity .3s;touch-action:none}#evx.on{opacity:1}#evx canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#evx .n{position:absolute;left:0;right:0;bottom:9%;text-align:center;color:#fff;font:900 clamp(22px,7vh,46px) system-ui,sans-serif;-webkit-text-stroke:4px #1a1020;paint-order:stroke fill;padding:0 12px}#evx .n small{display:block;font-size:.5em;font-weight:800;color:#ffe27a}#evx .n.ap{animation:evxn .45s cubic-bezier(.3,1.7,.5,1)}@keyframes evxn{from{transform:scale(.3);opacity:0}}#evx .s{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 10px);color:#fff9;font:600 13px system-ui,sans-serif}.evtb{margin:6px auto 8px;border-collapse:collapse;font-size:13px;text-align:left}.evtb td{padding:1px 8px}.evtb td+td{text-align:right}';document.head.appendChild(s)}
+document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
+const c=d.querySelector('canvas'),nm=d.querySelector('.n'),sk=d.querySelector('.s'),x=c.getContext('2d'),H=116,wd=()=>Math.max(80,Math.min(320,Math.round(H*innerWidth/Math.max(1,innerHeight))));let WW=c.width=wd();c.height=H;
+const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,leve=typeof PMIN!=='undefined'&&PMIN.on,tp=(SP[to]&&SP[to].t&&SP[to].t[0])||'normal';
+const COR={normal:'#ffe9c0',fire:'#ff7a2a',water:'#3a9aff',grass:'#5ad04a',electric:'#ffd83a',ice:'#9ae8ff',poison:'#b05ad8',flying:'#a8c0ff',bug:'#b8d030',ghost:'#8a6ad0',rock:'#d8b868',ground:'#d8b060',fighting:'#e06050',psychic:'#ff5a9a',dragon:'#7a6aff',dark:'#8a6aa0',steel:'#c8c8e0',fairy:'#ff9ae8'}[tp]||'#ffe9c0';
+const g64=(n,ps)=>{const o=document.createElement('canvas');o.width=o.height=64;const y=o.getContext('2d');y.imageSmoothingEnabled=false;let im=null;try{im=ps&&typeof kPose==='function'?kPose(n,0,0,sh,ps):null}catch(e){}y.drawImage(im||getV(n,0,0,sh),0,0,64,64);return o};
+let A=g64(from),N=g64(to),NA=N;const pinta=(im,cor)=>{const o=document.createElement('canvas');o.width=o.height=64;const y=o.getContext('2d');y.drawImage(im,0,0);y.globalCompositeOperation='source-in';y.fillStyle=cor;y.fillRect(0,0,64,64);return o};
+const px=im=>{const q=im.getContext('2d').getImageData(0,0,64,64).data,o=[];for(let i=0;i<4096;i++)if(q[i*4+3]>90)o.push([i&63,i>>6]);return o};
+let WA,WN,CN,PA,PB,L=[];const monta=()=>{WA=pinta(A,'#ffffff');WN=pinta(N,'#ffffff');CN=pinta(N,COR);PA=px(A);PB=px(N);const n=Math.max(PA.length,PB.length,1),ps=leve?2:1;L=[];if(!PA.length||!PB.length)return;for(let i=0;i<n;i+=ps){const a=PA[(i*PA.length/n)|0],b=PB[(i*PB.length/n)|0];L.push([a[0],a[1],b[0],b[1],Math.random(),Math.random()*6.283])}};monta();
+// desenho ainda na fila do jogo (sai vazio no primeiro pedido): tenta de novo antes da luz subir
+let tent=0;const refaz=()=>{if(id!==EVA||!d.isConnected||tent++>10)return;if(PA.length<60||PB.length<60){A=g64(from);N=g64(to);NA=N;monta();setTimeout(refaz,120)}else setTimeout(()=>{try{NA=g64(to,'atk')}catch(e){}},60)};setTimeout(refaz,60);
+nm.innerHTML=(sh?'✨ ':'')+esc(from)+'<small>está evoluindo...</small>';sk.textContent='toque para pular';try{play('lvl')}catch(e){}
+let t0=performance.now(),ult=t0,fim=0,ps=[],nasc=0;const T1=1.1,T2=2.1,T3=3.7,T4=4.1;
+const fecha=()=>{if(!d.isConnected)return;d.classList.remove('on');setTimeout(()=>d.remove(),300)};
+d.onclick=()=>{const t=(performance.now()-t0)/1000;if(t<T3)t0=performance.now()-T3*1000;else if(t>T4+.5)fecha()};
+const fr=()=>{if(!d.isConnected||id!==EVA)return d.remove();const n=performance.now(),t=(n-t0)/1000,dt=Math.min(.05,(n-ult)/1000);ult=n;const w=wd();if(w!==WW)WW=c.width=w;
+const cx=WW>>1,ch=H-32,X=cx-32,Y=ch-60,u=Math.max(0,Math.min(1,(t-T2)/(T3-T2)));x.imageSmoothingEnabled=false;x.globalAlpha=1;x.globalCompositeOperation='source-over';
+// fundo: noite que clareia na cor do tipo
+x.fillStyle='#070a16';x.fillRect(0,0,WW,H);const br=t<T3?Math.min(1,t/T3):1;for(let i=5;i>0;i--){x.globalAlpha=(.05+.05*br);x.fillStyle=COR;const r=i*13+Math.round(Math.sin(t*3+i)*1.5);x.beginPath();x.ellipse(cx,ch-26,r*1.25,r,0,0,6.3);x.fill()}
+// raios (só depois que nasce)
+if(t>T3){x.globalAlpha=.16*Math.min(1,(t-T3)*3);x.fillStyle='#fff';for(let i=0;i<10;i++){const a=i*.6283+t*.25;x.beginPath();x.moveTo(cx,ch-28);x.lineTo(cx+Math.cos(a-.09)*220,ch-28+Math.sin(a-.09)*220);x.lineTo(cx+Math.cos(a+.09)*220,ch-28+Math.sin(a+.09)*220);x.fill()}}
+// chão e círculo de energia
+x.globalAlpha=.5;x.fillStyle='#000';x.beginPath();x.ellipse(cx,ch+1,27,5,0,0,6.3);x.fill();const k=Math.max(0,Math.min(1,(t-.4)/1.2))*(t>T3?Math.max(0,1-(t-T3)*1.4):1);if(k>0){x.fillStyle=COR;for(let i=0;i<44;i++){if(i/44>k)break;const a=i/44*6.283+t*1.4;x.globalAlpha=.9;x.fillRect(Math.round(cx+Math.cos(a)*38),Math.round(ch+1+Math.sin(a)*8),i%4?1:2,1)}for(let i=0;i<20;i++){const a=i/20*6.283-t*2;x.globalAlpha=.7*k;x.fillRect(Math.round(cx+Math.cos(a)*29),Math.round(ch+1+Math.sin(a)*6),1,1)}}
+// fagulhas: antes são puxadas para ele, depois sobem
+if(t<T3&&t>.5&&ps.length<(leve?40:90)){const a=Math.random()*6.283,r=60+Math.random()*50;ps.push({k:0,a,r,v:50+Math.random()*50,l:2})}
+if(t>T3&&ps.length<(leve?24:60)&&Math.random()<.5)ps.push({k:1,x:cx+(Math.random()-.5)*90,y:ch+4,vx:(Math.random()-.5)*6,vy:-14-Math.random()*22,l:1.6});
+for(let i=ps.length;i--;){const q=ps[i];q.l-=dt;let qx,qy;if(q.k===0){q.r-=q.v*dt;q.a+=dt*1.6;if(q.r<5||t>T3)q.l=0;qx=cx+Math.cos(q.a)*q.r;qy=ch-28+Math.sin(q.a)*q.r*.7}else{q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.k===2)q.vy+=60*dt;qx=q.x;qy=q.y}if(q.l<=0){ps.splice(i,1);continue}x.globalAlpha=Math.min(1,q.l);x.fillStyle=i%3?COR:'#fff';x.fillRect(Math.round(qx),Math.round(qy),q.k===2?2:1,q.k===2?2:1)}
+x.globalAlpha=1;
+if(t<T2){const f=Math.max(0,(t-T1*.5)/(T2-T1*.5)),j=f>0?Math.round(Math.sin(t*52)*f*1.6):0;x.drawImage(A,X+j,Y);const hh=Math.round(64*Math.min(1,f*1.15));if(hh>0){x.drawImage(WA,0,64-hh,64,hh,X+j,Y+64-hh,64,hh);x.fillStyle=COR;x.globalAlpha=.8;if(hh<64){x.fillRect(X+8,Y+64-hh,48,1)}x.globalAlpha=1}}
+else if(t<T3){const e=u*u*(3-2*u),ab=Math.sin(u*Math.PI);x.fillStyle='#fff';for(const q of L){const v=Math.max(0,Math.min(1,e*1.35-q[4]*.35)),s=Math.sin(v*Math.PI)*(9+q[4]*20),a=q[5]+t*5;x.fillStyle=ab>.25&&q[4]>.62?COR:'#fff';x.fillRect(Math.round(X+q[0]+(q[2]-q[0])*v+Math.cos(a)*s),Math.round(Y+q[1]+(q[3]-q[1])*v+Math.sin(a)*s*.7),leve?2:1,1)}}
+else{if(!nasc){nasc=1;for(let i=0;i<(leve?26:60);i++){const a=Math.random()*6.283,v=30+Math.random()*80;ps.push({k:2,x:cx,y:ch-28,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,l:.7+Math.random()*.7})}try{play('catch');setTimeout(()=>{try{play('roar2')}catch(e){}},260)}catch(e){}nm.className='n';void nm.offsetWidth;nm.className='n ap';nm.innerHTML=(sh?'✨ ':'')+esc(to)+'<small>'+esc(from)+' evoluiu!</small>';sk.textContent=''}
+ const z=t-T3,tr=!calmo&&z<.45?Math.round((Math.random()-.5)*5*(1-z/.45)):0,ru=z>.35&&z<1.25,im=ru?NA:N,pu=z<.3?1+Math.sin(z/.3*Math.PI)*.12:1,b=ru?1+Math.sin((z-.35)*40)*.012:1+Math.sin(z*2.4)*.012,sw=Math.round(64*pu),shh=Math.round(64*pu*b),dx=cx-(sw>>1)+tr,dy=Y+64-shh;
+ for(const[ax,ay]of[[1,0],[-1,0],[0,1],[0,-1]]){x.globalAlpha=Math.max(.35,1-z*.5);if(im===N)x.drawImage(CN,dx+ax,dy+ay,sw,shh)}x.globalAlpha=1;x.drawImage(im,dx,dy,sw,shh);if(z<.9){x.globalAlpha=1-z/.9;x.drawImage(WN,dx,dy,sw,shh);x.globalAlpha=1}
+ if(z<.8){x.strokeStyle='#fff';x.lineWidth=Math.max(1,4*(1-z/.8));x.globalAlpha=1-z/.8;x.beginPath();x.ellipse(cx,ch-26,z*150,z*100,0,0,6.3);x.stroke();x.globalAlpha=1}
+ if(sh)for(let i=0;i<6;i++){const q=(t*.8+i*.37)%1,a=i*2.4;if(q<.5){const sx=Math.round(cx+Math.cos(a)*30),sy=Math.round(ch-32+Math.sin(a)*24),m=q<.25?2:1;x.fillStyle='#fff6b0';x.fillRect(sx-m,sy,m*2+1,1);x.fillRect(sx,sy-m,1,m*2+1)}}
+ if(z<.5){x.globalAlpha=(calmo?.45:.95)*(1-z/.5);x.fillStyle='#fff';x.fillRect(0,0,WW,H);x.globalAlpha=1}
+ if(z>1.4&&!fim){fim=1;sk.textContent='toque para continuar'}}
 requestAnimationFrame(fr)};requestAnimationFrame(fr)}
 var WZP={0:{t:1,a:4,h:.55,f:.25,ws:.4,sea:1},1:{t:0,a:5,h:.5,f:.15,ws:.3},3:{t:-1.5,a:3,h:.78,f:.65,ws:.15},4:{t:10,a:3,h:.12,ws:.35,lava:1},5:{t:-.5,a:3,h:.72,f:.55,ws:.3},
 r22:{t:0,a:5,h:.45,ws:.45},r23:{t:-4.5,a:6,h:.5,ws:.7},plato:{t:-10.5,a:7,h:.6,ws:.9},r2:{t:-1,a:4,h:.62,f:.35,ws:.2},pedralta:{t:-5,a:7,h:.36,ws:.6},r3:{t:-3,a:7,h:.3,ws:.6},r4:{t:-2,a:6,h:.45,ws:.5},
@@ -2171,7 +2201,7 @@ function ttlOpen(){ttlCSS();mode='title';hd=-1;let el=$('ttl');if(!el){el=docume
 const ids=Object.keys(ACC.a).sort((a,b)=>(ACC.a[b].last||0)-(ACC.a[a].last||0));if(TTL.sel==null||!ACC.a[TTL.sel])TTL.sel=ACC.rem&&ACC.a[ACC.rem]?ACC.rem:ids[0]||null;
 TTL.look=TTL.sel&&ACC.a[TTL.sel]?ACC.a[TTL.sel].look||null:undefined;
 el.innerHTML=`<canvas class="bg" id="ttlbg"></canvas><div class="tl-left"><div class="tlogo"><img src="${typeof KLOGO=='string'?KLOGO:''}" alt="Kaimon GT"></div><div class="tsub">Uma nova jornada por Pindorama</div></div>
- <div class="tcard"><div class="ttabs"><button class="${TTL.tab==0?'on':''}" onclick="TTL.tab=0;TTL.v=0;ttlOpen()">Entrar</button><button class="${TTL.tab==1?'on':''}" onclick="TTL.tab=1;TTL.v=0;ttlOpen()">Criar conta</button></div><div id="tbody">${TTL.tab==0?ttlLogin(ids):ttlNew()}</div></div><div class="tver">v445 · ${fbOn()?'contas com e-mail':'contas salvas neste aparelho'}</div>`;
+ <div class="tcard"><div class="ttabs"><button class="${TTL.tab==0?'on':''}" onclick="TTL.tab=0;TTL.v=0;ttlOpen()">Entrar</button><button class="${TTL.tab==1?'on':''}" onclick="TTL.tab=1;TTL.v=0;ttlOpen()">Criar conta</button></div><div id="tbody">${TTL.tab==0?ttlLogin(ids):ttlNew()}</div></div><div class="tver">v446 · ${fbOn()?'contas com e-mail':'contas salvas neste aparelho'}</div>`;
 if(TTL.stop)TTL.stop();TTL.stop=ttlBg($('ttlbg'));const p=$('tpw');if(p)setTimeout(()=>{try{p.focus()}catch(e){}},50)}
 function ttlLogin(ids){if(fbOn())return fbLoginView(ids);if(!ids.length)return`<p style="margin:4px 2px 10px;color:#c8d2ee;font-size:14px">Nenhuma conta neste aparelho ainda.</p><button class="tgo" onclick="TTL.tab=1;ttlOpen()">Criar minha conta ▶</button>`;
 const a=TTL.sel&&ACC.a[TTL.sel];
@@ -8089,7 +8119,7 @@ function godFesta(v){try{localStorage.setItem('kgt_festa',v)}catch(e){}toast(v==
 const _v7God=godPanel;godPanel=function(){const r=_v7God.apply(this,arguments);try{if(!godOn())return r;const ui=$('ui');if(!ui||ui.querySelector('.godfesta'))return r;let cur='auto';try{cur=localStorage.getItem('kgt_festa')||'auto'}catch(e){}
 const b=[...ui.querySelectorAll('button')].find(x=>x.textContent.trim()==='Fechar');const html=`<div class="godt godfesta">🎄 Festas (decoração das cidades)</div><div class="godg">${btn((cur==='natal'?'✔ ':'')+'Natal','godFesta(\'natal\')',cur==='natal')}${btn((cur==='anonovo'?'✔ ':'')+'Ano Novo','godFesta(\'anonovo\')',cur==='anonovo')}${btn((cur==='auto'?'✔ ':'')+'Pela data (automático)','godFesta(\'auto\')',cur==='auto')}${btn((cur===''?'✔ ':'')+'Desligar','godFesta(\'\')',cur==='')}</div><p class="vipn" style="color:#b8c4e4">Vale neste aparelho; o jogo reinicia para montar a praça.</p>`;
 const t0=ui.querySelector('.godt');if(t0)t0.insertAdjacentHTML('beforebegin',html);else if(b)b.insertAdjacentHTML('beforebegin',html);else ui.insertAdjacentHTML('beforeend',html)}catch(e){}return r};
-var KGT_VER=445; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
+var KGT_VER=446; // v373: no mundo Esmeralda entra a batalha em tempo real (src/tempo_real, ferramentas/tempo_real_build.py)
 // v372: tela "Escolha o seu mundo" (Cristal / Esmeralda). Quem já joga neste aparelho entra direto no Cristal; dá para trocar na tela de entrada.
 var MDLIST=[
  {id:'cristal',ic:'💎',nm:'Cristal',sub:'Mundo oficial · desde o lançamento',tx:'Onde tudo começou. Sua conta e seu progresso de sempre.',cor:'#7fe3ff',cor2:'#1c3a5a'},
@@ -16538,8 +16568,8 @@ if(m.z&&Array.isArray(m.z.sp)){const a=f(m.z.sp);if(a.length)m.z.sp=a}
 if(Array.isArray(m.tiers))for(const t of m.tiers)if(t&&Array.isArray(t.sp)){const a=f(t.sp);if(a.length)t.sp=a}
 if(m.tiers)m._leg199=1}catch(e){}}
 {const _sp=spawn;spawn=function(){try{legLimpa(M[cur])}catch(e){}const n0=wild.length,r=_sp.apply(this,arguments);
-try{for(let i=wild.length-1;i>=n0;i--){const e=wild[i];if(e&&LEG199.has(e.n)&&!e.boss&&!e.sid)wild.splice(i,1)}}catch(e){}return r}}
-RH0.push(function(){try{if(!wild.length)return;const bw=typeof B!=='undefined'&&B?B.w:null;for(let i=wild.length-1;i>=0;i--){const e=wild[i];if(e&&LEG199.has(e.n)&&!e.boss&&e!==bw&&!e.sid)wild.splice(i,1)}}catch(e){}});
+try{for(let i=wild.length-1;i>=n0;i--){const e=wild[i];if(e&&LEG199.has(e.n)&&!e.boss&&!e._rtPvP&&!e._rtT&&!e._rtB&&!e.sid)wild.splice(i,1)}}catch(e){}return r}}
+RH0.push(function(){try{if(!wild.length)return;const bw=typeof B!=='undefined'&&B?B.w:null;for(let i=wild.length-1;i>=0;i--){const e=wild[i];if(e&&LEG199.has(e.n)&&!e.boss&&!e._rtPvP&&!e._rtT&&!e._rtB&&e!==bw&&!e.sid)wild.splice(i,1)}}catch(e){}});
 function supMUsa(bt){try{if(bt!=='premier'||!(G.supM>0))return false;G.supM--;return true}catch(e){return false}}
 {const _bk=bkEntregas;bkEntregas=function(itens){try{if(Array.isArray(itens)){const ok=[];const resto=itens.filter(it=>{if(it&&it.n==='Cristal Super Mestre'&&it.c){const q=it.c|0;G.premier=(G.premier|0)+q;G.supM=(G.supM|0)+q;ok.push(it.id);toast('🌟 '+q+'× Cristal Super Mestre chegou! O próximo Cristal Super que você jogar captura com certeza.');return false}return true});
 if(ok.length){try{save()}catch(e){}try{bkCall({op:'recebi',ids:ok}).catch(()=>{})}catch(e){}}itens=resto}}catch(e){}return _bk.call(this,itens)}}
@@ -19877,9 +19907,7 @@ Object.assign(MPAL,{Uiraçu:{c:'#241c30',d:'#0e0814',l:'#4a3a5a',a:'#6a1422',e:'
 // ---------------- Pena Ancestral: usar no Uiratã do time ----------------
 try{ICN['Pena Ancestral']=['scale','#ff4a2a'];PR['Pena Ancestral']=0}catch(e){}
 function uiraEvolui(){const i=G.party.findIndex(m=>m&&m.n==='Uiratã');if(i<0)return toast('Coloque o Uiratã no time para usar a Pena Ancestral.');if(invCount('Pena Ancestral')<1)return;
- const m=G.party[i],r=m.max?m.hp/m.max:1;invRemove('Pena Ancestral',1);m.n='Uiraçu';try{stats(m)}catch(e){}m.hp=Math.max(1,Math.round(m.max*r));dxm('Uiraçu',2);save();hud();try{play('lvl')}catch(e){}
- let im='';try{im=getVH('Uiraçu',0,0,adS(m),3).toDataURL()}catch(e){}
- open(`<div style="text-align:center"><p><b>🪶 A Pena Ancestral brilhou!</b></p>${im?`<img src="${im}" style="width:160px;height:160px;image-rendering:pixelated;filter:drop-shadow(0 0 12px ${m.sh?'#8a4aff':'#ff4a2a'})">`:''}<p>O Uiratã soltou o canto que tinha perdido… e evoluiu para <b>Uiraçu</b>!</p>${btn('Que lindo!','closeUI()')}</div>`)}
+ const m=G.party[i],r=m.max?m.hp/m.max:1;invRemove('Pena Ancestral',1);m.n='Uiraçu';try{stats(m)}catch(e){}m.hp=Math.max(1,Math.round(m.max*r));dxm('Uiraçu',2);save();hud();evoShow('Uiratã',m,1)}
 {const _bagU=bag;bag=function(){const r=_bagU.apply(this,arguments);try{const S=IS&&islot(IS.c,IS.b,IS.i);if(!S||S.t!=='i'||S.n!=='Pena Ancestral')return r;const acts=document.querySelector('#ui .iinf+div');
  if(acts&&!acts.querySelector('.uirab'))acts.insertAdjacentHTML('afterbegin','<span class="uirab">'+btn('🪶 Usar no Uiratã','uiraEvolui()')+'</span> ')}catch(e){}return r}}
 // ---------------- os 6 capítulos ----------------
@@ -29339,7 +29367,7 @@ setInterval(()=>{try{if(typeof G==='undefined'||!G||!G.party)return;if(champ===n
 if(!champ&&G.champ){champ=true;const m=(G.party||[])[0];if(m)CART321.fila.push(['liga',{n:m.n,lvl:m.lvl|0,sh:m.sh?1:0}])}
 try{const bk=Object.keys(G.bd||{}).filter(k=>G.bd[k]);if(BDV===null)BDV=new Set(bk);else for(const k of bk)if(!BDV.has(k)){BDV.add(k);const m=(G.party||[])[0],nm=(typeof BADGE!=='undefined'&&BADGE[k]?BADGE[k][0]:typeof YBADGE!=='undefined'&&YBADGE[k]?YBADGE[k][0]:'Insígnia');if(m&&typeof BADGE!=='undefined'&&BADGE[k]){const bi=new Image();try{bi.src=bdIco(k)}catch(e){}CART321.fila.push(['insignia',{n:m.n,lvl:m.lvl|0,sh:m.sh?1:0,tit:'🏅 '+nm.toUpperCase()+'!',bdi:bi}])}else if(m)CART321.fila.push(['insignia',{n:m.n,lvl:m.lvl|0,sh:m.sh?1:0,tit:'🏅 '+nm.toUpperCase()+'!'}])}}catch(e){}
 try{const now={};for(const m of G.party||[])if(m&&m.id)now[m.id]=m.n;if(EVV){for(const id in now){const a=EVV[id],b=now[id];if(a&&b&&a!==b&&SP[b]&&!SP[b].ev){let feito=[];try{feito=JSON.parse(localStorage.getItem('kgt_cev')||'[]')}catch(e){}if(!feito.includes(b)){feito.push(b);try{localStorage.setItem('kgt_cev',JSON.stringify(feito))}catch(e){}const m=(G.party||[]).find(q=>q.id==id);if(m)CART321.fila.push(['evo',{n:m.n,lvl:m.lvl|0,sh:m.sh?1:0,tit:'🎉 '+a.toUpperCase()+' EVOLUIU!'}])}}}}EVV=now}catch(e){}
-if(CART321.fila.length&&mode==='walk'&&!(typeof B!=='undefined'&&B)&&(!$('ui')||$('ui').style.display==='none')){const[t,m]=CART321.fila.shift();CART321.fila.splice(2);mostra(t,m)}}catch(e){}},1200);
+if(CART321.fila.length&&mode==='walk'&&!$('evx')&&!(typeof rtcLuta==='function'&&(rtcLuta()||RTC.evo.length))&&!(typeof B!=='undefined'&&B)&&(!$('ui')||$('ui').style.display==='none')){const[t,m]=CART321.fila.shift();CART321.fila.splice(2);mostra(t,m)}}catch(e){}},1200);
 })();
 
 
@@ -32889,7 +32917,7 @@ function rtMorre(w,me){if(w._rtm)return;w._rtm=1;BRT.eng.delete(w);if(BRT.alvo==
 var XPBETA=4;
 function rtGanha(m,x){try{if(x>0&&XPBETA>1&&(typeof lanBeta!=='function'||lanBeta()))x=Math.round(x*XPBETA)}catch(e){}
  m.xp+=x;let txt='+'+x+' EXP';while(m.lvl<100&&m.xp>=(m.lvl+1)**3){m.lvl++;const o=m.max;stats(m);m.hp+=m.max-o;learn(m);txt+=' · '+m.n+' Nv '+m.lvl;try{play('lvl')}catch(e){}
-  const ev=SP[m.n].ev;if(ev&&!m.sh&&m.lvl>=ev[1]&&G.t.l>=40){const de=m.n;m.n=ev[0];dxm(m.n,2);const o2=m.max;stats(m);m.hp+=m.max-o2;learn(m);txt+=' · '+de+' evoluiu para '+m.n+'!'}}
+  const ev=SP[m.n].ev;if(ev&&!m.sh&&m.lvl>=ev[1]&&G.t.l>=40){const de=m.n;m.n=ev[0];dxm(m.n,2);const o2=m.max;stats(m);m.hp+=m.max-o2;learn(m);txt+=' · '+de+' evoluiu para '+m.n+'!';if(typeof rtcEvolui==='function')rtcEvolui(de,m)}}
  return txt}
 // ---------- captura no corpo ----------
 const RTBOLAS=[['ball','Cristal Normal'],['premier','Cristal Super'],['ultra','Cristal Ultra'],['supremo','Cristal Supremo']];
@@ -33842,7 +33870,7 @@ rtbAjusta(5);
 // vida extra dos selvagens (só os comuns; chefes, lendas e treinadores ficam como estão)
 // v384 (Nilson 08/12: "pode subir a vida"): golpes mais fortes (v380) e mais monstros (v381/v382) deixaram a caçada rápida:
 // todo selvagem do tempo real tem 35% a mais de vida (em cima do ajuste por nível).
-function rtbVida(w){if(!w||w._rtHP||w.boss||w._rtB||w._rtT||w.onEnd)return;w._rtHP=1;const f=rtbF(w.lvl||1,1.5,1,20,45)*RTVIDA;w.max=Math.round(w.max*f);w.hp=Math.round(w.hp*f)}
+function rtbVida(w){if(!w||w._rtHP||w._rtPvP||w.boss||w._rtB||w._rtT||w.onEnd)return;w._rtHP=1;const f=rtbF(w.lvl||1,1.5,1,20,45)*RTVIDA;w.max=Math.round(w.max*f);w.hp=Math.round(w.hp*f)}
 {const _s=spawn;spawn=function(){const n0=wild.length;const r=_s.apply(this,arguments);try{if(BRT.on)for(let i=n0;i<wild.length;i++)rtbVida(wild[i])}catch(e){}return r}}
 setInterval(()=>{try{if(BRT.on)for(const w of wild)rtbVida(w)}catch(e){}},1000);
 // dinheiro e itens por abate (o dinheiro sai no rtMorre do teste: Nv × 8)
@@ -34473,13 +34501,15 @@ function rtarRecebe(q){if(!q)return;
  if(q.t==='res')return rtarFim(q.venc,q.motivo);
  if(q.t==='erro'){if(q.e!=='ritmo')console.warn('arena:',q.e)}}
 // o meu golpe saiu: avisa o outro lado (quem manda na vida do Kaimon dele é ele)
-{const _d=rtDano;rtDano=function(a,d,mv,fat){const r=_d.apply(this,arguments);try{if(RTAR.on&&d&&d._rtPvP&&r&&a===rtMe()&&RTAR.est){const E=RTAR.est;E.golpes++;if(r.cr)E.crit++;const q=r.dm||0;E.dado+=q;E.porK[a.n]=(E.porK[a.n]||0)+q;if(q>E.maior){E.maior=q;E.maiorN=mv}}if(RTAR.on&&d&&d._rtPvP&&r&&a===rtMe())rtarManda({t:'g',mv,dm:r.dm||0,cr:r.cr?1:0,e:r.e||1,erro:r.erro?1:0,imune:r.imune?1:0,i:RTAR.opI})}catch(e){}return r}}
+// v446: a vida dele só muda quando o dono avisa. Antes o golpe também tirava vida aqui, e golpe que saía bem na hora em que o meu
+// Kaimon caía nem era avisado: o adversário ficava com vida 0 só na minha tela (invisível e sem dar para mirar) até o fim.
+{const _d=rtDano;rtDano=function(a,d,mv,fat){const pvp=RTAR.on&&d&&d._rtPvP,hp0=pvp?d.hp:0;if(pvp&&(hp0<=0||d._kod||RTAR.fimT))return null;const r=_d.apply(this,arguments);if(pvp)d.hp=hp0;try{if(pvp&&r&&RTAR.est){const E=RTAR.est;E.golpes++;if(r.cr)E.crit++;const q=r.dm||0;E.dado+=q;E.porK[a.n]=(E.porK[a.n]||0)+q;if(q>E.maior){E.maior=q;E.maiorN=mv}}if(pvp&&r)rtarManda({t:'g',mv,dm:r.dm||0,cr:r.cr?1:0,e:r.e||1,erro:r.erro?1:0,imune:r.imune?1:0,i:RTAR.opI})}catch(e){}return r}}
 // no duelo: sem prêmio, sem corpo, sem efeito extra local (só a vida, que vem do dono)
 {const _m=rtMorre;rtMorre=function(w){if(w&&w._rtPvP)return;return _m.apply(this,arguments)}}
 if(typeof rtgAplica==='function'){const _a=rtgAplica;rtgAplica=function(me,w){if(w&&w._rtPvP)return;return _a.apply(this,arguments)}}
 // golpe do outro em mim
-function rtarApanha(q){const me=rtMe(),k=RTAR.opK;if(!me||!k)return;const fis=MV[q.mv]&&MV[q.mv][1]=='p';try{rtTiro([k.px,k.py],rtPos(),(MV[q.mv]||[])[0],fis,q.mv)}catch(e){}
- setTimeout(()=>{try{const p=rtPos();if(q.erro)return rtNum(p[0],p[1],'errou','#ccc');if(q.imune)return rtNum(p[0],p[1],'imune','#ccc');
+function rtarApanha(q){const me=rtMe(),k=RTAR.opK;if(!me||!k||q.i!=null&&q.i>=0&&q.i!==G.party.indexOf(me))return;const fis=MV[q.mv]&&MV[q.mv][1]=='p';try{rtTiro([k.px,k.py],rtPos(),(MV[q.mv]||[])[0],fis,q.mv)}catch(e){}
+ setTimeout(()=>{try{if(me.hp<=0||!RTAR.on)return;const p=rtPos();if(q.erro)return rtNum(p[0],p[1],'errou','#ccc');if(q.imune)return rtNum(p[0],p[1],'imune','#ccc');
   me.hp=Math.max(0,me.hp-q.dm);if(RTAR.est)RTAR.est.levado+=q.dm;rtNum(p[0],p[1],(q.cr?'💥':'')+q.dm,q.e>1?'#ffd23a':q.e<1?'#a8b0c0':'#ff6a6a');try{play('hit')}catch(e){}
   const i=G.party.indexOf(me);rtarManda({t:'hp',i,hp:me.hp});
   if(me.hp<=0){rtarFaixa(me.n+' caiu!','#ff7a7a');const nx=G.party.findIndex(m=>m.hp>0);if(nx>=0){G.fol=G.party[nx].id;rtarManda({t:'tr',i:nx});toast('⚡ Vai, <b>'+esc(G.party[nx].n)+'</b>!')}else{rtarManda({t:'fim',perdi:1});if(RTAR.modo==='bot')rtarFim(RTAR.lado==='a'?'b':'a','caiu')}}
@@ -35540,5 +35570,27 @@ RH2.push(function(cx,cy){try{if(!RTV.num.length)return;const now=performance.now
   g.globalAlpha=a;g.font='900 '+s.toFixed(1)+'px system-ui,sans-serif';g.lineWidth=s*.3;g.strokeStyle='#1a1020';g.strokeText(n.t,X,Y);g.fillStyle=n.c;g.fillText(n.t,X,Y);
   if(n.r){g.font='800 '+(n.s*.46).toFixed(1)+'px system-ui,sans-serif';g.lineWidth=1.4;g.strokeText(n.r,X,Y-n.s*.95);g.fillStyle=n.rc;g.fillText(n.r,X,Y-n.s*.95)}}
  g.restore()}catch(e){}});
+
+
+// ===== v446 (Nilson 22/12: "faz o 1 e 2") — LUTA SEM ATRAPALHO =====
+// 1) No PvP a câmera fica no meio dos dois Kaimons (antes ficava presa no treinador e a luta acontecia embaixo do minimapa).
+// 2) Aviso que não é da luta (Passe, Banco, nível novo, quem entrou...) espera a batalha acabar e aparece depois, um por vez.
+var RTC={ox:0,oy:0,t:0,map:null,fila:[],fim:0,ini:0,ult:0};
+function rtcAlvo(vw,vh){if(!RTAR.on||RTAR.map&&cur!==RTAR.map)return[0,0];const k=RTAR.opK&&!RTAR.opK._kod?RTAR.opK:null,m=fw().length&&!FWo._kod?FWo:null;let x,y;
+ if(k&&m){x=(k.px+m.px)/2;y=(k.py+m.py)/2}else if(k||m){const q=RTC.meio;const e=k||m;x=q?(q[0]+e.px)/2:e.px;y=q?(q[1]+e.py)/2:e.py}else if(RTC.meio)[x,y]=RTC.meio;else return[0,0];RTC.meio=[x,y];
+ const lx=Math.max(0,vw/2-26),ly=Math.max(0,vh/2-34);return[Math.max(-lx,Math.min(lx,(x-P.px)*16)),Math.max(-ly,Math.min(ly,(y-P.py)*16))]}
+{const _c=telaCam;telaCam=function(cx,cy,cw,ch){try{if(RTAR.on||RTC.ox||RTC.oy){const n=performance.now(),dt=Math.min(100,n-RTC.t),v=telaVis();if(dt>0){RTC.t=n;
+ if(RTC.map!==cur){RTC.map=cur;RTC.ox=RTC.oy=0;RTC.meio=null}
+ const a=rtcAlvo(cw*v.vx,ch*v.vy),k=1-Math.exp(-dt/260);RTC.ox+=(a[0]-RTC.ox)*k;RTC.oy+=(a[1]-RTC.oy)*k;if(!RTAR.on&&Math.abs(RTC.ox)+Math.abs(RTC.oy)<.6){RTC.ox=RTC.oy=0;RTC.meio=null}}
+ cx+=Math.round(RTC.ox*2)/2;cy+=Math.round(RTC.oy*2)/2}}catch(e){}return _c(cx,cy,cw,ch)}}
+function rtcLuta(){try{return!!(BRT.on&&mode==='walk'&&(RTAR.on||RTT||BRT.alvo&&BRT.eng.has(BRT.alvo)||BRT.eng.size))}catch(e){return false}}
+const RTCAV=/<b>Novo:<\/b>|📘 Novo|^💪 Nível|já pode evoluir para|^🆕|^📣 Redes|entrou no jogo$|respondeu o seu reporte|chegou primeiro no Ovo|Tarefa do clã pronta|^📦 Pedido|recebeu Pixa|Zé do Recomeço|^⛺|está do seu lado: olhe|^🛋️|^🌟 |^◈ |Arrumando a decoração|^📋 Cancelada/;
+{const _t=toast;toast=function(s){try{if(typeof s==='string'&&!RTC.solta&&RTCAV.test(s)&&rtcLuta()){if(!RTC.fila.some(q=>q===s)){RTC.fila.push(s);if(RTC.fila.length>6)RTC.fila.shift()}
+ // quem chamou costuma esticar o tempo do quadro que está na tela: volta ao normal
+ const e=document.getElementById('toast');if(e&&+e.style.opacity)setTimeout(()=>{clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1800)},0);return}}catch(e){}return _t.apply(this,arguments)}}
+// 3) quem evolui no meio da luta solta uma luz na hora; a cena completa passa quando a luta acaba
+RTC.evo=[];
+function rtcEvolui(de,m){const q=Object.assign({},m),i=RTC.evo.findIndex(e=>e[1].id===m.id&&e[1].n===de);if(i>=0)RTC.evo[i][1]=q;else RTC.evo.push([de,q]);try{if(fw().length&&m.id===G.fol)rtvEntra(FWo)}catch(e){}}
+setInterval(()=>{try{const n=performance.now();if(rtcLuta()){RTC.fim=n;return}if(RTC.evo.length&&mode==='walk'&&n-RTC.fim>1500&&!document.getElementById('evx')){const e=RTC.evo.shift();evoShow(e[0],e[1],1);return}if(!RTC.fila.length||mode!=='walk'||n-RTC.fim<2500||n-RTC.ult<4200)return;RTC.ult=n;RTC.solta=1;try{toast(RTC.fila.shift())}finally{RTC.solta=0}const e=document.getElementById('toast');if(e){clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,3900)}}catch(e){}},500);
 
 </script><script>/* tempo real: só no mundo Esmeralda */if(window.__mdMundo==='esmeralda'){try{var _rt=document.createElement('script');_rt.textContent=document.getElementById('kgtrt').textContent;document.body.appendChild(_rt)}catch(e){console.error(e)}}</script><!--KGTRT-FIM--></body></html>
