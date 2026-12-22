@@ -1,7 +1,7 @@
 {
- "v": 443,
+ "v": 444,
  "url": "https://raw.githubusercontent.com/nilfilho000-afk/kaimon-gt-updates/main/jogo-apk2.html",
- "notas": "Os 240 Kaimons ganharam desenho novo, com cara de monstro",
- "sha": "a30408c6e7e5b627066cfc69f4f35f4fdccf0cc5cb26466f1995626f14e23f66",
- "sig": "kQoIZzBi/Wk1FVgEMEkYKuXBhbaeDaQZ91RgpN6n/fwYKZiUIKxCej4Z1CY31n0ITuLJTSaY3j7zNal5PQ6yyQ=="
+ "notas": "Corrigido: alguns Kaimons ficavam invisíveis no celular",
+ "sha": "c231c62013f3641f2c7ce99e6cbede3ae61d73183eda91c13bb8e07cac0ae0b6",
+ "sig": "a09HO7TdIato+7GnmX/DX1/laKsx06OAcn9ZHOT9feW9gSzd3vfUwWT39zzsExA5Apvkj0Kr1Qq8QrVhmkD15Q=="
 }
